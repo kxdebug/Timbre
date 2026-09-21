@@ -1,0 +1,456 @@
+package voice.core.playback.player
+
+import androidx.datastore.core.DataStore
+import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import voice.core.analytics.api.Analytics
+import voice.core.common.DispatcherProvider
+import voice.core.data.BookContent
+import voice.core.data.BookId
+import voice.core.data.repo.BookRepository
+import voice.core.data.store.AutoRewindAmountStore
+import voice.core.data.store.BtSkipToChapterStore
+import voice.core.data.store.CurrentBookStore
+import voice.core.data.store.SeekTimeStore
+import voice.core.logging.api.Logger
+import voice.core.playback.misc.Decibel
+import voice.core.playback.misc.VolumeGain
+import voice.core.playback.session.MediaId
+import voice.core.playback.session.MediaItemProvider
+import voice.core.playback.session.playbackItemForPosition
+import voice.core.playback.session.positionInMediaItem
+import voice.core.playback.session.toMediaIdOrNull
+import voice.core.sleeptimer.SleepTimer
+import voice.core.sleeptimer.SleepTimerState
+import java.time.Instant
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.ZERO
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
+
+@Inject
+class VoicePlayer(
+  private val player: Player,
+  private val repo: BookRepository,
+  @CurrentBookStore
+  private val currentBookStoreId: DataStore<BookId?>,
+  @SeekTimeStore
+  private val seekTimeStore: DataStore<Int>,
+  @BtSkipToChapterStore
+  private val btSkipToChapterStore: DataStore<Boolean>,
+  @AutoRewindAmountStore
+  private val autoRewindAmountStore: DataStore<Int>,
+  private val mediaItemProvider: MediaItemProvider,
+  private val scope: CoroutineScope,
+  private val volumeGain: VolumeGain,
+  private val sleepTimer: SleepTimer,
+  private val analytics: Analytics,
+  private val dispatcherProvider: DispatcherProvider = DispatcherProvider(),
+) : ForwardingPlayer(player) {
+
+  // 蓝牙/锁屏的上一集/下一集行为：true=切换章节，false=快退/快进。
+  // 在 init 里收集一次缓存，避免在媒体按键回调里阻塞读 DataStore。
+  @Volatile
+  private var btSkipToChapter: Boolean = true
+
+  init {
+    scope.launch {
+      btSkipToChapterStore.data.collect { btSkipToChapter = it }
+    }
+  }
+
+  private val endOfChapterSleepTimerListener = object : Player.Listener {
+    override fun onPositionDiscontinuity(
+      oldPosition: Player.PositionInfo,
+      newPosition: Player.PositionInfo,
+      reason: Int,
+    ) {
+      if (reason == DISCONTINUITY_REASON_AUTO_TRANSITION) {
+        pauseAndDisableSleepTimerIfEndOfChapter()
+      }
+    }
+
+    override fun onPlaybackStateChanged(playbackState: Int) {
+      if (playbackState == STATE_ENDED) {
+        pauseAndDisableSleepTimerIfEndOfChapter()
+      }
+    }
+
+    private fun pauseAndDisableSleepTimerIfEndOfChapter() {
+      if (sleepTimer.state.value !is SleepTimerState.Enabled.WithEndOfChapter) return
+      Logger.v("Pausing due to EndOfChapter")
+      sleepTimer.disable()
+      player.pause()
+    }
+  }
+
+  init {
+    player.addListener(endOfChapterSleepTimerListener)
+  }
+
+  fun forceSeekToNext() {
+    scope.launch {
+      val nextMediaItemIndex = player.nextMediaItemIndex.takeUnless { it == C.INDEX_UNSET }
+      if (nextMediaItemIndex != null) {
+        player.seekTo(nextMediaItemIndex, 0)
+      } else if (player.playWhenReady && player.playbackState != Player.STATE_ENDED) {
+        // there is no next chapter yet because the import hasn't stored it,
+        // and the listener is playing. Ending the current chapter right away
+        // makes the tap take effect instead of doing nothing while the rest
+        // of the chapter would play out. The seek lands inside the last
+        // chapter mark so it doesn't pause, and once the synchronizer appends
+        // the next imported chapter it resumes into it automatically.
+        val duration = player.duration
+        if (player.currentMediaItemIndex != C.INDEX_UNSET && duration != C.TIME_UNSET) {
+          player.seekTo(player.currentMediaItemIndex, (duration - 1).coerceAtLeast(0))
+        }
+      }
+    }
+  }
+
+  fun forceSeekToPrevious() {
+    scope.launch {
+      // this is the explicit "previous chapter" action of the app, so it always
+      // changes the chapter. Restarting the current one when it just started
+      // made the button appear broken while listening to an episode.
+      val previousMediaItemIndex = player.previousMediaItemIndex.takeUnless { it == C.INDEX_UNSET }
+      if (previousMediaItemIndex != null) {
+        player.seekTo(previousMediaItemIndex, 0)
+      } else {
+        player.seekTo(0)
+      }
+    }
+  }
+
+  override fun getAvailableCommands(): Player.Commands {
+    // On Android 13, the notification always shows the "skip to next" and "skip to previous"
+    // actions.
+    // However these are also used internally when seeking for example through a bluetooth headset
+    // We use these and delegate them to fast forward / rewind.
+    // The player however only advertises the seek to next and previous item in the case
+    // that it's not the first or last track. Therefore we manually advertise that these
+    // are available.
+    return super.getAvailableCommands()
+      .buildUpon()
+      .addAll(
+        COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+        COMMAND_SEEK_TO_PREVIOUS,
+        COMMAND_SEEK_TO_NEXT,
+        COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+      )
+      .build()
+  }
+
+  override fun seekToPreviousMediaItem() {
+    if (btSkipToChapter) {
+      super.seekToPreviousMediaItem()
+    } else {
+      seekBack()
+    }
+  }
+
+  override fun seekToNextMediaItem() {
+    if (btSkipToChapter) {
+      super.seekToNextMediaItem()
+    } else {
+      seekForward()
+    }
+  }
+
+  override fun seekToPrevious() {
+    if (btSkipToChapter) {
+      super.seekToPrevious()
+    } else {
+      seekBack()
+    }
+  }
+
+  override fun seekToNext() {
+    if (btSkipToChapter) {
+      super.seekToNext()
+    } else {
+      seekForward()
+    }
+  }
+
+  override fun seekBack() {
+    scope.launch {
+      seekBackBy(seekTimeStore.data.first().seconds)
+    }
+  }
+
+  private suspend fun seekBackBy(skipAmount: Duration) {
+    seekBackBy(
+      skipAmount = skipAmount,
+      crossMediaItems = true,
+    )
+  }
+
+  private suspend fun seekBackBy(
+    skipAmount: Duration,
+    crossMediaItems: Boolean,
+  ) {
+    var currentPosition = player.currentPosition.takeUnless { it == C.TIME_UNSET }
+      ?.milliseconds
+      ?.coerceAtLeast(ZERO)
+      ?: return
+    var remaining = skipAmount
+    var mediaItemIndex = player.currentMediaItemIndex.takeUnless { it == C.INDEX_UNSET } ?: return
+
+    while (remaining > currentPosition) {
+      if (!crossMediaItems) {
+        player.seekTo(mediaItemIndex, 0)
+        return
+      }
+      remaining -= currentPosition
+      val previousMediaItemIndex = mediaItemIndex - 1
+      if (previousMediaItemIndex < 0) {
+        player.seekTo(0)
+        return
+      }
+      val previousMediaItem = player.getMediaItemAt(previousMediaItemIndex)
+      currentPosition = previousMediaItem.mediaMetadata.durationMs?.milliseconds ?: return
+      mediaItemIndex = previousMediaItemIndex
+    }
+
+    player.seekTo(mediaItemIndex, (currentPosition - remaining).inWholeMilliseconds)
+  }
+
+  override fun seekForward() {
+    scope.launch {
+      val skipAmount = seekTimeStore.data.first().seconds
+
+      val currentPosition = player.currentPosition.takeUnless { it == C.TIME_UNSET }
+        ?.milliseconds
+        ?.coerceAtLeast(ZERO)
+        ?: return@launch
+      val newPosition = currentPosition + skipAmount
+
+      val duration = player.duration.takeUnless { it == C.TIME_UNSET }
+        ?.milliseconds
+        ?: return@launch
+
+      if (newPosition > duration) {
+        val nextMediaItemIndex = nextMediaItemIndex.takeUnless { it == C.INDEX_UNSET }
+          ?: return@launch
+        player.seekTo(nextMediaItemIndex, (duration - newPosition).absoluteValue.inWholeMilliseconds)
+      } else {
+        player.seekTo(newPosition.inWholeMilliseconds)
+      }
+    }
+  }
+
+  override fun play() {
+    playWhenReady = true
+  }
+
+  override fun setPlayWhenReady(playWhenReady: Boolean) {
+    Logger.d("setPlayWhenReady=$playWhenReady")
+    analytics.event(if (playWhenReady) "play" else "pause")
+
+    if (playWhenReady) {
+      updateLastPlayedAt()
+    } else {
+      val currentPosition = player.currentPosition.takeUnless { it == C.TIME_UNSET }?.milliseconds ?: ZERO
+      if (currentPosition > ZERO) {
+        scope.launch {
+          seekBackBy(
+            skipAmount = autoRewindAmountStore.data.first().seconds,
+            crossMediaItems = false,
+          )
+        }
+      }
+    }
+    super.setPlayWhenReady(playWhenReady)
+  }
+
+  override fun pause() {
+    playWhenReady = false
+  }
+
+  private fun updateLastPlayedAt() {
+    scope.launch {
+      currentBookStoreId.data.first()?.let { bookId ->
+        repo.updateBook(bookId) {
+          val lastPlayedAt = Instant.now()
+          Logger.v("Update ${it.name}: lastPlayedAt to $lastPlayedAt")
+          it.copy(lastPlayedAt = lastPlayedAt)
+        }
+      }
+    }
+  }
+
+  override fun getPlaybackState(): Int = when (val state = super.getPlaybackState()) {
+    // redirect buffering to ready to prevent visual artifacts on seeking
+    STATE_BUFFERING -> STATE_READY
+    else -> state
+  }
+
+  override fun setMediaItem(
+    mediaItem: MediaItem,
+    startPositionMs: Long,
+  ) {
+    setBook(mediaItem)
+  }
+
+  private var setBookJob: Job? = null
+
+  // prepare()/play() arriving while setBook is still assembling ran on an
+  // empty playlist and did nothing. The flag re-applies them once the items
+  // land; play() needs no flag because playWhenReady persists on the player.
+  private var pendingPrepare = false
+
+  override fun prepare() {
+    pendingPrepare = true
+    super.prepare()
+  }
+
+  override fun stop() {
+    setBookJob?.cancel()
+    pendingPrepare = false
+    super.stop()
+  }
+
+  override fun clearMediaItems() {
+    setBookJob?.cancel()
+    pendingPrepare = false
+    super.clearMediaItems()
+  }
+
+  override fun setMediaItem(
+    mediaItem: MediaItem,
+    resetPosition: Boolean,
+  ) {
+    setBook(mediaItem)
+  }
+  override fun setMediaItems(mediaItems: List<MediaItem>) {
+    val first = mediaItems.firstOrNull() ?: return
+    setBook(first)
+  }
+
+  override fun setMediaItems(
+    mediaItems: List<MediaItem>,
+    resetPosition: Boolean,
+  ) {
+    val first = mediaItems.firstOrNull() ?: return
+    setBook(first)
+  }
+
+  override fun setMediaItem(mediaItem: MediaItem) {
+    setBook(mediaItem)
+  }
+
+  override fun setMediaItems(
+    mediaItems: List<MediaItem>,
+    startIndex: Int,
+    startPositionMs: Long,
+  ) {
+    val first = mediaItems.firstOrNull() ?: return
+    setBook(first)
+  }
+
+  private fun setBook(mediaItem: MediaItem) {
+    Logger.v("setBook(${mediaItem.mediaId})")
+    val mediaId = mediaItem.mediaId.toMediaIdOrNull()
+    if (mediaId !is MediaId.Book) {
+      if (mediaId != null) {
+        Logger.w("Unexpected mediaId=$mediaId")
+      }
+      return
+    }
+    // Assembling touches the database and builds one MediaItem per chapter:
+    // both grow with the chapter count and must never run on the calling
+    // (usually main) thread. Later calls win: an assembly still in flight is
+    // cancelled so rapid book switches cannot apply out of order.
+    setBookJob?.cancel()
+    pendingPrepare = false
+    setBookJob = scope.launch {
+      // a failed assembly (book deleted, position no longer resolvable) must
+      // not re-prepare the previous book's stale playlist, so the trailing
+      // prepare is gated on the items actually having been set
+      var assembled = false
+      val assemblyDuration = measureTime {
+        val book = withContext(dispatcherProvider.io) {
+          repo.get(mediaId.id)
+        } ?: return@measureTime
+        player.setPlaybackSpeed(book.content.playbackSpeed)
+        setSkipSilenceEnabled(book.content.skipSilence)
+        volumeGain.gain = Decibel(book.content.gain)
+        val currentPlaybackItem = book.playbackItemForPosition(
+          chapterId = book.content.currentChapter,
+          positionInChapterMs = book.content.positionInChapter,
+        ) ?: return@measureTime
+        val mediaItems = withContext(dispatcherProvider.io) {
+          mediaItemProvider.playbackItems(book)
+        }
+        player.setMediaItems(
+          mediaItems,
+          currentPlaybackItem.index,
+          currentPlaybackItem.positionInMediaItem(book.content.positionInChapter),
+        )
+        assembled = true
+      }
+      // prepare()/play() that arrived while the book was still assembling ran
+      // on an empty playlist and did nothing: apply them now that the items
+      // landed, otherwise tap-play on a cold book stays silent.
+      if (assembled && (pendingPrepare || player.playWhenReady)) {
+        pendingPrepare = false
+        player.prepare()
+      }
+      // assembling the playlist of a book with thousands of chapters is the
+      // one step of a playback start that grows with the chapter count. The
+      // log marks how long it took so a slow start can be attributed.
+      Logger.i("setBook(${mediaItem.mediaId}) took $assemblyDuration")
+    }
+  }
+
+  override fun setPlaybackSpeed(speed: Float) {
+    super.setPlaybackSpeed(speed)
+    scope.launch {
+      updateBook { it.copy(playbackSpeed = speed) }
+    }
+  }
+
+  fun setSkipSilenceEnabled(enabled: Boolean) {
+    scope.launch {
+      updateBook { it.copy(skipSilence = enabled) }
+    }
+    if (player is ExoPlayer) {
+      player.skipSilenceEnabled = enabled
+    }
+  }
+
+  fun setGain(gain: Decibel) {
+    volumeGain.gain = gain
+    scope.launch {
+      updateBook { it.copy(gain = gain.value) }
+    }
+  }
+
+  fun setSkipIntro(skipIntroMs: Long) {
+    scope.launch {
+      updateBook { it.copy(skipIntro = skipIntroMs.coerceAtLeast(0)) }
+    }
+  }
+
+  fun setSkipOutro(skipOutroMs: Long) {
+    scope.launch {
+      updateBook { it.copy(skipOutro = skipOutroMs.coerceAtLeast(0)) }
+    }
+  }
+
+  private suspend fun updateBook(update: (BookContent) -> BookContent) {
+    val bookId = currentBookStoreId.data.first() ?: return
+    repo.updateBook(bookId, update)
+  }
+}
