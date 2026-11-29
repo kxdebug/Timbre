@@ -104,6 +104,18 @@ class ChapterTest {
     }
   }
 
+  @Test
+  fun `unknown duration creates an open-ended fallback mark`() {
+    // A filename-only import writes chapters with duration 0: the fallback
+    // mark must not clip the chapter to a single millisecond.
+    val chapter = chapter(duration = 0)
+
+    val marks = chapter.chapterMarks
+    assertEquals(expected = 1, actual = marks.size)
+    assertEquals(expected = 0L, actual = marks.single().startMs)
+    assertEquals(expected = UNKNOWN_END_MS, actual = marks.single().endMs)
+  }
+
   /**
    * Visual DSL:
    *

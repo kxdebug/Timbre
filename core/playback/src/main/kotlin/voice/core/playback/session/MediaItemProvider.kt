@@ -15,6 +15,7 @@ import voice.core.data.BookComparator
 import voice.core.data.BookContent
 import voice.core.data.BookId
 import voice.core.data.Chapter
+import voice.core.data.UNKNOWN_END_MS
 import voice.core.data.durationMs
 import voice.core.data.repo.BookContentRepo
 import voice.core.data.repo.BookRepository
@@ -291,7 +292,9 @@ class MediaItemProvider(
     sourceUri = playbackItem.chapter.id.toUri(),
     imageUri = content.cover?.toProvidedUri(),
     artist = content.author,
-    durationMs = playbackItem.mark.durationMs,
+    // An open-ended mark (unknown chapter duration) has no duration hint to
+    // offer - let the player resolve the real duration from the media.
+    durationMs = playbackItem.mark.durationMs.takeIf { playbackItem.mark.endMs != UNKNOWN_END_MS },
     clippingConfiguration = ClippingConfiguration.Builder()
       .setStartPositionMs(playbackItem.mark.startMs)
       .setEndPositionMs(playbackItem.mark.endMs)
