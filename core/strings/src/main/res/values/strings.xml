@@ -520,6 +520,8 @@
     <string name="folder_add_type_webdav">WebDAV</string>
     <string name="webdav_cache_title">Book cache</string>
     <string name="webdav_cache_settings_summary">Cache limit and prefetching</string>
+    <string name="webdav_import_filename_only_title">Import file names only</string>
+    <string name="webdav_import_filename_only_summary">Skip reading every file for metadata while importing: chapter names come from the file names, durations are filled in when first played. Imports of books with many chapters become much faster.</string>
     <string name="webdav_cache_usage">Cached: %1$s of %2$s</string>
     <string name="webdav_cache_clear">Clear cache</string>
     <string name="webdav_cache_clear_confirm">Deletes all cached audio. Streamed data will be downloaded again when needed.</string>

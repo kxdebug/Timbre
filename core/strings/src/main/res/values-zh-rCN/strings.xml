@@ -367,6 +367,8 @@
     <string name="folder_add_type_webdav">WebDAV</string>
     <string name="webdav_cache_title">书籍缓存配置</string>
     <string name="webdav_cache_settings_summary">设置缓存上限与章节预取</string>
+    <string name="webdav_import_filename_only_title">导入时仅读文件名</string>
+    <string name="webdav_import_filename_only_summary">导入时不逐个读取文件元数据：章节名取自文件名，时长在首次播放时自动补全。上千集的书导入速度大幅提升。</string>
     <string name="webdav_cache_usage">已缓存：%1$s / %2$s</string>
     <string name="webdav_cache_clear">清除缓存</string>
     <string name="webdav_cache_clear_confirm">删除所有已缓存的音频数据，之后在线播放会按需重新下载。</string>

@@ -1,5 +1,6 @@
 package voice.core.scanner
 
+import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -15,9 +16,12 @@ import voice.core.data.Chapter
 import voice.core.data.ChapterId
 import voice.core.data.isAudioFile
 import voice.core.data.repo.ChapterRepo
+import voice.core.data.store.FilenameOnlyImportStore
 import voice.core.documentfile.CachedDocumentFile
+import voice.core.documentfile.nameWithoutExtension
 import voice.core.documentfile.walk
 import voice.core.logging.api.Logger
+import voice.core.webdav.WebDavCredentialResolver
 import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -40,6 +44,9 @@ internal class ChapterParser(
   private val mediaAnalyzer: MediaAnalyzer,
   private val scanProgressReporter: ScanProgressReporter,
   private val playbackIoGate: PlaybackIoGate,
+  @FilenameOnlyImportStore
+  private val filenameOnlyImportStore: DataStore<Boolean>,
+  private val webDavCredentialResolver: WebDavCredentialResolver,
 ) {
 
   suspend fun parse(
@@ -79,6 +86,13 @@ internal class ChapterParser(
     onProgress: suspend (ChapterParseResult) -> Unit = { },
   ): ChapterParseResult {
     val bookId = BookId(documentFile.uri)
+    // Filename-only import: for books on a configured WebDAV server the
+    // per-file analysis can be skipped entirely - one listing per folder is
+    // all the import needs. A book with thousands of chapters would otherwise
+    // open every single file over the network just to read its duration and
+    // tags, which costs one HTTP round trip per chapter.
+    val filenameOnly = filenameOnlyImportStore.data.first() &&
+      webDavCredentialResolver.byUri(documentFile.uri) != null
     // bulk load existing chapters so the per-file checks hit the cache instead
     // of issuing one SELECT per audio file
     chapterRepo.prefetch(audioFiles.map { ChapterId(it.uri) })
@@ -97,7 +111,7 @@ internal class ChapterParser(
             async(Dispatchers.IO) {
               playbackIoGate.withScannerIoSlot(analysisSemaphore, analysisPermits) {
                 try {
-                  parseChapter(file)
+                  parseChapter(file, filenameOnly)
                 } finally {
                   scanProgressReporter.chapterScanned(bookId)
                 }
@@ -155,7 +169,10 @@ internal class ChapterParser(
     )
   }
 
-  private suspend fun parseChapter(file: CachedDocumentFile): Pair<Chapter, Metadata?>? {
+  private suspend fun parseChapter(
+    file: CachedDocumentFile,
+    skipAnalysis: Boolean,
+  ): Pair<Chapter, Metadata?>? {
     val id = ChapterId(file.uri)
     val lastModified = Instant.ofEpochMilli(file.lastModified())
     val fileSize = file.length()
@@ -172,23 +189,29 @@ internal class ChapterParser(
       return cached to null
     }
 
-    val metadata = try {
-      var analyzed: Metadata? = null
-      val analysisDuration = measureTime {
-        // the io slot that guards this analysis was taken while holding the
-        // playback gate, so playback already has the storage here
-        analyzed = mediaAnalyzer.analyze(file)
-      }
-      if (analysisDuration >= SLOW_ANALYSIS_LOG_THRESHOLD) {
-        Logger.w("Analyzing $id took $analysisDuration")
-      }
-      analyzed
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      Logger.w(e, "Error analyzing $id")
-      null
-    } ?: return null
+    val metadata = if (skipAnalysis) {
+      // Filename-only import: no per-file read. The duration starts at zero;
+      // DurationInconsistenciesUpdater fills it in when the chapter is played.
+      Metadata.Builder(file.nameWithoutExtension()).build(Duration.ZERO)
+    } else {
+      try {
+        var analyzed: Metadata? = null
+        val analysisDuration = measureTime {
+          // the io slot that guards this analysis was taken while holding the
+          // playback gate, so playback already has the storage here
+          analyzed = mediaAnalyzer.analyze(file)
+        }
+        if (analysisDuration >= SLOW_ANALYSIS_LOG_THRESHOLD) {
+          Logger.w("Analyzing $id took $analysisDuration")
+        }
+        analyzed
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Logger.w(e, "Error analyzing $id")
+        null
+      } ?: return null
+    }
     val chapter = Chapter(
       id = id,
       duration = metadata.duration,
