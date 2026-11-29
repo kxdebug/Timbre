@@ -297,7 +297,15 @@ class MediaItemProvider(
     durationMs = playbackItem.mark.durationMs.takeIf { playbackItem.mark.endMs != UNKNOWN_END_MS },
     clippingConfiguration = ClippingConfiguration.Builder()
       .setStartPositionMs(playbackItem.mark.startMs)
-      .setEndPositionMs(playbackItem.mark.endMs)
+      .apply {
+        // An open-ended mark must not set an end position: the value would
+        // overflow the microsecond conversion inside the clip and crash the
+        // player. No end position clips to the end of the source, which is
+        // exactly the wanted semantics.
+        if (playbackItem.mark.endMs != UNKNOWN_END_MS) {
+          setEndPositionMs(playbackItem.mark.endMs)
+        }
+      }
       .build(),
     mediaType = MediaType.AudioBookChapter,
   )

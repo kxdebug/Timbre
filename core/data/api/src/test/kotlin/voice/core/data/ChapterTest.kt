@@ -114,6 +114,7 @@ class ChapterTest {
     assertEquals(expected = 1, actual = marks.size)
     assertEquals(expected = 0L, actual = marks.single().startMs)
     assertEquals(expected = UNKNOWN_END_MS, actual = marks.single().endMs)
+    assertEquals(expected = 0L, actual = marks.single().durationMs)
   }
 
   /**

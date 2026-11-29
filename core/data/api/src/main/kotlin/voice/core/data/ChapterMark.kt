@@ -30,14 +30,16 @@ public data class ChapterMark(
   public operator fun contains(positionMs: Long): Boolean = positionMs in startMs..endMs
 }
 
-public val ChapterMark.durationMs: Long get() = (endMs - startMs).coerceAtLeast(0L)
-
 /**
  * End of an open-ended fallback mark for a chapter whose duration is unknown
  * (a filename-only import writes chapters without reading their files). The
  * player clamps such a clip to the real media duration.
  */
 public const val UNKNOWN_END_MS: Long = Long.MAX_VALUE
+
+/** The duration of an open-ended mark is unknown: report 0, not the raw end. */
+public val ChapterMark.durationMs: Long
+  get() = if (endMs == UNKNOWN_END_MS) 0L else (endMs - startMs).coerceAtLeast(0L)
 
 public fun Chapter.markForPosition(positionInChapterMs: Long): ChapterMark {
   val clampedPositionInChapterMs = positionInChapterMs.coerceIn(
