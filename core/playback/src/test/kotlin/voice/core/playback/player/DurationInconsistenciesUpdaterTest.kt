@@ -52,7 +52,7 @@ class DurationInconsistenciesUpdaterTest {
   fun setUp() {
     Logger.install(
       object : LogWriter {
-        override fun write(
+        override fun log(
           severity: Logger.Severity,
           message: String,
           throwable: Throwable?,
