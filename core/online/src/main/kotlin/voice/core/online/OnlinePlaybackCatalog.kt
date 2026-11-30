@@ -64,8 +64,16 @@ public sealed interface StreamResolution {
   public data class Failure(
     val kind: OnlinePlaybackErrorKind,
     val detail: String?,
+    val httpStatusCode: Int? = null,
+    val retryAfterMs: Long? = null,
+    val isRetryable: Boolean = kind == OnlinePlaybackErrorKind.NETWORK &&
+      (httpStatusCode == null || httpStatusCode == 408 || httpStatusCode in 500..599),
   ) : StreamResolution
 }
+
+/** Keeps a source API resolution failure distinguishable from media/CDN IO. */
+public class OnlineStreamResolutionException(public val failure: StreamResolution.Failure) :
+  IOException(failure.detail ?: "Online stream URL resolution failed")
 
 /**
  * Bridges the online source into the playback pipeline:
@@ -184,15 +192,6 @@ public class OnlinePlaybackCatalog(
 
   private var lastErrorKey: String? = null
   private var lastErrorAt = 0L
-
-  /**
-   * How long a resolved url stays valid, widened by the preload settings when
-   * their chain takes longer than the default: a preload of 10 chapters one
-   * minute apart would otherwise have the first urls expire before playback
-   * reaches them.
-   */
-  @Volatile
-  public var cacheTtlMs: Long = STREAM_URL_TTL_MS
 
   /** True when [bookId] addresses a book of the online source. */
   public fun isOnlineBookId(bookId: BookId): Boolean {
@@ -776,7 +775,8 @@ public class OnlinePlaybackCatalog(
   /**
    * Resolves a playable url for one online chapter. Runs on the playback
    * loading thread; network failures are reported through [playbackErrors]
-   * and answered with null (which fails the load with a 404).
+   * and answered with null. The playback data source uses [resolveStreamForPlayback]
+   * to retain structured failures instead of inventing an HTTP response.
    *
    * A url that was resolved shortly before is reused, and concurrent callers
    * for the same chapter share one in-flight resolve so a cold open does not
@@ -796,6 +796,13 @@ public class OnlinePlaybackCatalog(
         if (reportErrors) reportResolutionFailure(ref, resolution)
         null
       }
+    }
+  }
+
+  /** Resolves the stream and reports failures to the active playback UI. */
+  public suspend fun resolveStreamForPlayback(ref: OnlineChapterRef): StreamResolution {
+    return resolveStream(ref).also { resolution ->
+      if (resolution is StreamResolution.Failure) reportResolutionFailure(ref, resolution)
     }
   }
 
@@ -835,7 +842,7 @@ public class OnlinePlaybackCatalog(
           // may already have been rejected by the data source
           synchronized(stateLock) {
             if ((streamUrlEpoch[chapterUri] ?: 0) == epochAtStart) {
-              streamUrls[chapterUri] = CachedStreamUrl(resolution.stream, SystemClock.elapsedRealtime())
+              streamUrls[chapterUri] = CachedStreamUrl(resolution.stream)
             }
           }
         }
@@ -880,40 +887,12 @@ public class OnlinePlaybackCatalog(
   }
 
   private fun cachedStreamUrl(chapterUri: String): ResolvedStream? {
-    val cached = synchronized(stateLock) { streamUrls[chapterUri] } ?: return null
-    if (SystemClock.elapsedRealtime() - cached.resolvedAt <= cacheTtlMs) {
-      return cached.stream
-    }
-    synchronized(stateLock) { streamUrls.remove(chapterUri) }
-    return null
-  }
-
-  /**
-   * How many chapters directly after [ref] hold a live (unexpired) stream url.
-   * Counts only the consecutive run after the current chapter - that is the
-   * window the preload state machine fills - and stops at [max].
-   */
-  public suspend fun cachedChaptersAhead(
-    ref: OnlineChapterRef,
-    max: Int,
-  ): Int {
-    if (max <= 0) return 0
-    val book = lookupOnlineBook(ref.source, ref.bookId) ?: return 0
-    val chapters = book.chapters.ifEmpty {
-      runCatching { chapterStore.chapters(OnlineBookRef(ref.source, ref.bookId).key) }
-        .getOrDefault(emptyList())
-    }
-    val index = chapters.indexOfFirst { it.id == ref.chapterId }
-    if (index < 0) return 0
-    var count = 0
-    for (chapter in chapters.drop(index + 1)) {
-      if (count >= max) break
-      val uri = OnlineUri.build(ref.source, ref.bookId, chapter.id)
-      val cached = synchronized(stateLock) { streamUrls[uri] } ?: break
-      if (SystemClock.elapsedRealtime() - cached.resolvedAt > cacheTtlMs) break
-      count++
-    }
-    return count
+    // a resolved url lives as long as the process does: the source may sign it
+    // shorter than the user listens, and a rejected link is healed by the data
+    // source dropping it and resolving once more. Expiring it on a timer only
+    // made playback pay a resolve for a url it had already paid for, and made
+    // the preloader refetch the same chapter every few minutes.
+    return synchronized(stateLock) { streamUrls[chapterUri] }?.stream
   }
 
   private fun beginResolving(bookUri: String) {
@@ -954,6 +933,9 @@ public class OnlinePlaybackCatalog(
         ref,
         if (e.requiresRelogin) OnlinePlaybackErrorKind.AUTH else OnlinePlaybackErrorKind.NETWORK,
         e.message,
+        httpStatusCode = e.httpStatusCode,
+        retryAfterMs = e.retryAfterMs,
+        isRetryable = e.isRetryable,
       )
     } catch (e: IOException) {
       failure(ref, OnlinePlaybackErrorKind.NETWORK, e.message)
@@ -1007,9 +989,19 @@ public class OnlinePlaybackCatalog(
     ref: OnlineChapterRef,
     kind: OnlinePlaybackErrorKind,
     detail: String?,
+    httpStatusCode: Int? = null,
+    retryAfterMs: Long? = null,
+    isRetryable: Boolean = kind == OnlinePlaybackErrorKind.NETWORK &&
+      (httpStatusCode == null || httpStatusCode == 408 || httpStatusCode in 500..599),
   ): StreamResolution.Failure {
     Logger.w("Online playback resolution failed for $ref: $detail")
-    return StreamResolution.Failure(kind = kind, detail = detail)
+    return StreamResolution.Failure(
+      kind = kind,
+      detail = detail,
+      httpStatusCode = httpStatusCode,
+      retryAfterMs = retryAfterMs,
+      isRetryable = isRetryable,
+    )
   }
 
   /** Surfaces a resolve failure to the playback dialog, deduplicated per chapter. */
@@ -1040,10 +1032,7 @@ public class OnlinePlaybackCatalog(
     val positionMs: Long,
   )
 
-  private data class CachedStreamUrl(
-    val stream: ResolvedStream,
-    val resolvedAt: Long,
-  )
+  private data class CachedStreamUrl(val stream: ResolvedStream)
 
   public companion object {
 
@@ -1051,9 +1040,6 @@ public class OnlinePlaybackCatalog(
     private const val POSITION_PERSIST_INTERVAL_MS = 3_000L
     private const val ERROR_DEDUPE_MS = 30_000L
     private const val PLACEHOLDER_CHAPTER_DURATION_MS = 30 * 60_000L
-
-    /** How long a resolved url is reused before the source is asked again. */
-    public const val STREAM_URL_TTL_MS: Long = 5 * 60_000L
 
     /** Resolved urls kept for seeks; the lru drops the oldest beyond this. */
     private const val MAX_CACHED_STREAM_URLS = 16

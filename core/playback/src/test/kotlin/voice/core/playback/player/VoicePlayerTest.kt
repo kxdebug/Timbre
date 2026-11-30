@@ -22,7 +22,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import okhttp3.OkHttpClient
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import voice.core.common.DispatcherProvider
@@ -35,7 +34,9 @@ import voice.core.data.MarkData
 import voice.core.data.repo.BookRepository
 import voice.core.logging.api.LogWriter
 import voice.core.logging.api.Logger
+import voice.core.online.OnlineChapterPrefetcher
 import voice.core.online.OnlinePlaybackCatalog
+import voice.core.online.OnlinePrefetchRun
 import voice.core.online.OnlinePreloadSettings
 import voice.core.playback.MemoryDataStore
 import voice.core.playback.misc.Decibel
@@ -115,6 +116,11 @@ class VoicePlayerTest {
     every { isOnlineBookId(any()) } returns false
     coEvery { onlineCover(any()) } returns null
   }
+  private val onlineChapterPrefetcher = mockk<OnlineChapterPrefetcher> {
+    coEvery { cachedChaptersAhead(any(), any()) } returns 0
+    every { isCached(any()) } returns false
+    coEvery { prefetchNext(any(), any(), any()) } returns OnlinePrefetchRun()
+  }
   private val player = VoicePlayer(
     player = internalPlayer,
     repo = repo,
@@ -129,8 +135,8 @@ class VoicePlayerTest {
     scope = scope,
     mediaItemProvider = mediaItemProvider,
     onlinePlaybackCatalog = onlinePlaybackCatalog,
+    onlineChapterPrefetcher = onlineChapterPrefetcher,
     onlinePreloadSettingsStore = MemoryDataStore(OnlinePreloadSettings.Default),
-    onlineStreamingClient = OkHttpClient(),
     volumeGain = mockk(relaxed = true),
     sleepTimer = sleepTimer,
     analytics = mockk(relaxed = true),

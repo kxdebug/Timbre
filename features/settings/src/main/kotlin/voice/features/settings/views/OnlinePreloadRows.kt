@@ -34,12 +34,55 @@ internal fun OnlinePreloadEnabledRow(
   checked: Boolean,
   onCheck: (Boolean) -> Unit,
 ) {
+  OnlinePreloadSwitchRow(
+    titleRes = StringsR.string.settings_playback_online_preload_enabled_title,
+    supportingRes = StringsR.string.settings_playback_online_preload_summary,
+    checked = checked,
+    onCheck = onCheck,
+  )
+}
+
+/** The switch that keeps automatic caching off the mobile data connection. */
+@Composable
+internal fun OnlinePreloadWifiRow(
+  checked: Boolean,
+  onCheck: (Boolean) -> Unit,
+) {
+  OnlinePreloadSwitchRow(
+    titleRes = StringsR.string.settings_playback_online_preload_wifi_title,
+    supportingRes = StringsR.string.settings_playback_online_preload_wifi_summary,
+    checked = checked,
+    onCheck = onCheck,
+  )
+}
+
+/** The switch that turns the storage limit of the prefetch on and off. */
+@Composable
+internal fun OnlinePreloadCacheLimitRow(
+  checked: Boolean,
+  onCheck: (Boolean) -> Unit,
+) {
+  OnlinePreloadSwitchRow(
+    titleRes = StringsR.string.settings_playback_online_preload_cache_limit_title,
+    supportingRes = StringsR.string.settings_playback_online_preload_cache_limit_summary,
+    checked = checked,
+    onCheck = onCheck,
+  )
+}
+
+@Composable
+internal fun OnlinePreloadSwitchRow(
+  titleRes: Int,
+  supportingRes: Int,
+  checked: Boolean,
+  onCheck: (Boolean) -> Unit,
+) {
   ListItem(
     modifier = Modifier
       .clickable { onCheck(!checked) }
       .fillMaxWidth(),
     supportingContent = {
-      Text(stringResource(StringsR.string.settings_playback_online_preload_summary))
+      Text(stringResource(supportingRes))
     },
     trailingContent = {
       Switch(
@@ -48,7 +91,7 @@ internal fun OnlinePreloadEnabledRow(
       )
     },
   ) {
-    Text(stringResource(StringsR.string.settings_playback_online_preload_enabled_title))
+    Text(stringResource(titleRes))
   }
 }
 
@@ -84,8 +127,17 @@ internal fun OnlinePreloadSliderDialog(
   max: Int,
   onConfirm: (Int) -> Unit,
   onDismiss: () -> Unit,
+  step: Int = 1,
 ) {
-  var sliderValue by remember { mutableFloatStateOf(currentValue.toFloat()) }
+  fun snap(value: Float): Float {
+    if (step <= 1) return value
+    val snapped = min + ((value - min) / step).roundToInt() * step
+    return snapped.coerceIn(min, max).toFloat()
+  }
+
+  var sliderValue by remember { mutableFloatStateOf(snap(currentValue.toFloat())) }
+  val shown = sliderValue.roundToInt()
+  val steps = if (step > 1) ((max - min) / step - 1).coerceAtLeast(0) else 0
   AlertDialog(
     onDismissRequest = onDismiss,
     title = {
@@ -100,11 +152,11 @@ internal fun OnlinePreloadSliderDialog(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-          text = stringResource(valueFormatRes, sliderValue.roundToInt()),
+          text = stringResource(valueFormatRes, shown),
           style = MaterialTheme.typography.bodyLarge,
         )
         val preloadLabel = stringResource(StringsR.string.a11y_slider_preload)
-        val preloadState = stringResource(valueFormatRes, sliderValue.roundToInt())
+        val preloadState = stringResource(valueFormatRes, shown)
         Slider(
           modifier = Modifier.semantics {
             contentDescription = preloadLabel
@@ -112,14 +164,15 @@ internal fun OnlinePreloadSliderDialog(
           },
           value = sliderValue,
           valueRange = min.toFloat()..max.toFloat(),
-          onValueChange = { sliderValue = it },
+          steps = steps,
+          onValueChange = { sliderValue = snap(it) },
         )
       }
     },
     confirmButton = {
       TextButton(
         onClick = {
-          onConfirm(sliderValue.roundToInt())
+          onConfirm(shown)
           onDismiss()
         },
       ) {

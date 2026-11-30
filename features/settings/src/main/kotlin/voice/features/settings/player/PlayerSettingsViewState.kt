@@ -2,9 +2,13 @@ package voice.features.settings.player
 
 data class PlayerSettingsViewState(
   val onlinePreloadEnabled: Boolean,
-  val onlinePreloadTriggerSeconds: Int,
+  val onlinePreloadTriggerPercent: Int,
   val onlinePreloadChapterCount: Int,
   val onlinePreloadIntervalSeconds: Int,
+  val onlinePreloadMaxCacheMb: Int,
+  val onlinePreloadCacheLimitEnabled: Boolean,
+  val onlinePreloadUsedBytes: Long,
+  val onlinePreloadWifiOnly: Boolean,
   val seekTimeInSeconds: Int,
   val autoRewindInSeconds: Int,
   val btSkipToChapter: Boolean,
@@ -15,6 +19,7 @@ data class PlayerSettingsViewState(
     OnlinePreloadTrigger,
     OnlinePreloadCount,
     OnlinePreloadInterval,
+    OnlinePreloadMaxCache,
     SeekTime,
     AutoRewindAmount,
   }

@@ -229,6 +229,7 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
       onStartCache = onlineBookActionsViewModel::onStartCache,
       onCancelCache = onlineBookActionsViewModel::onCancelCache,
       onClearCache = onlineBookActionsViewModel::onClearCache,
+      onClearAutoCache = onlineBookActionsViewModel::onClearAutoCache,
       onDismiss = onlineBookActionsViewModel::onDismissCache,
     )
   }

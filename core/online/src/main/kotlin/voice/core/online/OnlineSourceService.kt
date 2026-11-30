@@ -1,5 +1,6 @@
 package voice.core.online
 
+import android.os.SystemClock
 import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -20,6 +21,7 @@ import voice.core.common.DispatcherProvider
 import voice.core.logging.api.Logger
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
@@ -56,6 +58,7 @@ public class OnlineSourceService internal constructor(
     .build()
   private val loginMutex = Mutex()
   private var cachedToken: String? = null
+  private val audioRateLimits = ConcurrentHashMap<String, AudioRateLimit>()
   private val chaptersCache = object : LinkedHashMap<String, List<OnlineChapter>>(0, 0.75f, true) {
     override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<OnlineChapter>>): Boolean {
       return size > 24
@@ -209,8 +212,22 @@ public class OnlineSourceService internal constructor(
     if (backend != null) {
       return backend.resolveDirectUrl(source, bookId, chapterId, order)
     }
-    val (base, _) = authed()
-    return withRelogin { client.sourceAudio(base, it, source, bookId, chapterId)?.let(::ResolvedStream) }
+    val base = baseUrlStore.data.first()
+    val rateLimitKey = "$base::$source"
+    ensureAudioRateLimitElapsed(rateLimitKey)
+    return try {
+      withRelogin { client.sourceAudio(base, it, source, bookId, chapterId)?.let(::ResolvedStream) }
+    } catch (e: OnlineSourceException) {
+      if (e.httpStatusCode != HTTP_TOO_MANY_REQUESTS) throw e
+      val cooldownMs = (e.retryAfterMs ?: DEFAULT_AUDIO_RATE_LIMIT_MS)
+        .coerceIn(MIN_AUDIO_RATE_LIMIT_MS, MAX_AUDIO_RATE_LIMIT_MS)
+      if (audioRateLimits.size >= MAX_AUDIO_RATE_LIMITS) audioRateLimits.clear()
+      audioRateLimits[rateLimitKey] = AudioRateLimit(
+        message = e.message,
+        retryAtElapsedMs = SystemClock.elapsedRealtime() + cooldownMs,
+      )
+      throw e
+    }
   }
 
   /** The books added from the online source, most recently added first. */
@@ -531,6 +548,21 @@ public class OnlineSourceService internal constructor(
     return base to token
   }
 
+  private fun ensureAudioRateLimitElapsed(key: String) {
+    val limit = audioRateLimits[key] ?: return
+    val remaining = limit.retryAtElapsedMs - SystemClock.elapsedRealtime()
+    if (remaining <= 0L) {
+      audioRateLimits.remove(key, limit)
+      return
+    }
+    throw OnlineSourceException(
+      message = limit.message ?: "HTTP $HTTP_TOO_MANY_REQUESTS: source is rate limited",
+      httpStatusCode = HTTP_TOO_MANY_REQUESTS,
+      retryAfterMs = remaining,
+      isRetryable = false,
+    )
+  }
+
   private suspend fun obtainToken(): String {
     cachedToken?.let { if (it.isNotBlank()) return it }
     val stored = tokenStore.data.first()
@@ -574,5 +606,15 @@ public class OnlineSourceService internal constructor(
 
     /** Covers are small; anything bigger is not a cover (or a hostile source). */
     private const val MAX_COVER_BYTES = 10 * 1024 * 1024
+    private const val HTTP_TOO_MANY_REQUESTS = 429
+    private const val MIN_AUDIO_RATE_LIMIT_MS = 1_000L
+    private const val DEFAULT_AUDIO_RATE_LIMIT_MS = 30_000L
+    private const val MAX_AUDIO_RATE_LIMIT_MS = 24 * 60 * 60 * 1_000L
+    private const val MAX_AUDIO_RATE_LIMITS = 64
   }
+
+  private data class AudioRateLimit(
+    val message: String?,
+    val retryAtElapsedMs: Long,
+  )
 }

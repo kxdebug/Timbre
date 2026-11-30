@@ -1,8 +1,11 @@
 package voice.core.online
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import java.io.File
 import java.net.URLEncoder
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Local files of manually cached online chapters, so cached episodes keep
@@ -11,15 +14,72 @@ import java.security.MessageDigest
  * `.tmp` sibling first and are renamed only when complete - a file with the
  * final name is therefore always a whole chapter.
  *
- * This is deliberately separate from every automatic cache: resolved stream
- * urls live in memory with a short ttl, and the webdav prefetch only knows
- * http(s) urls - none of them ever reads or writes here, so manual caching
- * cannot fight automatic playback.
+ * Two writers share this directory: the manual cache jobs the user starts and
+ * the automatic prefetch that keeps the next chapter ready while playing. They
+ * write the same kind of file through one downloader, and [autoIndex] records
+ * which chapters came from the prefetch, so staying inside the prefetch budget
+ * can drop those without ever touching a chapter the user cached by hand.
  *
  * Provided by [OnlineSourceGraph] with the app files dir; tests construct it
  * with a temp dir directly.
  */
 public class OnlineChapterFileCache internal constructor(private val root: File) {
+
+  /**
+   * Which of these files the automatic prefetch stored. Kept beside the files,
+   * so playback and the cache dialog see one pool while eviction still knows
+   * which chapters it may drop.
+   */
+  internal val autoIndex: OnlineAutoCacheIndex by lazy {
+    OnlineAutoCacheIndex(File(root.parentFile ?: root, AUTO_INDEX_FILE))
+  }
+
+  /** Bytes of the prefetched files, kept current for the settings screen. */
+  private val autoBytes = MutableStateFlow(0L)
+
+  private var autoBytesLoaded = false
+
+  /** Bumped by [clearBook] so a download in flight cannot republish into it. */
+  private val clearEpochs = ConcurrentHashMap<String, Int>()
+
+  internal fun clearEpoch(
+    source: String,
+    bookId: String,
+  ): Int = clearEpochs["$source|$bookId"] ?: 0
+
+  /** Space the prefetched chapters take right now. */
+  internal fun autoBytesFlow(): StateFlow<Long> {
+    if (!autoBytesLoaded) {
+      autoBytesLoaded = true
+      refreshAutoBytes()
+    }
+    return autoBytes
+  }
+
+  /** Records a chapter the prefetch just published. */
+  internal fun recordAuto(
+    ref: OnlineChapterRef,
+    bytes: Long,
+    nowMs: Long,
+  ) {
+    autoIndex.record(ref, bytes, nowMs)
+    refreshAutoBytes()
+  }
+
+  /** Drops a prefetched chapter's file together with its index entry. */
+  internal fun dropAuto(ref: OnlineChapterRef) {
+    deleteFile(ref)
+    autoIndex.remove(ref)
+    refreshAutoBytes()
+  }
+
+  /** Free space left on the volume; 0 when the platform cannot tell. */
+  internal fun usableSpaceBytes(): Long = runCatching { root.usableSpace }.getOrDefault(0L)
+
+  /** Deletes the cached file of [ref]; the caller owns its index entry. */
+  internal fun deleteFile(ref: OnlineChapterRef) {
+    fileFor(ref).delete()
+  }
 
   /** The final (complete only) file of [ref]; absent when not cached. */
   public fun fileFor(ref: OnlineChapterRef): File {
@@ -60,9 +120,36 @@ public class OnlineChapterFileCache internal constructor(private val root: File)
     source: String,
     bookId: String,
   ): Boolean {
+    clearEpochs.merge("$source|$bookId", 1) { current, _ -> current + 1 }
+    autoIndex.removeBook(source, bookId)
+    refreshAutoBytes()
     val dir = File(File(root, safe(source)), safe(bookId))
     if (!dir.exists()) return false
     return dir.deleteRecursively()
+  }
+
+  /** Deletes the chapters the prefetch stored of one book; manual files stay. */
+  internal fun clearAuto(
+    source: String,
+    bookId: String,
+  ): Int {
+    // a prefetch may be publishing this book right now; the new epoch makes it
+    // drop its transfer instead of leaving a file the index no longer knows
+    clearEpochs.merge("$source|$bookId", 1) { current, _ -> current + 1 }
+    var dropped = 0
+    for (entry in autoIndex.entries()) {
+      if (entry.source != source || entry.bookId != bookId) continue
+      val ref = OnlineChapterRef(entry.source, entry.bookId, entry.chapterId)
+      if (fileFor(ref).exists()) dropped++
+      deleteFile(ref)
+      autoIndex.remove(ref)
+    }
+    refreshAutoBytes()
+    return dropped
+  }
+
+  private fun refreshAutoBytes() {
+    autoBytes.value = autoIndex.totalBytes()
   }
 
   /** The scratch file a download of [ref] is written to. */
@@ -99,6 +186,7 @@ public class OnlineChapterFileCache internal constructor(private val root: File)
 
   internal companion object {
     const val CACHE_DIR = "online_chapters"
+    const val AUTO_INDEX_FILE = "online_auto_cache.json"
     const val EXTENSION = ".audio"
     const val TMP_SUFFIX = ".tmp"
     const val MAX_SEGMENT_LENGTH = 100

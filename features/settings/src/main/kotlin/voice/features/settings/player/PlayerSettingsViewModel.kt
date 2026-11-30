@@ -13,6 +13,7 @@ import voice.core.data.store.AutoRewindAmountStore
 import voice.core.data.store.BtSkipToChapterStore
 import voice.core.data.store.SeekTimeStore
 import voice.core.data.store.WebDavAutoRefreshWifiStore
+import voice.core.online.OnlineChapterPrefetcher
 import voice.core.online.OnlinePreloadSettings
 import voice.core.online.OnlinePreloadSettingsStore
 import voice.navigation.Navigator
@@ -22,6 +23,7 @@ class PlayerSettingsViewModel(
   private val navigator: Navigator,
   @OnlinePreloadSettingsStore
   private val onlinePreloadSettingsStore: DataStore<OnlinePreloadSettings>,
+  private val onlineChapterPrefetcher: OnlineChapterPrefetcher,
   @SeekTimeStore
   private val seekTimeStore: DataStore<Int>,
   @AutoRewindAmountStore
@@ -43,12 +45,17 @@ class PlayerSettingsViewModel(
     val autoRewindAmount by autoRewindAmountStore.data.collectAsState(initial = 0)
     val btSkipToChapter by btSkipToChapterStore.data.collectAsState(initial = true)
     val autoRefreshWifi by autoRefreshWifiStore.data.collectAsState(initial = true)
+    val autoCachedBytes by onlineChapterPrefetcher.autoCachedBytes().collectAsState(initial = 0L)
     val coerced = OnlinePreloadSettings.coerce(settings)
     return PlayerSettingsViewState(
       onlinePreloadEnabled = coerced.enabled,
-      onlinePreloadTriggerSeconds = coerced.triggerSeconds,
+      onlinePreloadTriggerPercent = coerced.triggerPercent,
       onlinePreloadChapterCount = coerced.chapterCount,
       onlinePreloadIntervalSeconds = coerced.intervalSeconds,
+      onlinePreloadMaxCacheMb = coerced.maxCacheMb,
+      onlinePreloadCacheLimitEnabled = coerced.cacheLimitEnabled,
+      onlinePreloadUsedBytes = autoCachedBytes,
+      onlinePreloadWifiOnly = coerced.wifiOnly,
       seekTimeInSeconds = seekTime,
       autoRewindInSeconds = autoRewindAmount,
       btSkipToChapter = btSkipToChapter,
@@ -75,10 +82,33 @@ class PlayerSettingsViewModel(
     dialog.value = PlayerSettingsViewState.Dialog.OnlinePreloadTrigger
   }
 
-  fun onlinePreloadTriggerChanged(seconds: Int) {
+  fun onlinePreloadTriggerChanged(percent: Int) {
     dialog.value = null
     scope.launch {
-      onlinePreloadSettingsStore.updateData { OnlinePreloadSettings.coerce(it.copy(triggerSeconds = seconds)) }
+      onlinePreloadSettingsStore.updateData { OnlinePreloadSettings.coerce(it.copy(triggerPercent = percent)) }
+    }
+  }
+
+  fun setOnlinePreloadCacheLimit(checked: Boolean) {
+    scope.launch {
+      onlinePreloadSettingsStore.updateData { OnlinePreloadSettings.coerce(it.copy(cacheLimitEnabled = checked)) }
+    }
+  }
+
+  fun setOnlinePreloadWifiOnly(checked: Boolean) {
+    scope.launch {
+      onlinePreloadSettingsStore.updateData { OnlinePreloadSettings.coerce(it.copy(wifiOnly = checked)) }
+    }
+  }
+
+  fun onOnlinePreloadMaxCacheRowClick() {
+    dialog.value = PlayerSettingsViewState.Dialog.OnlinePreloadMaxCache
+  }
+
+  fun onlinePreloadMaxCacheChanged(megabytes: Int) {
+    dialog.value = null
+    scope.launch {
+      onlinePreloadSettingsStore.updateData { OnlinePreloadSettings.coerce(it.copy(maxCacheMb = megabytes)) }
     }
   }
 

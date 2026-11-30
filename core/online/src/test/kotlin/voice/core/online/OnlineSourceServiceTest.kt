@@ -16,6 +16,7 @@ import voice.core.common.DispatcherProvider
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -42,6 +43,48 @@ class OnlineSourceServiceTest {
     dispatcherProvider,
     emptySet(),
   )
+
+  @Test
+  fun `audio rate limit blocks repeated API calls until Retry-After`() = runTest {
+    val server = MockWebServer()
+    server.start()
+    try {
+      server.enqueue(
+        MockResponse.Builder()
+          .code(429)
+          .addHeader("Retry-After", "30")
+          .body("limited")
+          .build(),
+      )
+      val rateLimitedService = OnlineSourceService(
+        FakeStore(true),
+        FakeStore(server.url("/").toString().trimEnd('/')),
+        FakeStore("credential"),
+        FakeStore("token"),
+        FakeBooksStore(),
+        chapterStore,
+        coverStore,
+        OkHttpClient(),
+        OnlineSourceClient.create(OkHttpClient()),
+        dispatcherProvider,
+        emptySet(),
+      )
+
+      val first = assertFailsWith<OnlineSourceException> {
+        rateLimitedService.resolveDirectUrl("A", "book", "chapter-1")
+      }
+      val second = assertFailsWith<OnlineSourceException> {
+        rateLimitedService.resolveDirectUrl("A", "book", "chapter-2")
+      }
+
+      assertEquals(429, first.httpStatusCode)
+      assertEquals(429, second.httpStatusCode)
+      assertEquals(30_000L, second.retryAfterMs)
+      assertEquals(1, server.requestCount)
+    } finally {
+      server.close()
+    }
+  }
 
   @Test
   fun `re-adding keeps position skip settings and measured durations`() = runTest {

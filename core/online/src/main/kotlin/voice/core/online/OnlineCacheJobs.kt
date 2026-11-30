@@ -28,10 +28,11 @@ public data class OnlineCacheJob(
 )
 
 /**
- * Whether the active network is metered (mobile data). Manual caching is the
- * only job that spends the user's data volume on purpose, so it asks for
- * permission before it does; this seam keeps that check testable and lets the
- * production graph resolve it from [android.net.ConnectivityManager].
+ * Whether the active network is metered (mobile data). Manual caching asks for
+ * permission before it spends data volume, and the automatic prefetch never
+ * asks: it simply skips metered networks while it is set to Wi-Fi only. This
+ * seam keeps the check testable and lets the production graph resolve it from
+ * [android.net.ConnectivityManager].
  */
 public fun interface MeteredNetworkChecker {
   public fun isMetered(): Boolean

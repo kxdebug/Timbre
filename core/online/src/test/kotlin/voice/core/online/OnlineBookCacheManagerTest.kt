@@ -138,10 +138,12 @@ class OnlineBookCacheManagerTest {
     assertEquals(0, fileCache.cachedFileCount("A", "b1"))
 
     manager.confirmMeteredCache()
-    await("the confirmed chapters to be cached") { fileCache.cachedFileCount("A", "b1") == 2 }
+    // wait for the published state, not only for the files: the file lands
+    // before the job reports it, and the assertion below is about the report
+    await("the confirmed chapters to be cached") { state()?.done == 2 }
 
     assertNull(manager.meteredConfirmation.value)
-    assertEquals(2, state()?.done)
+    assertEquals(2, fileCache.cachedFileCount("A", "b1"))
   }
 
   @Test
@@ -360,6 +362,7 @@ class OnlineBookCacheManagerTest {
       jobsStore = jobsStore,
       meteredNetworkChecker = MeteredNetworkChecker { metered },
       playbackIoGate = PlaybackIoGate(),
+      writeGuard = OnlineChapterWriteGuard(),
       dispatcherProvider = DispatcherProvider(
         main = UnconfinedTestDispatcher(testScheduler),
         mainImmediate = UnconfinedTestDispatcher(testScheduler),

@@ -41,6 +41,7 @@ import voice.core.playback.playstate.PositionUpdater
 import voice.core.playback.session.BookPlaylistSynchronizer
 import voice.core.playback.session.LibrarySessionCallback
 import voice.core.playback.session.OnlineHlsMediaSourceFactory
+import voice.core.playback.session.OnlineSourceLoadErrorHandlingPolicy
 import voice.core.playback.session.PlaybackService
 import voice.core.playback.session.RoutingDataSource
 import voice.core.playback.session.hlsDataSourceFactory
@@ -75,9 +76,11 @@ interface PlaybackModule {
     // data source chain it had. Only a chapter whose resolved url is an HLS
     // playlist is handed to HlsMediaSource, by OnlineHlsMediaSourceFactory.
     val progressive = DefaultMediaSourceFactory(upstream, extractorsFactory)
+      .setLoadErrorHandlingPolicy(OnlineSourceLoadErrorHandlingPolicy())
     return OnlineHlsMediaSourceFactory(
       progressive = progressive,
-      hls = HlsMediaSource.Factory(hlsDataSourceFactory(onlineStreamAuth)),
+      hls = HlsMediaSource.Factory(hlsDataSourceFactory(onlineStreamAuth))
+        .setLoadErrorHandlingPolicy(OnlineSourceLoadErrorHandlingPolicy(onlineHls = true)),
       catalog = onlinePlaybackCatalog,
     )
   }
