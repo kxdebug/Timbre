@@ -296,8 +296,14 @@
     <string name="online.cache.awaiting_confirmation">Paused: waiting for your confirmation to cache over mobile data</string>
     <string name="online.cache.clear">Clear cache</string>
     <string name="online.cache.clear_confirm">Tap again to clear</string>
-    <string name="online.cache.clear_confirm_count">Tap again to delete all %1$d episodes (%2$s)</string>
-    <string name="online.cache.auto_cached">Prefetched: %1$d episodes · %2$s</string>
+    <plurals name="online.cache.clear_confirm_count">
+        <item quantity="one">Tap again to delete %1$d episode (%2$s)</item>
+        <item quantity="other">Tap again to delete all %1$d episodes (%2$s)</item>
+    </plurals>
+    <plurals name="online.cache.auto_cached">
+        <item quantity="one">Prefetched: %1$d episode · %2$s</item>
+        <item quantity="other">Prefetched: %1$d episodes · %2$s</item>
+    </plurals>
     <string name="online.cache.clear_auto">Clear prefetched</string>
     <string name="online.cache.metered_title">Currently on mobile data</string>
     <string name="online.cache.metered_message">The active network is mobile data. Continuing to cache will use up your data volume.</string>

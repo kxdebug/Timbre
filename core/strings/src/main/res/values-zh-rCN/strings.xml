@@ -138,8 +138,12 @@
     <string name="online.cache.awaiting_confirmation">已暂停：等待确认是否使用流量缓存</string>
     <string name="online.cache.clear">清除缓存</string>
     <string name="online.cache.clear_confirm">再点一次清除</string>
-    <string name="online.cache.clear_confirm_count">再点一次删除全部 %1$d 集（%2$s）</string>
-    <string name="online.cache.auto_cached">自动预缓存：%1$d 集 · %2$s</string>
+    <plurals name="online.cache.clear_confirm_count">
+        <item quantity="other">再点一次删除全部 %1$d 集（%2$s）</item>
+    </plurals>
+    <plurals name="online.cache.auto_cached">
+        <item quantity="other">自动预缓存：%1$d 集 · %2$s</item>
+    </plurals>
     <string name="online.cache.clear_auto">清理自动预缓存</string>
     <string name="online.cache.metered_title">当前为流量</string>
     <string name="online.cache.metered_message">当前使用的是移动数据流量，继续缓存会消耗流量。</string>
