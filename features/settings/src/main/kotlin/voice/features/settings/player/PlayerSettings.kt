@@ -168,16 +168,16 @@ private fun PlayerSettings(
       }
 
       item {
-        NotificationChapterRow(
-          checked = viewState.notificationChapterButtons,
-          onCheckedChange = viewModel::setNotificationChapterButtons,
+        AutoRefreshWifiRow(
+          checked = viewState.autoRefreshWifi,
+          onCheckedChange = viewModel::setAutoRefreshWifi,
         )
       }
 
       item {
-        AutoRefreshWifiRow(
-          checked = viewState.autoRefreshWifi,
-          onCheckedChange = viewModel::setAutoRefreshWifi,
+        NotificationChapterRow(
+          checked = viewState.notificationChapterButtons,
+          onCheckedChange = viewModel::setNotificationChapterButtons,
         )
       }
     }
