@@ -84,3 +84,7 @@ public annotation class WebDavAutoRefreshWifiStore
  */
 @Qualifier
 public annotation class FilenameOnlyImportStore
+
+/** Whether the media notification shows chapter buttons instead of seek buttons. */
+@Qualifier
+public annotation class NotificationChapterButtonsStore

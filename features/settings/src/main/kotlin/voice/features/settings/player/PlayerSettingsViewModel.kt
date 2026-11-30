@@ -11,6 +11,7 @@ import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
 import voice.core.data.store.AutoRewindAmountStore
 import voice.core.data.store.BtSkipToChapterStore
+import voice.core.data.store.NotificationChapterButtonsStore
 import voice.core.data.store.SeekTimeStore
 import voice.core.data.store.WebDavAutoRefreshWifiStore
 import voice.core.online.OnlineChapterPrefetcher
@@ -30,6 +31,8 @@ class PlayerSettingsViewModel(
   private val autoRewindAmountStore: DataStore<Int>,
   @BtSkipToChapterStore
   private val btSkipToChapterStore: DataStore<Boolean>,
+  @NotificationChapterButtonsStore
+  private val notificationChapterButtonsStore: DataStore<Boolean>,
   @WebDavAutoRefreshWifiStore
   private val autoRefreshWifiStore: DataStore<Boolean>,
   dispatcherProvider: DispatcherProvider,
@@ -44,6 +47,7 @@ class PlayerSettingsViewModel(
     val seekTime by seekTimeStore.data.collectAsState(initial = 0)
     val autoRewindAmount by autoRewindAmountStore.data.collectAsState(initial = 0)
     val btSkipToChapter by btSkipToChapterStore.data.collectAsState(initial = true)
+    val notificationChapterButtons by notificationChapterButtonsStore.data.collectAsState(initial = false)
     val autoRefreshWifi by autoRefreshWifiStore.data.collectAsState(initial = true)
     val autoCachedBytes by onlineChapterPrefetcher.autoCachedBytes().collectAsState(initial = 0L)
     val coerced = OnlinePreloadSettings.coerce(settings)
@@ -59,6 +63,7 @@ class PlayerSettingsViewModel(
       seekTimeInSeconds = seekTime,
       autoRewindInSeconds = autoRewindAmount,
       btSkipToChapter = btSkipToChapter,
+      notificationChapterButtons = notificationChapterButtons,
       autoRefreshWifi = autoRefreshWifi,
       dialog = dialog.value,
     )
@@ -159,6 +164,12 @@ class PlayerSettingsViewModel(
   fun setBtSkipToChapter(checked: Boolean) {
     scope.launch {
       btSkipToChapterStore.updateData { checked }
+    }
+  }
+
+  fun setNotificationChapterButtons(checked: Boolean) {
+    scope.launch {
+      notificationChapterButtonsStore.updateData { checked }
     }
   }
 

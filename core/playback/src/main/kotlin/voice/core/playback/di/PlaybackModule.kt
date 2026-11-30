@@ -14,7 +14,6 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.extractor.DefaultExtractorsFactory
-import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaLibraryService
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
@@ -45,9 +44,9 @@ import voice.core.playback.session.OnlineSourceLoadErrorHandlingPolicy
 import voice.core.playback.session.PlaybackService
 import voice.core.playback.session.RoutingDataSource
 import voice.core.playback.session.hlsDataSourceFactory
+import voice.core.playback.session.notificationButtonPreferences
 import voice.core.webdav.WebDavDataSourceFactory
 import voice.core.webdav.WebDavPlaybackCache
-import voice.core.strings.R as StringsR
 
 @ContributesTo(PlaybackScope::class)
 interface PlaybackModule {
@@ -157,20 +156,9 @@ interface PlaybackModule {
   ): MediaLibraryService.MediaLibrarySession {
     return MediaLibraryService.MediaLibrarySession.Builder(service, player, callback)
       .setSessionActivity(mainActivityIntentProvider.toCurrentBook())
-      .setMediaButtonPreferences(
-        listOf(
-          CommandButton.Builder(CommandButton.ICON_SKIP_BACK)
-            .setDisplayName(context.getString(StringsR.string.playback_action_rewind))
-            .setPlayerCommand(Player.COMMAND_SEEK_BACK)
-            .setSlots(CommandButton.SLOT_BACK)
-            .build(),
-          CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD)
-            .setDisplayName(context.getString(StringsR.string.playback_action_fast_forward))
-            .setPlayerCommand(Player.COMMAND_SEEK_FORWARD)
-            .setSlots(CommandButton.SLOT_FORWARD)
-            .build(),
-        ),
-      )
+      // Default pair; NotificationButtonsUpdater applies the user's choice as
+      // soon as the service starts, so a default install keeps seek buttons.
+      .setMediaButtonPreferences(notificationButtonPreferences(context, chapterButtons = false))
       .build()
   }
 }
