@@ -15,6 +15,7 @@ import voice.core.data.BookComparator
 import voice.core.data.BookContent
 import voice.core.data.BookId
 import voice.core.data.Chapter
+import voice.core.data.UNKNOWN_END_MS
 import voice.core.data.durationMs
 import voice.core.data.repo.BookContentRepo
 import voice.core.data.repo.BookRepository
@@ -291,10 +292,20 @@ class MediaItemProvider(
     sourceUri = playbackItem.chapter.id.toUri(),
     imageUri = content.cover?.toProvidedUri(),
     artist = content.author,
-    durationMs = playbackItem.mark.durationMs,
+    // An open-ended mark (unknown chapter duration) has no duration hint to
+    // offer - let the player resolve the real duration from the media.
+    durationMs = playbackItem.mark.durationMs.takeIf { playbackItem.mark.endMs != UNKNOWN_END_MS },
     clippingConfiguration = ClippingConfiguration.Builder()
       .setStartPositionMs(playbackItem.mark.startMs)
-      .setEndPositionMs(playbackItem.mark.endMs)
+      .apply {
+        // An open-ended mark must not set an end position: the value would
+        // overflow the microsecond conversion inside the clip and crash the
+        // player. No end position clips to the end of the source, which is
+        // exactly the wanted semantics.
+        if (playbackItem.mark.endMs != UNKNOWN_END_MS) {
+          setEndPositionMs(playbackItem.mark.endMs)
+        }
+      }
       .build(),
     mediaType = MediaType.AudioBookChapter,
   )

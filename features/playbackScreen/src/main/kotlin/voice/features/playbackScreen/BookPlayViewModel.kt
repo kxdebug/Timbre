@@ -298,7 +298,7 @@ class BookPlayViewModel(
       duration = if (isLive) {
         currentMark.durationMs.milliseconds.coerceAtLeast(1.seconds)
       } else {
-        currentMark.durationMs.milliseconds
+        playbackBarDuration(currentMark.durationMs, positionInCurrentMark)
       },
       playedTime = positionInCurrentMark.milliseconds,
       cover = coverOverride ?: book.content.coverUrl,
@@ -591,3 +591,16 @@ private fun SleepTimerState.toViewState(): BookPlayViewState.SleepTimerViewState
  * that hangs keeps the ring on instead of looking like a pause.
  */
 private const val WAITING_FOR_AUDIO_GRACE_MS = 700L
+
+/**
+ * The progress bar duration of a chapter. The view state requires a positive
+ * duration and the slider divides by it, but a chapter of unknown duration
+ * (a filename-only import) reports 0: give the bar at least the played
+ * position so it shows a full bar instead of crashing. The real duration
+ * heals in as soon as the chapter plays.
+ */
+internal fun playbackBarDuration(markDurationMs: Long, playedMs: Long): Duration {
+  return markDurationMs.milliseconds
+    .coerceAtLeast((playedMs + 1_000).milliseconds)
+    .coerceAtLeast(1.seconds)
+}

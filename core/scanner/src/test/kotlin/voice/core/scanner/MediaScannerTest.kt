@@ -26,6 +26,8 @@ import voice.core.data.toUri
 import voice.core.documentfile.CachedDocumentFile
 import voice.core.documentfile.FileBasedDocumentFactory
 import voice.core.documentfile.FileBasedDocumentFile
+import voice.core.webdav.MemoryDataStore
+import voice.core.webdav.WebDavCredentialResolver
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -500,6 +502,10 @@ class MediaScannerTest {
         mediaAnalyzer = mediaAnalyzer,
         scanProgressReporter = scanProgressReporter,
         playbackIoGate = PlaybackIoGate(),
+        filenameOnlyImportStore = MemoryDataStore(false),
+        webDavCredentialResolver = mockk<WebDavCredentialResolver> {
+          every { byUri(any()) } returns null
+        },
       ),
       bookParser = BookParser(
         contentRepo = bookContentRepo,

@@ -42,6 +42,14 @@ private fun Chapter.parseMarkData(): List<ChapterMark> {
       .sortedBy { it.startMs }
     val maxEndMs = (duration - 1).coerceAtLeast(1)
     if (sorted.isEmpty()) {
+      // A duration of 0 means unknown - a filename-only import writes chapters
+      // without reading their files. An open-ended mark lets the player clamp
+      // the clip to the real media duration, while [0, 1] would clip every
+      // chapter to a single millisecond and the playlist would race through
+      // the whole book without ever playing.
+      if (duration <= 0L) {
+        return listOf(ChapterMark(name, 0L, UNKNOWN_END_MS))
+      }
       return listOf(ChapterMark(name, 0L, maxEndMs))
     }
 
