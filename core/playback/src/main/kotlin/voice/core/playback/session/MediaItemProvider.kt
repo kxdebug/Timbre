@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.datastore.core.DataStore
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaItem.ClippingConfiguration
 import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.first
@@ -15,8 +14,6 @@ import voice.core.data.BookComparator
 import voice.core.data.BookContent
 import voice.core.data.BookId
 import voice.core.data.Chapter
-import voice.core.data.UNKNOWN_END_MS
-import voice.core.data.durationMs
 import voice.core.data.repo.BookContentRepo
 import voice.core.data.repo.BookRepository
 import voice.core.data.repo.ChapterRepo
@@ -294,19 +291,8 @@ class MediaItemProvider(
     artist = content.author,
     // An open-ended mark (unknown chapter duration) has no duration hint to
     // offer - let the player resolve the real duration from the media.
-    durationMs = playbackItem.mark.durationMs.takeIf { playbackItem.mark.endMs != UNKNOWN_END_MS },
-    clippingConfiguration = ClippingConfiguration.Builder()
-      .setStartPositionMs(playbackItem.mark.startMs)
-      .apply {
-        // An open-ended mark must not set an end position: the value would
-        // overflow the microsecond conversion inside the clip and crash the
-        // player. No end position clips to the end of the source, which is
-        // exactly the wanted semantics.
-        if (playbackItem.mark.endMs != UNKNOWN_END_MS) {
-          setEndPositionMs(playbackItem.mark.endMs)
-        }
-      }
-      .build(),
+    durationMs = playbackItem.mark.mediaDurationHintMs(),
+    clippingConfiguration = playbackItem.mark.toClippingConfiguration(),
     mediaType = MediaType.AudioBookChapter,
   )
 

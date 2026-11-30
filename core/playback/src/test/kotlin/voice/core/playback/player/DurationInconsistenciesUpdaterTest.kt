@@ -11,20 +11,21 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import java.time.Instant
 import kotlinx.serialization.json.Json
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
-import kotlin.test.BeforeTest
-import kotlin.test.Test
+import voice.core.data.BookId
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
-import voice.core.data.BookId
+import voice.core.data.UNKNOWN_END_MS
 import voice.core.data.repo.ChapterRepo
-import voice.core.logging.api.Logger
 import voice.core.logging.api.LogWriter
+import voice.core.logging.api.Logger
 import voice.core.online.OnlinePlaybackCatalog
 import voice.core.playback.session.MediaId
+import java.time.Instant
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 @RunWith(AndroidJUnit4::class)
 class DurationInconsistenciesUpdaterTest {
@@ -68,7 +69,7 @@ class DurationInconsistenciesUpdaterTest {
 
   private fun mediaItem(playbackMediaId: Boolean): MediaItem {
     val mediaId = if (playbackMediaId) {
-      MediaId.ChapterMark(bookId, chapterId, markIndex = 0, startMs = 0, endMs = Long.MAX_VALUE)
+      MediaId.ChapterMark(bookId, chapterId, markIndex = 0, startMs = 0, endMs = UNKNOWN_END_MS)
     } else {
       MediaId.Chapter(bookId, chapterId)
     }
@@ -117,14 +118,29 @@ class DurationInconsistenciesUpdaterTest {
   }
 
   @Test
-  fun `a chapter with a duration keeps it`() {
-    coEvery { chapterRepo.get(chapterId) } answers { chapter.copy(duration = 500L) }
+  fun `a close enough duration is kept`() {
+    coEvery { chapterRepo.get(chapterId) } answers { chapter.copy(duration = 137_000L) }
     every { player.duration } returns 137_200L
 
     updater.onPlaybackStateChanged(Player.STATE_READY)
     idle()
 
     coVerify(exactly = 0) { chapterRepo.put(any()) }
+  }
+
+  @Test
+  fun `a clearly inconsistent duration is corrected`() {
+    // The player is the ground truth for a whole-chapter mark: a duration
+    // that is off by more than the threshold is corrected again.
+    coEvery { chapterRepo.get(chapterId) } answers { chapter.copy(duration = 60_000L) }
+    every { player.duration } returns 137_200L
+
+    updater.onPlaybackStateChanged(Player.STATE_READY)
+    idle()
+
+    coVerify {
+      chapterRepo.put(match { it.id == chapterId && it.duration == 137_200L })
+    }
   }
 
   @Test

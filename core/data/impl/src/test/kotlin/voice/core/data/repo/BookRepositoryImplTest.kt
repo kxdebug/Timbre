@@ -4,6 +4,9 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import voice.core.data.BookContent
@@ -96,6 +99,42 @@ class BookRepositoryImplTest {
     val updatedBook = repo.flow().first().single()
     assertEquals(expected = 43_000, actual = updatedBook.chapters.single().duration)
     assertTrue(initialBook !== updatedBook)
+  }
+
+  @Test
+  fun bookFlowEmitsWhenAChapterDurationChanges() = runTest {
+    // The playback screen shows the duration of the current chapter. Healing
+    // an unknown duration writes the chapter row only, so the book flow has to
+    // observe chapter writes - otherwise the screen keeps the placeholder
+    // duration until the next persisted position.
+    TestEnvironment().use { env ->
+      val bookId = BookId("book")
+      val chapterId = ChapterId("chapter")
+      env.putBook(bookId, chapterId, positionInChapter = 0)
+
+      val durations = mutableListOf<Long>()
+      backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+        env.repo.flow(bookId).collect { book ->
+          book?.let { durations += it.chapters.single().duration }
+        }
+      }
+      advanceUntilIdle()
+      assertEquals(expected = listOf(42_000L), actual = durations.toList())
+
+      env.chapterRepo.put(
+        Chapter(
+          id = chapterId,
+          name = "Chapter",
+          duration = 50_000,
+          fileLastModified = Instant.ofEpochMilli(1),
+          fileSize = 1,
+          markData = listOf(MarkData(startMs = 0, name = "Chapter")),
+        ),
+      )
+      advanceUntilIdle()
+
+      assertEquals(expected = listOf(42_000L, 50_000L), actual = durations.toList())
+    }
   }
 
   private class TestEnvironment : Closeable {

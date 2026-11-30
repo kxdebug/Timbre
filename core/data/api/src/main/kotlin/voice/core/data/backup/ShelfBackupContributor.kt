@@ -27,6 +27,12 @@ public data class ShelfBackupContribution(
   /** Items written, for the "backed up N books" message. */
   val count: Int,
   val payload: JsonElement,
+  /**
+   * Whether [count] counts books. Sections that are not books (bookmarks)
+   * still have to be written, but must not inflate the book count the user
+   * sees.
+   */
+  val countsAsBook: Boolean = false,
 )
 
 /** What [ShelfBackupContributor.restore] merged. */
@@ -34,4 +40,6 @@ public data class ShelfBackupRestore(
   val restored: Int,
   /** Items the payload held, restored or not. */
   val total: Int,
+  /** Whether [restored] and [total] count books, see [ShelfBackupContribution.countsAsBook]. */
+  val countsAsBook: Boolean = false,
 )

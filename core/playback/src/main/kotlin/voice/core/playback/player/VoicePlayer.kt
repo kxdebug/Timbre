@@ -432,7 +432,16 @@ class VoicePlayer(
         return
       }
       val previousMediaItem = player.getMediaItemAt(previousMediaItemIndex)
-      currentPosition = previousMediaItem.mediaMetadata.durationMs?.milliseconds ?: return
+      val previousDuration = previousMediaItem.mediaMetadata.durationMs?.milliseconds
+      if (previousDuration == null) {
+        // The previous chapter has no declared duration (its duration is
+        // still unknown and was not healed yet). Rewinding across it cannot
+        // be computed, but the seek must not be dropped silently: jump to its
+        // start instead.
+        player.seekTo(previousMediaItemIndex, 0)
+        return
+      }
+      currentPosition = previousDuration
       mediaItemIndex = previousMediaItemIndex
     }
 

@@ -4,8 +4,13 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import voice.core.data.Book
@@ -86,7 +91,22 @@ public class BookRepositoryImpl(
 
   override fun flow(id: BookId): Flow<Book?> {
     return contentRepo.flow(id)
-      .map { it?.book() }
+      .flatMapLatest { content ->
+        if (content == null) {
+          return@flatMapLatest flowOf(null)
+        }
+        // The content flow does not observe chapter rows, so a chapter that
+        // changes on its own - a healed duration, a rescan - would not refresh
+        // the assembled book. Emit the current book for the chapter changes of
+        // this book and stay silent for every other book of the library.
+        val chapterIds = content.chapters.toSet()
+        chapterRepo.changes
+          .filter { it in chapterIds }
+          .conflate()
+          .map { content.book() }
+          .onStart { emit(content.book()) }
+          .distinctUntilChanged()
+      }
   }
 
   override fun positionFlow(id: BookId): Flow<PlaybackPosition?> {

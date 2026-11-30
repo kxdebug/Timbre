@@ -5,8 +5,8 @@ import voice.core.data.BookId
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
 import voice.core.data.ChapterMark
-import voice.core.data.durationMs
 import voice.core.data.markForPosition
+import voice.core.data.positionWithin
 
 internal data class PlaybackItem(
   val index: Int,
@@ -133,7 +133,7 @@ internal fun Book.playbackPositionFor(
   }
   return PlaybackPosition(
     index = index,
-    positionInMediaItemMs = (positionInChapterMs - mark.startMs).coerceIn(0L, mark.durationMs),
+    positionInMediaItemMs = mark.positionWithin(positionInChapterMs),
   )
 }
 
@@ -169,5 +169,5 @@ internal fun MediaId.positionInChapter(positionInCurrentMediaItemMs: Long): Long
 }
 
 internal fun PlaybackItem.positionInMediaItem(positionInChapterMs: Long): Long {
-  return (positionInChapterMs - mark.startMs).coerceIn(0L, mark.durationMs)
+  return mark.positionWithin(positionInChapterMs)
 }

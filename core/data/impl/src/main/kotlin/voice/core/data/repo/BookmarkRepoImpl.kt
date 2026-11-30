@@ -50,6 +50,10 @@ internal constructor(
     }
   }
 
+  override suspend fun all(): List<Bookmark> {
+    return dao.all()
+  }
+
   override suspend fun bookmarks(book: BookContent): List<Bookmark> {
     val chapters = book.chapters
     return appDb.transaction {

@@ -37,9 +37,29 @@ public data class ChapterMark(
  */
 public const val UNKNOWN_END_MS: Long = Long.MAX_VALUE
 
+/**
+ * Whether this mark runs to the end of the media because the chapter duration
+ * is not known yet. Consumers must not treat [endMs] as a real position: it is
+ * a sentinel chosen so that `startMs < endMs` and `contains` keep working.
+ */
+public val ChapterMark.isOpenEnded: Boolean
+  get() = endMs == UNKNOWN_END_MS
+
 /** The duration of an open-ended mark is unknown: report 0, not the raw end. */
 public val ChapterMark.durationMs: Long
-  get() = if (endMs == UNKNOWN_END_MS) 0L else (endMs - startMs).coerceAtLeast(0L)
+  get() = if (isOpenEnded) 0L else (endMs - startMs).coerceAtLeast(0L)
+
+/**
+ * Maps a position of the chapter to a position inside this mark.
+ *
+ * An open-ended mark has no upper bound to clamp against: clamping it to
+ * [durationMs] (which is 0) would reset a remembered playback position to the
+ * chapter start. The player itself stops at the end of the media.
+ */
+public fun ChapterMark.positionWithin(positionInChapterMs: Long): Long {
+  val relativePosition = (positionInChapterMs - startMs).coerceAtLeast(0L)
+  return if (isOpenEnded) relativePosition else relativePosition.coerceAtMost(durationMs)
+}
 
 public fun Chapter.markForPosition(positionInChapterMs: Long): ChapterMark {
   val clampedPositionInChapterMs = positionInChapterMs.coerceIn(

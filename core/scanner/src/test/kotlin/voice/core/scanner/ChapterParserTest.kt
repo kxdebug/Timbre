@@ -22,6 +22,7 @@ import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import voice.core.common.PlaybackIoGate
+import voice.core.data.UNKNOWN_END_MS
 import voice.core.data.isAudioFile
 import voice.core.data.repo.ChapterRepoImpl
 import voice.core.documentfile.CachedDocumentFile
@@ -308,6 +309,49 @@ class ChapterParserTest {
     assertEquals(expected = parallelism, actual = maxActive)
     // every chapter still lands in the book, no matter how many run at once
     assertEquals(expected = audioFiles.size, actual = parsed.await().chapters.size)
+  }
+
+  @Test
+  fun `a filename only import never reads the files`() = runTest {
+    val audiobook = testFolder.newFolder("filename-only")
+    testFolder.newFile("filename-only/Chapter 1.mp3")
+    // Any access fails the test: a filename-only import must not read the
+    // file at all.
+    val mediaAnalyzer = mockk<MediaAnalyzer> {
+      coEvery { analyze(any()) } throws IllegalStateException("the file must not be analyzed")
+    }
+
+    val parser = ChapterParser(
+      chapterRepo = ChapterRepoImpl(
+        mockk {
+          coEvery {
+            chapter(any())
+          } returns null
+          coEvery {
+            chapters(any())
+          } returns emptyList()
+          coEvery {
+            insert(any())
+          } just Runs
+          coEvery {
+            insertAll(any())
+          } just Runs
+        },
+      ),
+      mediaAnalyzer = mediaAnalyzer,
+      playbackIoGate = PlaybackIoGate(),
+      filenameOnlyImportStore = MemoryDataStore(true),
+      webDavCredentialResolver = mockk<WebDavCredentialResolver> {
+        every { byUri(any()) } returns mockk(relaxed = true)
+      },
+      scanProgressReporter = ScanProgressReporter(),
+    )
+
+    val chapter = parser.parse(FileBasedDocumentFile(audiobook)).chapters.single()
+
+    assertEquals(expected = 0L, actual = chapter.duration)
+    assertEquals(expected = "Chapter 1", actual = chapter.name)
+    assertEquals(expected = UNKNOWN_END_MS, actual = chapter.chapterMarks.single().endMs)
   }
 
   private fun chapterParser(): ChapterParser {

@@ -36,20 +36,26 @@ public data class Chapter(
 
 private fun Chapter.parseMarkData(): List<ChapterMark> {
   return try {
+    // A duration of 0 means unknown - a filename-only import writes chapters
+    // without reading their files. An open-ended mark lets the player clamp
+    // the clip to the real media duration, while [0, 1] would clip every
+    // chapter to a single millisecond and the playlist would race through
+    // the whole book without ever playing.
+    //
+    // The check runs before the embedded marks are inspected: when the real
+    // duration is unknown, embedded start positions cannot be trusted either
+    // (they would all be clamped to the 1 ms window), so they are dropped.
+    // Online chapters always arrive with a positive placeholder duration,
+    // so they never take this branch.
+    if (duration <= 0L) {
+      return listOf(ChapterMark(name, 0L, UNKNOWN_END_MS))
+    }
     val positions = markData.map { it.startMs }.toSet()
     val sorted = markData.filterNot { it.startMs - 1 in positions || it.startMs < 0 }
       .distinctBy { it.startMs }
       .sortedBy { it.startMs }
     val maxEndMs = (duration - 1).coerceAtLeast(1)
     if (sorted.isEmpty()) {
-      // A duration of 0 means unknown - a filename-only import writes chapters
-      // without reading their files. An open-ended mark lets the player clamp
-      // the clip to the real media duration, while [0, 1] would clip every
-      // chapter to a single millisecond and the playlist would race through
-      // the whole book without ever playing.
-      if (duration <= 0L) {
-        return listOf(ChapterMark(name, 0L, UNKNOWN_END_MS))
-      }
       return listOf(ChapterMark(name, 0L, maxEndMs))
     }
 

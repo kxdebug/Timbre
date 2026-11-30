@@ -129,7 +129,7 @@ public class WebDavBackupService(
     }
     val books = bookRepository.all()
     val extras = linkedMapOf<String, JsonElement>()
-    var extraCount = 0
+    var extraBookCount = 0
     for (contributor in contributors) {
       // one broken section must not lose the rest of the shelf
       val contribution = try {
@@ -142,7 +142,9 @@ public class WebDavBackupService(
       }
       if (contribution.count == 0) continue
       extras[contributor.id] = contribution.payload
-      extraCount += contribution.count
+      if (contribution.countsAsBook) {
+        extraBookCount += contribution.count
+      }
     }
     // books whose chapters are not stored yet are skipped by all(): a backup
     // taken now could never be restored, so wait for the index instead
@@ -152,7 +154,7 @@ public class WebDavBackupService(
     }
     // checked after the contributors ran: online books alone are a shelf too,
     // and writing an empty file would overwrite a usable backup with nothing
-    if (books.isEmpty() && extraCount == 0) {
+    if (books.isEmpty() && extraBookCount == 0 && extras.isEmpty()) {
       return@withContext WebDavBackupResult.EmptyShelf
     }
     val payload = WebDavBackup(
@@ -171,9 +173,9 @@ public class WebDavBackupService(
       )
       // a listing cached before this write would hide the new file
       client.invalidateListingsForServer(target.server.id)
-      Logger.d("WebDAV backup wrote ${books.size} books (+$extraCount) to ${backupUrl(target.location, label)}")
+      Logger.d("WebDAV backup wrote ${books.size} books (+$extraBookCount) to ${backupUrl(target.location, label)}")
       WebDavBackupResult.Success(
-        bookCount = books.size + extraCount,
+        bookCount = books.size + extraBookCount,
         serverName = target.location.serverName,
         label = label?.trim()?.ifEmpty { null },
       )
@@ -263,8 +265,12 @@ public class WebDavBackupService(
         Logger.w(e, "WebDAV restore skipped section $id")
         continue
       }
-      restored += result.restored
-      total += result.total
+      if (result.countsAsBook) {
+        restored += result.restored
+        total += result.total
+      } else {
+        Logger.d("WebDAV restore merged ${result.restored} of ${result.total} $id entries")
+      }
     }
     Logger.d("WebDAV restore merged $restored of $total books ($missingWebDav webdav books missing)")
     WebDavRestoreResult.Success(
