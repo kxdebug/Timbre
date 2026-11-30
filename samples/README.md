@@ -307,7 +307,7 @@ audio 阶段，把站点要求的 Referer/UA/Cookie 放进 `headers` 一起返�
   "script": "myrank.js",
   "recommenders": [
     { "id": "hot", "name": "热门榜单", "entry": "__rec_hot",
-      "description": "站内播放量最高", "cacheMinutes": 180 }
+      "description": "站内播放量最高", "cacheMinutes": 180, "pageSize": 16 }
   ]
 }
 ```
@@ -330,6 +330,12 @@ globalThis.__rec_hot = async function (params) {
   自定义字段（如 `albumId`）照常透传
 - `cacheMinutes` 按槽位配置：`180` = 3 小时内再点直接用缓存、不发任何请求；
   `0` 或不写 = 该推荐位不缓存，每次实时拉取
+- `pageSize`（可选）：该榜单**每页实际条数**。宿主默认按 30 条请求，服务端固定页大小小于 30 的源
+  （例如番茄榜单每页 16 条）必须写，否则第一页就会被判定为最后一页。
+  - 必须等于真实条数：写大了会第一页就停，写小了会把一页拆成两页且 `offset` 错位；
+  - `-1` 表示页大小不确定，宿主翻到空页/整页重复为止（最多 200 页），但它**不修 `offset`**，
+    页大小固定但未知时仍应抓包确认后写死；
+  - `0` 或不写 = 沿用 30。
 - 老的写法 `"recommenders": [...]` 直接内联在 manifest 里仍可用，两种二选一
 
 完整可运行示例见 [demo-source/](demo-source/)：`demo_rank.json` 里 `hot` 配了 3 小时缓存、

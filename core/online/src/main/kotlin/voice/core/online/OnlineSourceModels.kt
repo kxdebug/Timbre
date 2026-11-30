@@ -43,6 +43,9 @@ public data class OnlineLivePosition(
   val positionMs: Long,
 )
 
+/** Books per page the host asks for when a slot does not declare a size. */
+public const val DEFAULT_DISCOVER_PAGE_SIZE: Int = 30
+
 /** One recommendation slot rendered on the discover page. */
 @Serializable
 public data class OnlineRecommendGroup(
@@ -55,4 +58,9 @@ public data class OnlineRecommendGroup(
   val description: String = "",
   /** Cache lifetime declared by the source; 0 means "always refetch". */
   val cacheMinutes: Int = 0,
+  /**
+   * Books per page this slot serves; 0 = host default (30), a positive value
+   * is the declared page size, -1 = unknown (probe until an empty page).
+   */
+  val pageSize: Int = 0,
 )

@@ -34,6 +34,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import voice.core.common.rootGraphAs
 import voice.core.data.BookId
+import voice.core.logging.api.Logger
+import voice.core.online.DEFAULT_DISCOVER_PAGE_SIZE
 import voice.core.online.OnlinePlaybackCatalog
 import voice.core.online.OnlineRecommendGroup
 import voice.core.online.OnlineSearchResult
@@ -50,8 +52,32 @@ private data class RecommendSource(
   val groups: List<OnlineRecommendGroup>,
 )
 
-/** Matches the limit the extension backend sends for one browse page. */
-private const val DISCOVER_PAGE_SIZE = 30
+/**
+ * The page size the slot declared, or the host default when it did not.
+ * A negative value means "unknown": [PagedList] then keeps paging until an
+ * empty or fully duplicated page instead of trusting a short page.
+ */
+private fun effectivePageSize(group: OnlineRecommendGroup): Int {
+  return if (group.pageSize == 0) DEFAULT_DISCOVER_PAGE_SIZE else group.pageSize
+}
+
+/**
+ * A slot that returns fewer books than the host asked for without declaring a
+ * page size is exactly the bug this fallback exists for (a server that caps
+ * pages at 16 will look like it ended after one page). The log line is the
+ * only way to notice such a source before a user reports "only one page".
+ */
+private fun warnIfUndeclaredShortPage(
+  group: OnlineRecommendGroup,
+  itemCount: Int,
+) {
+  if (group.pageSize == 0 && itemCount in 1 until DEFAULT_DISCOVER_PAGE_SIZE) {
+    Logger.w(
+      "discover: ${group.source}/${group.groupId} returned $itemCount books (<$DEFAULT_DISCOVER_PAGE_SIZE) " +
+        "without pageSize; declare pageSize in its recommender config",
+    )
+  }
+}
 
 /**
  * Stable identity of a recommendation row, also used as the LazyColumn key.
@@ -138,9 +164,11 @@ internal fun DiscoverContent(
     error = null
     moreError = null
     paging = PagedList()
+    val pageSize = effectivePageSize(group)
     try {
       val result = service.browse(group.source, group.groupId, 1)
-      val loaded = paging.append(result, DISCOVER_PAGE_SIZE, ::discoverKey)
+      val loaded = paging.append(result, pageSize, ::discoverKey)
+      warnIfUndeclaredShortPage(group = group, itemCount = result.size)
       paging = loaded
       cachedBooks = cachedBooks + (cacheKey to loaded)
       // 换分类后列表从顶部开始，否则会停在上一分类的滚动位置，直接触发下一页。
@@ -160,8 +188,8 @@ internal fun DiscoverContent(
     loading = false
   }
 
-  // 触底加载下一页。三条终止条件由 PagedList 负责（空页 / 不满一页 /
-  // 整页重复），这里只判断「该不该发请求」。
+  // 触底加载下一页。终止条件由 PagedList 负责（空页 / 整页重复 /
+  // 声明了页大小时的短页），这里只判断「该不该发请求」。
   //
   // loading/loadingMore 故意不放进 key：它们只在协程内部变化，放进 key 会让
   // 每次置 true 都取消并重启自己，导致请求被取消后重发。
@@ -174,6 +202,7 @@ internal fun DiscoverContent(
   }
   LaunchedEffect(shouldLoadMore, paging.page, paging.endReached, moreRetryToken) {
     val group = selectedGroup ?: return@LaunchedEffect
+    val pageSize = effectivePageSize(group)
     val retryRequested = moreRetryToken > handledMoreRetry
     if (!shouldLoadMore && !retryRequested) return@LaunchedEffect
     if (loading || loadingMore || paging.endReached || !paging.isStarted) return@LaunchedEffect
@@ -184,7 +213,7 @@ internal fun DiscoverContent(
       val next = service.browse(group.source, group.groupId, paging.page + 1)
       // 切了推荐位/源之后返回的旧页必须丢掉，否则会拼进新的列表
       if (selectedGroup != group) return@LaunchedEffect
-      val appended = paging.append(next, DISCOVER_PAGE_SIZE, ::discoverKey)
+      val appended = paging.append(next, pageSize, ::discoverKey)
       paging = appended
       cachedBooks = cachedBooks + (group.cacheKey() to appended)
     } catch (e: CancellationException) {

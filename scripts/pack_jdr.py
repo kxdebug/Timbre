@@ -97,6 +97,9 @@ def validate_recommenders(z, names, source) -> None:
         cache = slot.get("cacheMinutes", 0)
         if not isinstance(cache, int) or isinstance(cache, bool) or not 0 <= cache <= 10080:
             sys.exit(f"推荐位 {sid} 的 cacheMinutes 非法: {cache}（应为 0-10080 的整数）")
+        page_size = slot.get("pageSize", 0)
+        if not isinstance(page_size, int) or isinstance(page_size, bool) or not -1 <= page_size <= 100:
+            sys.exit(f"推荐位 {sid} 的 pageSize 非法: {page_size}（应为 -1 或 1-100，0 为默认）")
 
 
 if __name__ == "__main__":

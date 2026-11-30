@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import voice.core.extension.engine.SearchItem
 import voice.core.extension.engine.SourceContract
 import voice.core.logging.api.Logger
+import voice.core.online.DEFAULT_DISCOVER_PAGE_SIZE
 import voice.core.online.ExtensionOnlineSource
 import voice.core.online.OnlineChapter
 import voice.core.online.OnlineRecommendGroup
@@ -126,6 +127,7 @@ public class ExtensionSourceBackend(
             name = rec.name,
             description = rec.description,
             cacheMinutes = rec.cacheMinutes,
+            pageSize = rec.pageSize,
           )
         }
       }
@@ -148,9 +150,15 @@ public class ExtensionSourceBackend(
       ?.recommenders
       ?.firstOrNull { it.id == groupId }
       ?: return emptyList()
+    // The declared page size decides both what we ask for and what counts as a
+    // short page. Asking for 30 from a server that caps pages at 16 makes
+    // every first page look like the last one.
+    val limit = recommender.pageSize.takeIf { it > 0 } ?: DEFAULT_DISCOVER_PAGE_SIZE
     // Re-importing a package must not keep serving pages cached by the old
-    // build, so the install timestamp is part of the key.
-    val cacheKey = "$sourceId/$groupId/$page@${pkg.installedAtMillis}"
+    // build, so the install timestamp is part of the key. The limit is part of
+    // it too: a manifest that starts declaring a page size must not hit pages
+    // fetched with the old one.
+    val cacheKey = "$sourceId/$groupId/$page/$limit@${pkg.installedAtMillis}"
     val nowMillis = System.currentTimeMillis()
     if (recommender.cacheMinutes > 0) {
       cachedBrowse(cacheKey, nowMillis)?.let { cached ->
@@ -162,7 +170,7 @@ public class ExtensionSourceBackend(
       }
     }
     val params = params(
-      base = linkedMapOf("groupId" to groupId, "page" to page, "limit" to 30),
+      base = linkedMapOf("groupId" to groupId, "page" to page, "limit" to limit),
     )
     val json = engineProvider.useEngine(sourceId) {
       it.invokeEntry(recommender.entry, params)
