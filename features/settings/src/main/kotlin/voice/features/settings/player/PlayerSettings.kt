@@ -168,6 +168,13 @@ private fun PlayerSettings(
       }
 
       item {
+        NotificationChapterRow(
+          checked = viewState.notificationChapterButtons,
+          onCheckedChange = viewModel::setNotificationChapterButtons,
+        )
+      }
+
+      item {
         AutoRefreshWifiRow(
           checked = viewState.autoRefreshWifi,
           onCheckedChange = viewModel::setAutoRefreshWifi,
@@ -265,6 +272,29 @@ private fun BtSkipChapterRow(
     },
   ) {
     Text(stringResource(StringsR.string.settings_playback_bt_skip_chapter_title))
+  }
+}
+
+@Composable
+private fun NotificationChapterRow(
+  checked: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+) {
+  ListItem(
+    modifier = Modifier
+      .clickable { onCheckedChange(!checked) }
+      .fillMaxWidth(),
+    supportingContent = {
+      Text(stringResource(StringsR.string.settings_playback_notification_chapter_summary))
+    },
+    trailingContent = {
+      Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+      )
+    },
+  ) {
+    Text(stringResource(StringsR.string.settings_playback_notification_chapter_title))
   }
 }
 

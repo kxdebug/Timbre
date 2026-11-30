@@ -1,0 +1,49 @@
+@file:Suppress("UnstableApiUsage")
+
+package voice.core.playback.session
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.media3.session.MediaLibraryService.MediaLibrarySession
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import voice.core.data.store.NotificationChapterButtonsStore
+import voice.core.playback.di.PlaybackScope
+
+/**
+ * Keeps the media notification buttons in sync with the user's choice.
+ *
+ * The session is built with the default (seek) pair, so a missing or default
+ * setting never changes the notification for existing users. Every change -
+ * including the first value read after the service starts - is applied through
+ * [MediaLibrarySession.setMediaButtonPreferences], which also refreshes an
+ * already visible notification.
+ */
+@SingleIn(PlaybackScope::class)
+@Inject
+class NotificationButtonsUpdater(
+  private val session: MediaLibrarySession,
+  private val context: Context,
+  @NotificationChapterButtonsStore
+  private val store: DataStore<Boolean>,
+  private val scope: CoroutineScope,
+) {
+
+  @Volatile
+  private var started = false
+
+  fun start() {
+    if (started) return
+    started = true
+    scope.launch {
+      store.data.collect { chapterButtons ->
+        session.setMediaButtonPreferences(
+          notificationButtonPreferences(context = context, chapterButtons = chapterButtons),
+        )
+      }
+    }
+  }
+}

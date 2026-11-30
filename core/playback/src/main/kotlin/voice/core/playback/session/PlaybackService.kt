@@ -36,6 +36,9 @@ class PlaybackService : MediaLibraryService() {
   lateinit var voiceNotificationProvider: VoiceMediaNotificationProvider
 
   @Inject
+  lateinit var notificationButtonsUpdater: NotificationButtonsUpdater
+
+  @Inject
   lateinit var prefetchScheduler: PrefetchScheduler
 
   override fun onCreate() {
@@ -45,6 +48,7 @@ class PlaybackService : MediaLibraryService() {
       .create(this)
       .inject(this)
     setMediaNotificationProvider(voiceNotificationProvider)
+    notificationButtonsUpdater.start()
     prefetchScheduler.start()
   }
 

@@ -71,6 +71,8 @@
     <string name="onboarding.welcome.subtitle">你的个人口袋有声读物播放器。现在来进行配置吧。</string>
     <string name="onboarding.welcome.title">欢迎使用 Timbre！</string>
     <string name="playback.action.fast_forward">快进</string>
+    <string name="playback.action.next_chapter">下一集</string>
+    <string name="playback.action.previous_chapter">上一集</string>
     <string name="playback.action.pause">暂停</string>
     <string name="playback.action.play">播放</string>
     <string name="playback.action.play_pause">播放 / 暂停</string>
@@ -100,6 +102,7 @@
     <string name="settings.playback.auto_rewind.title">自动回退</string>
     <string name="settings.playback.seek_time.title">跳过时间</string>
     <string name="settings.playback.bt_skip_chapter.title">蓝牙上一集/下一集切换章节</string>
+    <string name="settings.playback.notification_chapter.title">通知栏上一集/下一集切换章节</string>
     <string name="settings.playback.import_parallelism.title">导入并发度</string>
     <string name="settings.online_source.title">在线书源</string>
     <string name="settings.online_source.summary">搜索并在线收听你自己下载服务器上的有声书。默认关闭。</string>
@@ -236,6 +239,7 @@
     <string name="settings.playback.online_preload.dialog.interval">同一次预缓存中，两章之间的等待时间，让限流的源有喘息空间。</string>
     <string name="settings.playback.online_preload.dialog.max_cache">自动预缓存的章节最多占用多少空间。新的章节放不下时，先删除最早预缓存的章节；你手动缓存的章节永远不会被自动删除。</string>
     <string name="settings.playback.bt_skip_chapter.summary">开启后，蓝牙与锁屏的上一集/下一集按钮切换到上/下一章；关闭则为快退/快进</string>
+    <string name="settings.playback.notification_chapter.summary">开启后，通知栏显示上一集/下一集按钮；关闭则保持快退/快进</string>
     <string name="shortcut.play_current.short_label">播放当前有声书</string>
     <string name="sleep_timer.action.open">睡眠定时器</string>
 

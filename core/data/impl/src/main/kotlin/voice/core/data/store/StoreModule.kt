@@ -111,6 +111,16 @@ public interface StoreModule {
 
   @Provides
   @SingleIn(AppScope::class)
+  @NotificationChapterButtonsStore
+  private fun notificationChapterButtons(factory: VoiceDataStoreFactory): DataStore<Boolean> {
+    return factory.boolean(
+      fileName = "notificationChapterButtons",
+      defaultValue = false,
+    )
+  }
+
+  @Provides
+  @SingleIn(AppScope::class)
   @FilenameOnlyImportStore
   private fun filenameOnlyImport(factory: VoiceDataStoreFactory): DataStore<Boolean> {
     return factory.boolean(

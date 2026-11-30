@@ -160,6 +160,10 @@
     <string name="onboarding.welcome.title">Welcome to Timbre!</string>
     <!-- Label for the playback action that skips forward. -->
     <string name="playback.action.fast_forward">Fast forward</string>
+    <!-- Label for the media-notification button that jumps to the next chapter. -->
+    <string name="playback.action.next_chapter">Next chapter</string>
+    <!-- Label for the media-notification button that jumps to the previous chapter. -->
+    <string name="playback.action.previous_chapter">Previous chapter</string>
     <!-- Content description for a playback button that pauses audio. -->
     <string name="playback.action.pause">Pause</string>
     <!-- Content description for a playback button that starts audio. -->
@@ -258,6 +262,8 @@
     <string name="settings.playback.seek_time.title">Skip amount</string>
     <!-- Behavior of the previous/next media buttons (bluetooth, lock screen): chapter skip vs. seek. -->
     <string name="settings.playback.bt_skip_chapter.title">Bluetooth prev/next skips chapters</string>
+    <!-- Whether the media notification shows chapter buttons instead of seek buttons. -->
+    <string name="settings.playback.notification_chapter.title">Notification prev/next skips chapters</string>
     <string name="settings.playback.import_parallelism.title">Import parallelism</string>
     <string name="settings.online_source.title">Online book source</string>
     <string name="settings.online_source.summary">Search and stream audiobooks from your own download server. Off by default.</string>
@@ -399,6 +405,7 @@
     <string name="settings.playback.online_preload.dialog.interval">Pause between two prefetched chapters of the same chain, so a rate limited source gets room to breathe.</string>
     <string name="settings.playback.online_preload.dialog.max_cache">How much space automatically prefetched chapters may take. When a new chapter would not fit, the oldest prefetched chapters are deleted first; chapters you cached yourself are never touched.</string>
     <string name="settings.playback.bt_skip_chapter.summary">When on, the previous/next buttons on bluetooth and the lock screen jump to the previous/next chapter. When off, they seek back/forward.</string>
+    <string name="settings.playback.notification_chapter.summary">When on, the media notification shows previous/next chapter buttons. When off, it keeps the rewind/fast-forward buttons.</string>
     <!-- Settings row description for opening the donation/support screen. -->
     <string name="settings.support.support_voice.summary">Donations help keep Timbre maintained</string>
     <!-- Settings row for opening the donation/support screen. -->
