@@ -1,5 +1,6 @@
 package voice.core.online
 
+import android.annotation.SuppressLint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
@@ -73,7 +74,13 @@ public class OnlineChapterFileCache internal constructor(private val root: File)
     refreshAutoBytes()
   }
 
-  /** Free space left on the volume; 0 when the platform cannot tell. */
+  /**
+   * Free space left on the volume; 0 when the platform cannot tell. The
+   * allocatable bytes lint suggests would also count other apps' clearable
+   * cache as available, and the prefetch budget must stay inside what this
+   * volume can really hold without evicting someone else's data.
+   */
+  @SuppressLint("UsableSpace")
   internal fun usableSpaceBytes(): Long = runCatching { root.usableSpace }.getOrDefault(0L)
 
   /** Deletes the cached file of [ref]; the caller owns its index entry. */

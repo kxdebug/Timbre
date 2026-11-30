@@ -346,8 +346,9 @@ private fun CacheHeader(info: OnlineCachedInfo?) {
       if (info.autoCachedCount > 0) {
         Text(
           modifier = Modifier.padding(top = 2.dp),
-          text = stringResource(
-            StringsR.string.online_cache_auto_cached,
+          text = pluralStringResource(
+            StringsR.plurals.online_cache_auto_cached,
+            info.autoCachedCount,
             info.autoCachedCount,
             formatBytes(info.autoCachedBytes),
           ),
@@ -1008,8 +1009,9 @@ private fun CacheFooter(
         ) {
           Text(
             when {
-              viewState.clearArmed && cachedCount > 0 -> stringResource(
-                StringsR.string.online_cache_clear_confirm_count,
+              viewState.clearArmed && cachedCount > 0 -> pluralStringResource(
+                StringsR.plurals.online_cache_clear_confirm_count,
+                cachedCount,
                 cachedCount,
                 formatBytes(viewState.info?.cachedBytes ?: 0L),
               )
