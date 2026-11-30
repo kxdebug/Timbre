@@ -11,6 +11,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.net.URLEncoder
+import java.time.Duration
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
 
 /** Thrown when the download site answers with an error or unexpected payload. */
@@ -18,6 +22,10 @@ public class OnlineSourceException(
   message: String,
   public val requiresRelogin: Boolean = false,
   cause: Throwable? = null,
+  public val httpStatusCode: Int? = null,
+  public val retryAfterMs: Long? = null,
+  public val isRetryable: Boolean = !requiresRelogin &&
+    (httpStatusCode == null || httpStatusCode == 408 || httpStatusCode in 500..599),
 ) : Exception(message, cause)
 
 @Serializable
@@ -201,6 +209,9 @@ public class OnlineSourceClient internal constructor(
       token,
       client = boundedClient,
     )
+    if (!response.success && !response.error.isNullOrBlank()) {
+      throw OnlineSourceException(response.error, isRetryable = false)
+    }
     return if (response.success && response.url.isNotBlank()) response.url else null
   }
 
@@ -241,10 +252,19 @@ public class OnlineSourceClient internal constructor(
     client.newCall(request).execute().use { response ->
       val bodyString = response.body.string().orEmpty()
       if (response.code == 401) {
-        throw OnlineSourceException("Unauthorized (token expired)", requiresRelogin = true)
+        throw OnlineSourceException(
+          message = "Unauthorized (token expired)",
+          requiresRelogin = true,
+          httpStatusCode = response.code,
+          retryAfterMs = parseRetryAfter(response.header("Retry-After")),
+        )
       }
       if (!response.isSuccessful) {
-        throw OnlineSourceException("HTTP ${response.code}: ${bodyString.take(200)}")
+        throw OnlineSourceException(
+          message = "HTTP ${response.code}: ${bodyString.take(200)}",
+          httpStatusCode = response.code,
+          retryAfterMs = parseRetryAfter(response.header("Retry-After")),
+        )
       }
       json.decodeFromString(serializer, bodyString)
     }
@@ -253,6 +273,17 @@ public class OnlineSourceClient internal constructor(
   private fun normalize(baseUrl: String): String = baseUrl.trim().trimEnd('/')
 
   private fun enc(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name()).replace("+", "%20")
+
+  private fun parseRetryAfter(value: String?): Long? {
+    val header = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    header.toLongOrNull()?.let { seconds ->
+      return seconds.takeIf { it in 0..Long.MAX_VALUE / 1_000L }?.let(TimeUnit.SECONDS::toMillis)
+    }
+    val retryAt = runCatching {
+      ZonedDateTime.parse(header, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant()
+    }.getOrNull() ?: return null
+    return runCatching { Duration.between(Instant.now(), retryAt).toMillis().coerceAtLeast(0L) }.getOrNull()
+  }
 
   public companion object {
 

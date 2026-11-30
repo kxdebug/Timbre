@@ -147,6 +147,7 @@ internal fun OnlineCacheDialog(
   onStartCache: () -> Unit,
   onCancelCache: () -> Unit,
   onClearCache: () -> Unit,
+  onClearAutoCache: () -> Unit,
   onDismiss: () -> Unit,
 ) {
   val info = viewState.info
@@ -177,6 +178,7 @@ internal fun OnlineCacheDialog(
       onStartCache = onStartCache,
       onCancelCache = onCancelCache,
       onClearCache = onClearCache,
+      onClearAutoCache = onClearAutoCache,
       onFailureClick = { openedFailure = it },
       onClose = {
         // close via the sheet state, so the panel slides away instead of
@@ -247,6 +249,7 @@ internal fun OnlineCacheSheetContent(
   onStartCache: () -> Unit,
   onCancelCache: () -> Unit,
   onClearCache: () -> Unit,
+  onClearAutoCache: () -> Unit,
   onFailureClick: (OnlineCacheFailure) -> Unit,
   onClose: () -> Unit,
 ) {
@@ -305,6 +308,7 @@ internal fun OnlineCacheSheetContent(
       onStartCache = onStartCache,
       onCancelCache = onCancelCache,
       onClearCache = onClearCache,
+      onClearAutoCache = onClearAutoCache,
       onClose = onClose,
     )
   }
@@ -339,6 +343,18 @@ private fun CacheHeader(info: OnlineCachedInfo?) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+      if (info.autoCachedCount > 0) {
+        Text(
+          modifier = Modifier.padding(top = 2.dp),
+          text = stringResource(
+            StringsR.string.online_cache_auto_cached,
+            info.autoCachedCount,
+            formatBytes(info.autoCachedBytes),
+          ),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
     }
   }
 }
@@ -933,10 +949,13 @@ private fun CacheFooter(
   onStartCache: () -> Unit,
   onCancelCache: () -> Unit,
   onClearCache: () -> Unit,
+  onClearAutoCache: () -> Unit,
   onClose: () -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
   val downloading = progress?.downloading == true
+  val cachedCount = viewState.info?.cachedCount ?: 0
+  val autoCachedCount = viewState.info?.autoCachedCount ?: 0
   val requested = viewState.customCount.toIntOrNull()?.takeIf { it > 0 } ?: viewState.selectedCount
   // the run is clamped to what is left, so the label has to be as well
   val planned = if (remaining > 0) requested.coerceAtMost(remaining) else requested
@@ -984,18 +1003,27 @@ private fun CacheFooter(
       Row(verticalAlignment = Alignment.CenterVertically) {
         TextButton(
           onClick = onClearCache,
-          enabled = downloading || (viewState.info?.cachedCount ?: 0) > 0,
+          enabled = downloading || cachedCount > 0,
           colors = ButtonDefaults.textButtonColors(contentColor = scheme.error),
         ) {
           Text(
-            stringResource(
-              if (viewState.clearArmed) {
-                StringsR.string.online_cache_clear_confirm
-              } else {
-                StringsR.string.online_cache_clear
-              },
-            ),
+            when {
+              viewState.clearArmed && cachedCount > 0 -> stringResource(
+                StringsR.string.online_cache_clear_confirm_count,
+                cachedCount,
+                formatBytes(viewState.info?.cachedBytes ?: 0L),
+              )
+              viewState.clearArmed -> stringResource(StringsR.string.online_cache_clear_confirm)
+              else -> stringResource(StringsR.string.online_cache_clear)
+            },
           )
+        }
+        // the armed label of a clear is long: the second action waits until
+        // the user backed out of it, so both stay readable on a narrow sheet
+        if (autoCachedCount > 0 && !viewState.clearArmed) {
+          TextButton(onClick = onClearAutoCache) {
+            Text(stringResource(StringsR.string.online_cache_clear_auto))
+          }
         }
         Spacer(modifier = Modifier.weight(1f))
         TextButton(onClick = onClose) {

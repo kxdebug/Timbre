@@ -319,7 +319,11 @@ class OnlinePlaybackCatalogTest {
   @Test
   fun `a cache resolve keeps what the source said`() = runTest {
     coEvery { service.resolveDirectUrl(THIRD_PARTY_SOURCE, BOOK_ID, "c1", null) } throws
-      OnlineSourceException("同一IP每 30 秒仅可请求 1 次音频，请 26 秒后再试")
+      OnlineSourceException(
+        message = "同一IP每 30 秒仅可请求 1 次音频，请 26 秒后再试",
+        httpStatusCode = 429,
+        retryAfterMs = 26_000L,
+      )
     coEvery { service.resolveDirectUrl(THIRD_PARTY_SOURCE, BOOK_ID, "c2", null) } returns null
 
     // the sheet shows this verbatim, so the resolve must not collapse it to null
@@ -327,12 +331,31 @@ class OnlinePlaybackCatalogTest {
     assertIs<StreamResolution.Failure>(resolution)
     assertEquals(OnlinePlaybackErrorKind.NETWORK, resolution.kind)
     assertEquals("同一IP每 30 秒仅可请求 1 次音频，请 26 秒后再试", resolution.detail)
+    assertEquals(429, resolution.httpStatusCode)
+    assertEquals(26_000L, resolution.retryAfterMs)
 
     // a source that says nothing leaves no app-invented text behind
     val silent = catalog.resolveStreamDetail(OnlineChapterRef(THIRD_PARTY_SOURCE, BOOK_ID, "c2"))
     assertIs<StreamResolution.Failure>(silent)
     assertEquals(OnlinePlaybackErrorKind.CONTENT, silent.kind)
     assertNull(silent.detail)
+  }
+
+  @Test
+  fun `playback resolve reports and preserves rate limit status`() = runTest {
+    coEvery { service.resolveDirectUrl(THIRD_PARTY_SOURCE, BOOK_ID, "c1", null) } throws
+      OnlineSourceException("HTTP 429", httpStatusCode = 429, retryAfterMs = 5_000L)
+    val reportedError = async { catalog.playbackErrors.first() }
+    yield()
+
+    val resolution = catalog.resolveStreamForPlayback(OnlineChapterRef(THIRD_PARTY_SOURCE, BOOK_ID, "c1"))
+    val failure = assertIs<StreamResolution.Failure>(resolution)
+
+    assertEquals(429, failure.httpStatusCode)
+    assertEquals(5_000L, failure.retryAfterMs)
+    val reported = reportedError.await()
+    assertEquals(OnlinePlaybackErrorKind.NETWORK, reported.kind)
+    assertEquals("HTTP 429", reported.detail)
   }
 
   @Test

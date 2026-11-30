@@ -8,6 +8,8 @@ import org.junit.After
 import org.junit.Before
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class OnlineSourceClientTest {
@@ -103,14 +105,20 @@ class OnlineSourceClientTest {
   }
 
   @Test
-  fun interfaceAudioReturnsUrlOrNull() = runTest {
+  fun interfaceAudioReturnsUrlOrPreservesBusinessError() = runTest {
     server.enqueue(ok("""{"success":true,"url":"https://stream/x?sign=a"}"""))
     val url = client.sourceAudio(baseUrl(), "t", source = "B", bookId = "8117897634", chapterId = "56248212")
     assertEquals(expected = "https://stream/x?sign=a", actual = url)
 
     server.enqueue(ok("""{"success":false,"error":"no link"}"""))
-    val none = client.sourceAudio(baseUrl(), "t", source = "B", bookId = "1", chapterId = "2")
-    assertEquals(expected = null, actual = none)
+    val error = assertFailsWith<OnlineSourceException> {
+      client.sourceAudio(baseUrl(), "t", source = "B", bookId = "1", chapterId = "2")
+    }
+    assertEquals("no link", error.message)
+    assertEquals(false, error.isRetryable)
+
+    server.enqueue(ok("""{"success":false}"""))
+    assertEquals(null, client.sourceAudio(baseUrl(), "t", "B", "1", "2"))
   }
 
   @Test
@@ -138,5 +146,42 @@ class OnlineSourceClientTest {
     assertTrue(result.isFailure, "expected failure, got: ${result.getOrNull()}")
     val exception = result.exceptionOrNull()
     assertTrue(exception is OnlineSourceException && exception.requiresRelogin, "actual: $exception")
+  }
+
+  @Test
+  fun `audio rate limit preserves status and retry after without retrying the request`() = runTest {
+    server.enqueue(
+      MockResponse.Builder()
+        .code(429)
+        .addHeader("Retry-After", "30")
+        .body("too many requests")
+        .build(),
+    )
+
+    val error = assertIs<OnlineSourceException>(
+      runCatching {
+        client.sourceAudio(baseUrl(), "t", source = "A", bookId = "b", chapterId = "c")
+      }.exceptionOrNull(),
+    )
+
+    assertEquals(429, error.httpStatusCode)
+    assertEquals(30_000L, error.retryAfterMs)
+    assertEquals(false, error.isRetryable)
+    assertEquals(1, server.requestCount)
+  }
+
+  @Test
+  fun `retry after accepts HTTP dates and ignores invalid headers`() = runTest {
+    val date = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).plusMinutes(2)
+      .format(java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME)
+    server.enqueue(MockResponse.Builder().code(429).addHeader("Retry-After", date).build())
+    val dated = assertFailsWith<OnlineSourceException> { client.sourceAudio(baseUrl(), "t", "A", "b", "c") }
+    assertTrue(dated.retryAfterMs in 90_000L..120_000L)
+
+    for (value in listOf("nonsense", "-1", "9223372036854775807")) {
+      server.enqueue(MockResponse.Builder().code(429).addHeader("Retry-After", value).build())
+      val invalid = assertFailsWith<OnlineSourceException> { client.sourceAudio(baseUrl(), "t", "A", "b", "c") }
+      assertEquals(null, invalid.retryAfterMs)
+    }
   }
 }

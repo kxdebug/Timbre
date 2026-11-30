@@ -9,15 +9,16 @@ class PreloadPolicyTest {
 
   private val settings = OnlinePreloadSettings(
     enabled = true,
-    triggerSeconds = 30,
-    chapterCount = 3,
-    intervalSeconds = 5,
+    triggerPercent = 80,
+    chapterCount = 1,
+    intervalSeconds = 120,
   )
 
+  /** A 20 minute chapter: 80% is 16 minutes, leaving four inside the horizon. */
   private fun input(
     playing: Boolean = true,
-    playedMs: Long = 30_000,
-    chapterDurationMs: Long = 120_000,
+    playedMs: Long = 17 * 60_000L,
+    chapterDurationMs: Long = 20 * 60_000L,
     preloadedAheadCount: Int = 0,
     chainRunning: Boolean = false,
     preset: OnlinePreloadSettings = settings,
@@ -31,18 +32,36 @@ class PreloadPolicyTest {
   )
 
   @Test
-  fun `starts after the trigger time while playing`() {
-    assertTrue(PreloadPolicy.shouldStartNextPreload(input()))
+  fun `starts once the progress passed the trigger`() {
+    assertTrue(PreloadPolicy.shouldStartNextPreload(input(playedMs = 16 * 60_000L)))
   }
 
   @Test
-  fun `does not start before the trigger time`() {
-    assertFalse(PreloadPolicy.shouldStartNextPreload(input(playedMs = 29_999)))
+  fun `does not start before the trigger progress`() {
+    assertFalse(PreloadPolicy.shouldStartNextPreload(input(playedMs = 15 * 60_000L)))
   }
 
   @Test
-  fun `starts exactly at the trigger time`() {
-    assertTrue(PreloadPolicy.shouldStartNextPreload(input(playedMs = 30_000)))
+  fun `does not start outside the preload horizon`() {
+    // a three hour chapter reaches 80% with 36 minutes to go: caching then
+    // would buy data that is not needed for half an hour
+    assertFalse(
+      PreloadPolicy.shouldStartNextPreload(
+        input(playedMs = (180 * 60 * 1000L * 80) / 100, chapterDurationMs = 180 * 60_000L),
+      ),
+    )
+  }
+
+  @Test
+  fun `a short chapter starts at the trigger, not at the horizon`() {
+    // 80% of 40 minutes is 32 minutes, still eight minutes before the end, so
+    // the progress decides and just before it is not enough
+    assertTrue(
+      PreloadPolicy.shouldStartNextPreload(input(playedMs = 33 * 60_000L, chapterDurationMs = 40 * 60_000L)),
+    )
+    assertFalse(
+      PreloadPolicy.shouldStartNextPreload(input(playedMs = 31 * 60_000L, chapterDurationMs = 40 * 60_000L)),
+    )
   }
 
   @Test
@@ -57,22 +76,16 @@ class PreloadPolicyTest {
 
   @Test
   fun `does not start when the cap is reached`() {
-    assertFalse(PreloadPolicy.shouldStartNextPreload(input(preloadedAheadCount = 3)))
+    assertFalse(PreloadPolicy.shouldStartNextPreload(input(preloadedAheadCount = 1)))
   }
 
   @Test
   fun `starts below the cap`() {
-    assertTrue(PreloadPolicy.shouldStartNextPreload(input(preloadedAheadCount = 2)))
-  }
-
-  @Test
-  fun `a chapter shorter than the trigger never preloads`() {
-    assertFalse(PreloadPolicy.shouldStartNextPreload(input(chapterDurationMs = 29_999)))
-  }
-
-  @Test
-  fun `a chapter exactly as long as the trigger preloads`() {
-    assertTrue(PreloadPolicy.shouldStartNextPreload(input(chapterDurationMs = 30_000)))
+    assertTrue(
+      PreloadPolicy.shouldStartNextPreload(
+        input(preloadedAheadCount = 1, preset = settings.copy(chapterCount = 2)),
+      ),
+    )
   }
 
   @Test
@@ -91,9 +104,24 @@ class PreloadPolicyTest {
   }
 
   @Test
-  fun `the cap follows the configured chapter count`() {
-    val oneChapter = settings.copy(chapterCount = 1)
-    assertFalse(PreloadPolicy.shouldStartNextPreload(input(preloadedAheadCount = 1, preset = oneChapter)))
-    assertTrue(PreloadPolicy.shouldStartNextPreload(input(preloadedAheadCount = 0, preset = oneChapter)))
+  fun `a chain may start right before the chapter ends`() {
+    // the chain keeps running after the switch to the next chapter of the same
+    // book, so a short window before the end is enough to start it
+    val twoChapters = settings.copy(chapterCount = 2, intervalSeconds = 60)
+
+    assertTrue(
+      PreloadPolicy.shouldStartNextPreload(
+        input(
+          playedMs = 20 * 60_000L - 50_000L,
+          chapterDurationMs = 20 * 60_000L,
+          preset = twoChapters,
+        ),
+      ),
+    )
+  }
+
+  @Test
+  fun `a position past the end still counts as reached`() {
+    assertTrue(PreloadPolicy.shouldStartNextPreload(input(playedMs = 30 * 60_000L)))
   }
 }

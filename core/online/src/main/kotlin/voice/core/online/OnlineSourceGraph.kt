@@ -210,10 +210,13 @@ public interface OnlineSourceGraph {
         token.get() ?: runBlocking { tokenStore.data.first() }.also { token.set(it) }
       },
       urlResolver = { ref ->
-        runBlocking { catalog.resolveStreamUrl(ref) }
+        when (val resolution = runBlocking { catalog.resolveStreamForPlayback(ref) }) {
+          is StreamResolution.Success -> resolution.stream
+          is StreamResolution.Failure -> throw OnlineStreamResolutionException(resolution)
+        }
       },
-      // a rejected url (expired direct link) is dropped, so the retry inside
-      // the data source asks the source for a fresh one
+      // expired direct links are dropped so the retry asks the source for a fresh url;
+      // HTTP 429 is handled separately and never invalidates this cache entry
       onUrlRejected = { ref -> catalog.invalidateStreamUrl(ref) },
       onDurationResolved = { ref, durationMs ->
         catalog.recordMeasuredDuration(ref.source, ref.bookId, ref.chapterId, durationMs)

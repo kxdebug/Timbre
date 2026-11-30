@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import okhttp3.OkHttpClient
 import voice.core.analytics.api.Analytics
 import voice.core.common.DispatcherProvider
 import voice.core.data.Book
@@ -27,11 +26,11 @@ import voice.core.data.store.BtSkipToChapterStore
 import voice.core.data.store.CurrentBookStore
 import voice.core.data.store.SeekTimeStore
 import voice.core.logging.api.Logger
+import voice.core.online.OnlineChapterPrefetcher
 import voice.core.online.OnlineHlsStreams
 import voice.core.online.OnlinePlaybackCatalog
 import voice.core.online.OnlinePreloadSettings
 import voice.core.online.OnlinePreloadSettingsStore
-import voice.core.online.OnlineSourceStreamingClient
 import voice.core.online.OnlineUri
 import voice.core.online.ResolvedStream
 import voice.core.playback.misc.Decibel
@@ -80,10 +79,9 @@ class VoicePlayer(
   private val autoRewindAmountStore: DataStore<Int>,
   private val mediaItemProvider: MediaItemProvider,
   private val onlinePlaybackCatalog: OnlinePlaybackCatalog,
+  private val onlineChapterPrefetcher: OnlineChapterPrefetcher,
   @OnlinePreloadSettingsStore
   private val onlinePreloadSettingsStore: DataStore<OnlinePreloadSettings>,
-  @OnlineSourceStreamingClient
-  private val onlineStreamingClient: OkHttpClient,
   private val scope: CoroutineScope,
   private val volumeGain: VolumeGain,
   private val sleepTimer: SleepTimer,
@@ -128,19 +126,16 @@ class VoicePlayer(
   }
 
   /**
-   * The preload state machine of online books: resolves the next chapters'
-   * stream urls (and measures their durations) only while the current chapter
-   * really plays, paced by the user's preload settings. Online sources are
-   * frequently rate limited, so nothing here loads before playback and every
-   * request is spaced and capped.
+   * The prefetch state machine of online books: caches the next chapters on
+   * the device only while the current chapter really plays, paced by the
+   * user's preload settings. Online sources are frequently rate limited, so
+   * nothing here loads before playback and every request is spaced and capped.
    */
   private val onlinePlaybackPreloader = OnlinePlaybackPreloader(
     player = player,
-    catalog = onlinePlaybackCatalog,
+    prefetcher = onlineChapterPrefetcher,
     settingsStore = onlinePreloadSettingsStore,
-    httpClient = onlineStreamingClient,
     scope = scope,
-    dispatcherProvider = dispatcherProvider,
   )
 
   /**
@@ -190,6 +185,9 @@ class VoicePlayer(
       }
       return
     }
+    // a chapter stored on the device plays from its file: there is no playlist
+    // to recognise and no url worth asking the source for
+    if (onlineChapterPrefetcher.isCached(ref)) return
     if (!hlsRebuildsInFlight.add(chapterUri)) return
     scope.launch {
       try {
@@ -298,6 +296,10 @@ class VoicePlayer(
     if (prepared == null) return
     val item = prepared.mediaItems.getOrNull(prepared.startIndex) ?: return
     val ref = item.localConfiguration?.uri?.toString()?.let(OnlineUri::parse) ?: return
+    // A cached chapter plays from its file, so its url is never needed: asking
+    // first spends a request - and up to [PRIME_TIMEOUT_MS] - before the first
+    // audio frame, and an offline start fails on a chapter sitting on the disk.
+    if (onlineChapterPrefetcher.isCached(ref)) return
     withTimeoutOrNull(PRIME_TIMEOUT_MS) {
       onlinePlaybackCatalog.resolveStreamUrl(ref, reportErrors = false)
     }

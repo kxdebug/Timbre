@@ -23,13 +23,16 @@ import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import voice.core.common.rootGraphAs
 import voice.core.online.OnlinePreloadSettings
+import voice.core.ui.formatByteSize
 import voice.core.ui.icons.VoiceIcons
 import voice.features.settings.views.AutoRefreshWifiRow
 import voice.features.settings.views.AutoRewindAmountDialog
 import voice.features.settings.views.AutoRewindRow
+import voice.features.settings.views.OnlinePreloadCacheLimitRow
 import voice.features.settings.views.OnlinePreloadEnabledRow
 import voice.features.settings.views.OnlinePreloadSliderDialog
 import voice.features.settings.views.OnlinePreloadValueRow
+import voice.features.settings.views.OnlinePreloadWifiRow
 import voice.features.settings.views.SeekAmountDialog
 import voice.features.settings.views.SeekTimeRow
 import voice.navigation.Destination
@@ -79,7 +82,7 @@ private fun PlayerSettings(
           titleRes = StringsR.string.settings_playback_online_preload_trigger_title,
           valueText = stringResource(
             StringsR.string.settings_playback_online_preload_trigger_value,
-            viewState.onlinePreloadTriggerSeconds,
+            viewState.onlinePreloadTriggerPercent,
           ),
         ) {
           viewModel.onOnlinePreloadTriggerRowClick()
@@ -111,16 +114,56 @@ private fun PlayerSettings(
       }
 
       item {
-        BtSkipChapterRow(
-          checked = viewState.btSkipToChapter,
-          onCheckedChange = viewModel::setBtSkipToChapter,
-        )
+        OnlinePreloadValueRow(
+          titleRes = StringsR.string.settings_playback_online_preload_max_cache_title,
+          valueText = if (viewState.onlinePreloadCacheLimitEnabled) {
+            stringResource(
+              StringsR.string.settings_playback_online_preload_max_cache_usage,
+              formatByteSize(viewState.onlinePreloadUsedBytes),
+              stringResource(
+                StringsR.string.settings_playback_online_preload_max_cache_value,
+                viewState.onlinePreloadMaxCacheMb,
+              ),
+            )
+          } else {
+            stringResource(
+              StringsR.string.settings_playback_online_preload_max_cache_usage_unlimited,
+              formatByteSize(viewState.onlinePreloadUsedBytes),
+            )
+          },
+        ) {
+          viewModel.onOnlinePreloadMaxCacheRowClick()
+        }
       }
 
+      // the switches stay together at the bottom: a value row above them
+      // describes what they control, and a list of plain choices in a row is
+      // easier to scan than switches interleaved with numbers
       item {
         OnlinePreloadEnabledRow(
           checked = viewState.onlinePreloadEnabled,
           onCheck = viewModel::setOnlinePreloadEnabled,
+        )
+      }
+
+      item {
+        OnlinePreloadCacheLimitRow(
+          checked = viewState.onlinePreloadCacheLimitEnabled,
+          onCheck = viewModel::setOnlinePreloadCacheLimit,
+        )
+      }
+
+      item {
+        OnlinePreloadWifiRow(
+          checked = viewState.onlinePreloadWifiOnly,
+          onCheck = viewModel::setOnlinePreloadWifiOnly,
+        )
+      }
+
+      item {
+        BtSkipChapterRow(
+          checked = viewState.btSkipToChapter,
+          onCheckedChange = viewModel::setBtSkipToChapter,
         )
       }
 
@@ -139,9 +182,10 @@ private fun PlayerSettings(
         titleRes = StringsR.string.settings_playback_online_preload_trigger_title,
         explanationRes = StringsR.string.settings_playback_online_preload_dialog_trigger,
         valueFormatRes = StringsR.string.settings_playback_online_preload_trigger_value,
-        currentValue = viewState.onlinePreloadTriggerSeconds,
-        min = OnlinePreloadSettings.MIN_TRIGGER_SECONDS,
-        max = OnlinePreloadSettings.MAX_TRIGGER_SECONDS,
+        currentValue = viewState.onlinePreloadTriggerPercent,
+        min = OnlinePreloadSettings.MIN_TRIGGER_PERCENT,
+        max = OnlinePreloadSettings.MAX_TRIGGER_PERCENT,
+        step = OnlinePreloadSettings.TRIGGER_PERCENT_STEP,
         onConfirm = viewModel::onlinePreloadTriggerChanged,
         onDismiss = viewModel::dismissDialog,
       )
@@ -167,6 +211,19 @@ private fun PlayerSettings(
         min = OnlinePreloadSettings.MIN_INTERVAL_SECONDS,
         max = OnlinePreloadSettings.MAX_INTERVAL_SECONDS,
         onConfirm = viewModel::onlinePreloadIntervalChanged,
+        onDismiss = viewModel::dismissDialog,
+      )
+    }
+    PlayerSettingsViewState.Dialog.OnlinePreloadMaxCache -> {
+      OnlinePreloadSliderDialog(
+        titleRes = StringsR.string.settings_playback_online_preload_max_cache_title,
+        explanationRes = StringsR.string.settings_playback_online_preload_dialog_max_cache,
+        valueFormatRes = StringsR.string.settings_playback_online_preload_max_cache_value,
+        currentValue = viewState.onlinePreloadMaxCacheMb,
+        min = OnlinePreloadSettings.MIN_MAX_CACHE_MB,
+        max = OnlinePreloadSettings.MAX_MAX_CACHE_MB,
+        step = OnlinePreloadSettings.MAX_CACHE_STEP_MB,
+        onConfirm = viewModel::onlinePreloadMaxCacheChanged,
         onDismiss = viewModel::dismissDialog,
       )
     }

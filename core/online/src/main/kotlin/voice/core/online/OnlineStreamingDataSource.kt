@@ -46,6 +46,8 @@ public class OnlineStreamingDataSource internal constructor(
 
     /** Bytes read per step while the probe waits for more of the stream. */
     const val PROBE_STEP_BYTES = 8 * 1024
+
+    val EXPIRED_URL_STATUS_CODES = setOf(401, 403, 404, 410)
   }
 
   private var response: Response? = null
@@ -157,23 +159,52 @@ public class OnlineStreamingDataSource internal constructor(
     ref: OnlineChapterRef,
   ): Response {
     val resolved = urlResolver(ref)
-      ?: throw invalidResponse(404, dataSpec.uri.toString(), emptyMap(), dataSpec)
+      ?: throw OnlineStreamResolutionException(StreamResolution.Failure(OnlinePlaybackErrorKind.CONTENT, null))
     val response = execute(dataSpec, resolved.url, resolved.headers)
     if (response.isSuccessful) return response
     val code = response.code
     val headers = response.headers.toMultimap()
     response.close()
+    // Rate limits and transient server errors do not make a signed URL expire.
+    if (code !in EXPIRED_URL_STATUS_CODES) throw invalidResponse(code, resolved.url, headers, dataSpec)
     if (!onUrlRejected(ref)) throw invalidResponse(code, resolved.url, headers, dataSpec)
     val refreshed = urlResolver(ref)
     if (refreshed == null || refreshed.url == resolved.url) {
-      throw invalidResponse(code, resolved.url, headers, dataSpec)
+      // The source cannot hand out a different link, so a media3 retry would
+      // only ask it for the very same url again.
+      throw rejectedLink()
     }
     val retryResponse = execute(dataSpec, refreshed.url, refreshed.headers)
     if (retryResponse.isSuccessful) return retryResponse
     val retryCode = retryResponse.code
     val retryHeaders = retryResponse.headers.toMultimap()
     retryResponse.close()
+    if (retryCode in EXPIRED_URL_STATUS_CODES) {
+      // The freshly handed out link was rejected as well. Media3 would retry
+      // this load three times and every retry asks the source for another url
+      // - a dead chapter used to cost four source requests. Drop the dead link
+      // (the next play resolves once) and end this load instead of retrying.
+      val dropped = onUrlRejected(ref)
+      if (dropped) Logger.w("Dropped dead online link for ${ref.chapterId}: HTTP $retryCode")
+      throw rejectedLink(retryCode)
+    }
     throw invalidResponse(retryCode, refreshed.url, retryHeaders, dataSpec)
+  }
+
+  /**
+   * The source could not provide a link the CDN accepts. Marked non-retryable
+   * so [voice.core.playback.session.OnlineSourceLoadErrorHandlingPolicy] stops
+   * the automatic media3 retries, which would each resolve the chapter again.
+   */
+  private fun rejectedLink(code: Int? = null): OnlineStreamResolutionException {
+    return OnlineStreamResolutionException(
+      StreamResolution.Failure(
+        kind = OnlinePlaybackErrorKind.NETWORK,
+        detail = code?.let { "HTTP $it" },
+        httpStatusCode = code,
+        isRetryable = false,
+      ),
+    )
   }
 
   /**

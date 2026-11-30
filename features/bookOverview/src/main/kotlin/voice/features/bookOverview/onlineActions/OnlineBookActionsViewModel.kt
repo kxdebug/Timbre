@@ -171,6 +171,15 @@ class OnlineBookActionsViewModel(
       reloadCacheInfo(current.bookId)
     }
   }
+
+  /** Drops only the chapters the automatic prefetch stored, keeping the rest. */
+  internal fun onClearAutoCache() {
+    val current = _cacheDialog.value ?: return
+    scope.launch {
+      val _ = runCatching { cacheManager.clearAutoCached(current.bookId) }
+      reloadCacheInfo(current.bookId)
+    }
+  }
 }
 
 internal const val DEFAULT_CACHE_COUNT = 100
