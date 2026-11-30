@@ -76,3 +76,11 @@ public annotation class FeatureFlagOverridesStore
 /** Whether automatic library refreshes are restricted to Wi-Fi. */
 @Qualifier
 public annotation class WebDavAutoRefreshWifiStore
+
+/**
+ * Whether WebDAV imports skip the per-file metadata analysis: chapter names
+ * come from the file names, durations start at zero and are filled in by the
+ * player the first time a chapter is played.
+ */
+@Qualifier
+public annotation class FilenameOnlyImportStore

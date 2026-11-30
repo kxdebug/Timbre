@@ -111,6 +111,16 @@ public interface StoreModule {
 
   @Provides
   @SingleIn(AppScope::class)
+  @FilenameOnlyImportStore
+  private fun filenameOnlyImport(factory: VoiceDataStoreFactory): DataStore<Boolean> {
+    return factory.boolean(
+      fileName = "filenameOnlyImport",
+      defaultValue = true,
+    )
+  }
+
+  @Provides
+  @SingleIn(AppScope::class)
   @SeekTimeStore
   private fun seekTime(
     factory: VoiceDataStoreFactory,

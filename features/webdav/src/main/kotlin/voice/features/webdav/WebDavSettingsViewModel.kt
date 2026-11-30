@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
 import voice.core.data.store.AnalysisParallelismStore
+import voice.core.data.store.FilenameOnlyImportStore
 import voice.core.webdav.WebDavLibrary
 import voice.core.webdav.WebDavServer
 import voice.navigation.Destination
@@ -27,6 +28,8 @@ data class WebDavSettingsViewState(
   val importParallelism: Int = 1,
   /** True while the concurrency picker of the import page is open. */
   val showingImportParallelismDialog: Boolean = false,
+  /** Whether WebDAV imports skip the per-file metadata analysis. */
+  val filenameOnlyImport: Boolean = true,
 )
 
 /**
@@ -38,6 +41,8 @@ class WebDavSettingsViewModel(
   private val webDavLibrary: WebDavLibrary,
   @AnalysisParallelismStore
   private val analysisParallelismStore: DataStore<Int>,
+  @FilenameOnlyImportStore
+  private val filenameOnlyImportStore: DataStore<Boolean>,
   dispatcherProvider: DispatcherProvider,
   private val navigator: Navigator,
   @Assisted
@@ -52,10 +57,12 @@ class WebDavSettingsViewModel(
   fun viewState(): WebDavSettingsViewState {
     val servers by serverPicker.collectAsState()
     val importParallelism by analysisParallelismStore.data.collectAsState(initial = 1)
+    val filenameOnlyImport by filenameOnlyImportStore.data.collectAsState(initial = true)
     return WebDavSettingsViewState(
       serverPicker = servers,
       importParallelism = importParallelism,
       showingImportParallelismDialog = importParallelismDialog.value,
+      filenameOnlyImport = filenameOnlyImport,
     )
   }
 
@@ -112,6 +119,12 @@ class WebDavSettingsViewModel(
     importParallelismDialog.value = false
     scope.launch {
       analysisParallelismStore.updateData { level }
+    }
+  }
+
+  fun setFilenameOnlyImport(value: Boolean) {
+    scope.launch {
+      filenameOnlyImportStore.updateData { value }
     }
   }
 

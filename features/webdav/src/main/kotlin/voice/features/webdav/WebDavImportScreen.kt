@@ -1,13 +1,17 @@
 package voice.features.webdav
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -87,6 +91,12 @@ private fun WebDavImportView(
           ),
         )
       }
+      item {
+        FilenameOnlyImportRow(
+          checked = viewState.filenameOnlyImport,
+          onCheckedChange = listener::setFilenameOnlyImport,
+        )
+      }
     }
   }
   viewState.serverPicker?.let { servers ->
@@ -102,6 +112,29 @@ private fun WebDavImportView(
       onLevelSelect = listener::importParallelismChanged,
       onDismiss = listener::dismissImportParallelismDialog,
     )
+  }
+}
+
+@Composable
+private fun FilenameOnlyImportRow(
+  checked: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+) {
+  ListItem(
+    modifier = Modifier
+      .clickable { onCheckedChange(!checked) }
+      .fillMaxWidth(),
+    supportingContent = {
+      Text(stringResource(StringsR.string.webdav_import_filename_only_summary))
+    },
+    trailingContent = {
+      Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+      )
+    },
+  ) {
+    Text(stringResource(StringsR.string.webdav_import_filename_only_title))
   }
 }
 

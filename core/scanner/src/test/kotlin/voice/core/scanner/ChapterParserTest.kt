@@ -3,6 +3,7 @@ package voice.core.scanner
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.Runs
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -27,6 +28,8 @@ import voice.core.documentfile.CachedDocumentFile
 import voice.core.documentfile.FileBasedDocumentFile
 import voice.core.documentfile.nameWithoutExtension
 import voice.core.documentfile.walk
+import voice.core.webdav.MemoryDataStore
+import voice.core.webdav.WebDavCredentialResolver
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -90,6 +93,10 @@ class ChapterParserTest {
         }
       },
       playbackIoGate = PlaybackIoGate(),
+      filenameOnlyImportStore = MemoryDataStore(false),
+      webDavCredentialResolver = mockk<WebDavCredentialResolver> {
+        every { byUri(any()) } returns null
+      },
       scanProgressReporter = ScanProgressReporter(),
     )
     assertEquals(
@@ -174,6 +181,10 @@ class ChapterParserTest {
         }
       },
       playbackIoGate = PlaybackIoGate(),
+      filenameOnlyImportStore = MemoryDataStore(false),
+      webDavCredentialResolver = mockk<WebDavCredentialResolver> {
+        every { byUri(any()) } returns null
+      },
       scanProgressReporter = ScanProgressReporter(),
     )
 
@@ -270,6 +281,10 @@ class ChapterParserTest {
         }
       },
       playbackIoGate = PlaybackIoGate(),
+      filenameOnlyImportStore = MemoryDataStore(false),
+      webDavCredentialResolver = mockk<WebDavCredentialResolver> {
+        every { byUri(any()) } returns null
+      },
       scanProgressReporter = ScanProgressReporter(),
     )
 
@@ -333,6 +348,10 @@ class ChapterParserTest {
         }
       },
       playbackIoGate = PlaybackIoGate(),
+      filenameOnlyImportStore = MemoryDataStore(false),
+      webDavCredentialResolver = mockk<WebDavCredentialResolver> {
+        every { byUri(any()) } returns null
+      },
       scanProgressReporter = ScanProgressReporter(),
     )
   }
