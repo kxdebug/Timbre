@@ -160,7 +160,7 @@ class JdrArchiveTest {
     )
     val config = """
       {"script":"rank.js","recommenders":[
-        {"id":"hot","name":"热门","entry":"__rec_hot","cacheMinutes":180}
+        {"id":"hot","name":"热门","entry":"__rec_hot","cacheMinutes":180,"pageSize":16}
       ]}
     """.trimIndent()
     val archive = JdrArchive.parse(
@@ -176,6 +176,29 @@ class JdrArchiveTest {
     assertEquals("rank.js", source.recommenders[0].script)
     assertEquals("__rec_hot", source.recommenders[0].entry)
     assertEquals(180, source.recommenders[0].cacheMinutes)
+    assertEquals(16, source.recommenders[0].pageSize)
+  }
+
+  @Test
+  fun rejectsAnOutOfRangePageSize() {
+    val manifest = validManifest(
+      """[{"id":"demo","name":"演示源","script":"demo.js",
+          "recommenderConfig":"rank.json"}]""",
+    )
+    val config = """
+      {"script":"rank.js","recommenders":[{"id":"hot","name":"热门","entry":"__rec_hot","pageSize":500}]}
+    """.trimIndent()
+    val e = assertFailsWith<JdrFormatException> {
+      JdrArchive.parse(
+        zip(
+          "manifest.json" to manifest,
+          "demo.js" to demoScript,
+          "rank.js" to ";globalThis.__rec_hot = async () => [];",
+          "rank.json" to config,
+        ),
+      )
+    }
+    assertTrue(e.message!!.contains("pageSize"), e.message)
   }
 
   @Test

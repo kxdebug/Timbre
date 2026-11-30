@@ -18,12 +18,13 @@ internal data class PagedList<T>(
   val isStarted: Boolean get() = page > 0
 
   /**
-   * 并入一页。[pageSize] 是请求时用的 limit，用于判断「不满一页 = 到底」。
+   * 并入一页。[pageSize] 是该推荐位声明的每页条数：
    *
-   * 三种情况都算到底：
-   * - 返回空列表；
-   * - 返回条数少于 [pageSize]；
-   * - 整页都是已存在的条目（服务端忽略 offset，再请求也只会拿到同一批）。
+   * - `> 0`：源声明了精确页大小，返回条数少于它即到底；
+   * - `<= 0`：页大小未知（`-1`），不因短页终止，只由空页/全重复兜底。
+   *
+   * 返回空列表、整页都是已存在的条目，两种情况无论 [pageSize] 多少都算到底
+   * （服务端忽略 offset 时，再请求只会拿到同一批）。
    */
   fun append(
     pageItems: List<T>,
@@ -36,10 +37,23 @@ internal data class PagedList<T>(
       if (!known.add(key(item))) continue
       fresh += item
     }
-    val end = pageItems.isEmpty() || pageItems.size < pageSize || fresh.isEmpty()
+    val nextPage = page + 1
+    val end = pageItems.isEmpty() ||
+      fresh.isEmpty() ||
+      (pageSize > 0 && pageItems.size < pageSize) ||
+      nextPage >= MAX_PAGES
     val merged = ArrayList<T>(items.size + fresh.size)
     merged.addAll(items)
     merged.addAll(fresh)
-    return PagedList(items = merged, page = page + 1, endReached = end)
+    return PagedList(items = merged, page = nextPage, endReached = end)
+  }
+
+  private companion object {
+    /**
+     * Hard stop for a source that never returns an empty or a repeated page.
+     * Without it the probe mode (`pageSize <= 0`) would keep allocating and
+     * requesting forever on a stream that always serves fresh books.
+     */
+    const val MAX_PAGES: Int = 200
   }
 }

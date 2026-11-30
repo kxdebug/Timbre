@@ -26,6 +26,46 @@ class PagedListTest {
   }
 
   @Test
+  fun `a page matching the declared size keeps the list open`() {
+    // The source declares 16 books per page: 16 is a full page even though the
+    // host would have asked for 30 without the declaration.
+    val state = PagedList<String>().append((1..16).map(Int::toString), pageSize = 16, key = ::keyOf)
+
+    assertEquals(16, state.items.size)
+    assertFalse(state.endReached)
+  }
+
+  @Test
+  fun `a page below the declared size ends the list`() {
+    val state = PagedList<String>().append((1..15).map(Int::toString), pageSize = 16, key = ::keyOf)
+
+    assertTrue(state.endReached)
+  }
+
+  @Test
+  fun `an unknown page size keeps paging on a short page`() {
+    // -1 means "the source cannot tell us its page size": a short page proves
+    // nothing, only an empty or fully duplicated page ends the list.
+    val state = PagedList<String>().append(listOf("a", "b"), pageSize = -1, key = ::keyOf)
+
+    assertFalse(state.endReached)
+  }
+
+  @Test
+  fun `an endless source is stopped at the page cap`() {
+    // Probe mode (pageSize = -1) cannot know the end from a short page; a
+    // source that keeps serving fresh books must not be followed forever.
+    var state = PagedList<String>()
+    var index = 0
+    while (!state.endReached && state.page < 1000) {
+      state = state.append(listOf("item-${index++}"), pageSize = -1, key = ::keyOf)
+    }
+
+    assertTrue(state.endReached)
+    assertEquals(200, state.page)
+  }
+
+  @Test
   fun `an empty page ends the list`() {
     val state = PagedList<String>().append(emptyList(), pageSize = 3, key = ::keyOf)
 

@@ -24,6 +24,17 @@ public data class ExtensionRecommenderMeta(
    * volatile slots untouched.
    */
   public val cacheMinutes: Int = 0,
+  /**
+   * Books this slot serves per page, so the host can request the same number
+   * it uses to detect the end of the list.
+   *
+   * `0` keeps the host default (30 books, a shorter page ends the list), a
+   * positive value is the exact page size of the source, and `-1` means the
+   * size is unknown: the host then keeps paging until an empty or a fully
+   * duplicated page. A source whose server caps pages below the host default
+   * (e.g. 16) must declare it here, otherwise every page looks like the last.
+   */
+  public val pageSize: Int = 0,
 )
 
 /**
@@ -129,6 +140,7 @@ public class JdrArchive private constructor(
       setOf(ExtensionSourceMeta.CAP_SEARCH, ExtensionSourceMeta.CAP_CHAPTERS, ExtensionSourceMeta.CAP_AUDIO)
     private val ENTRY_REGEX = Regex("^[A-Za-z_][A-Za-z0-9_]*$")
     private const val MAX_DESCRIPTION_LENGTH = 200
+    private const val MAX_RECOMMENDER_PAGE_SIZE: Int = 100
     private const val MAX_CACHE_MINUTES = 7 * 24 * 60
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -295,6 +307,11 @@ public class JdrArchive private constructor(
           }
           if (recommender.script.isBlank() || recommender.entry.isBlank()) {
             throw JdrFormatException("推荐位 ${recommender.id} 缺少 script 或 entry")
+          }
+          if (recommender.pageSize < -1 || recommender.pageSize > MAX_RECOMMENDER_PAGE_SIZE) {
+            throw JdrFormatException(
+              "推荐位 ${recommender.id} 的 pageSize 非法: ${recommender.pageSize}（应为 -1 或 1-$MAX_RECOMMENDER_PAGE_SIZE，0 为默认）",
+            )
           }
           if (!ENTRY_REGEX.matches(recommender.entry)) {
             throw JdrFormatException("推荐位 ${recommender.id} 的 entry 非法: ${recommender.entry}")
