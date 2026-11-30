@@ -93,6 +93,7 @@ internal class OnlineShelfBackupContributor(
     return ShelfBackupContribution(
       count = entries.size,
       payload = json.encodeToJsonElement(ListSerializer(OnlineBackupBook.serializer()), entries),
+      countsAsBook = true,
     )
   }
 
@@ -103,7 +104,7 @@ internal class OnlineShelfBackupContributor(
       throw e
     } catch (e: Exception) {
       Logger.w(e, "Could not read the online section of the backup")
-      return ShelfBackupRestore(restored = 0, total = 0)
+      return ShelfBackupRestore(restored = 0, total = 0, countsAsBook = true)
     }
     var restored = 0
     for (entry in entries) {
@@ -132,7 +133,7 @@ internal class OnlineShelfBackupContributor(
         Logger.w(e, "Could not restore the online book ${book.key}")
       }
     }
-    return ShelfBackupRestore(restored = restored, total = entries.size)
+    return ShelfBackupRestore(restored = restored, total = entries.size, countsAsBook = true)
   }
 
   /**

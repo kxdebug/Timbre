@@ -40,6 +40,7 @@ import voice.core.online.OnlineUri
 import voice.core.playback.notification.MainActivityIntentProvider
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.playback.receiver.WidgetButtonReceiver
+import voice.core.ui.UNKNOWN_TIME_LABEL
 import voice.core.ui.dpToPxRounded
 import voice.core.strings.R as StringsR
 import voice.core.ui.R as UiR
@@ -203,8 +204,12 @@ class WidgetUpdater(
     // titled after the book; repeating the title in the subtitle looks broken.
     if (compact) {
       val duration = content.durationMs.coerceAtLeast(0L)
-      val position = content.positionMs.coerceIn(0L, duration.coerceAtLeast(0L))
-      val progress = if (duration > 0) ((position * 1000) / duration).toInt().coerceIn(0, 1000) else 0
+      val position = content.positionMs.coerceAtLeast(0L)
+      val progress = if (duration > 0) {
+        ((position.coerceAtMost(duration) * 1000) / duration).toInt().coerceIn(0, 1000)
+      } else {
+        0
+      }
       remoteViews.setProgressBar(R.id.progress, 1000, progress, false)
     } else {
       val chapter = content.chapterTitle
@@ -215,12 +220,22 @@ class WidgetUpdater(
         remoteViews.setViewVisibility(R.id.summary, View.GONE)
       }
 
+      // A filename-only chapter has no duration until it was played once:
+      // showing 0:00 as the total length looks like a broken book, so the
+      // total stays unknown while the elapsed time keeps ticking.
       val duration = content.durationMs.coerceAtLeast(0L)
-      val position = content.positionMs.coerceIn(0L, duration.coerceAtLeast(0L))
-      val progress = if (duration > 0) ((position * 1000) / duration).toInt().coerceIn(0, 1000) else 0
+      val position = content.positionMs.coerceAtLeast(0L)
+      val progress = if (duration > 0) {
+        ((position.coerceAtMost(duration) * 1000) / duration).toInt().coerceIn(0, 1000)
+      } else {
+        0
+      }
       remoteViews.setProgressBar(R.id.progress, 1000, progress, false)
       remoteViews.setTextViewText(R.id.elapsed, formatTime(position))
-      remoteViews.setTextViewText(R.id.total, formatTime(duration))
+      remoteViews.setTextViewText(
+        R.id.total,
+        if (duration > 0) formatTime(duration) else UNKNOWN_TIME_LABEL,
+      )
     }
 
     val coverFile = book.content.cover

@@ -3,6 +3,7 @@ package voice.core.data
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ChapterTest {
 
@@ -115,6 +116,42 @@ class ChapterTest {
     assertEquals(expected = 0L, actual = marks.single().startMs)
     assertEquals(expected = UNKNOWN_END_MS, actual = marks.single().endMs)
     assertEquals(expected = 0L, actual = marks.single().durationMs)
+  }
+
+  @Test
+  fun `unknown duration drops embedded marks`() {
+    // Without a real duration the embedded start positions cannot be mapped
+    // to a playable range either: they would all collapse into the 1 ms
+    // window. The chapter becomes one open-ended mark instead.
+    val chapter = chapter(
+      duration = 0,
+      MarkData(startMs = 5_000, name = "embedded"),
+      MarkData(startMs = 60_000, name = "later"),
+    )
+
+    val marks = chapter.chapterMarks
+    assertEquals(expected = 1, actual = marks.size)
+    assertEquals(expected = 0L, actual = marks.single().startMs)
+    assertEquals(expected = UNKNOWN_END_MS, actual = marks.single().endMs)
+    assertTrue(marks.single().isOpenEnded)
+  }
+
+  @Test
+  fun `open ended mark does not clamp a remembered position to zero`() {
+    val mark = ChapterMark(name = "chapter", startMs = 0L, endMs = UNKNOWN_END_MS)
+
+    assertEquals(expected = 42_000L, actual = mark.positionWithin(42_000L))
+    assertEquals(expected = 0L, actual = mark.positionWithin(-1L))
+  }
+
+  @Test
+  fun `known mark still clamps to its own duration`() {
+    val mark = ChapterMark(name = "chapter", startMs = 10_000L, endMs = 20_000L)
+
+    assertEquals(expected = 10_000L, actual = mark.durationMs)
+    assertEquals(expected = 0L, actual = mark.positionWithin(5_000L))
+    assertEquals(expected = 3_000L, actual = mark.positionWithin(13_000L))
+    assertEquals(expected = 10_000L, actual = mark.positionWithin(30_000L))
   }
 
   /**

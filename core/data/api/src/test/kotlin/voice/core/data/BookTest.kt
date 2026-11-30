@@ -200,6 +200,25 @@ class BookTest {
     assertEquals(expected = secondChapter.duration, actual = updated.content.positionInChapter)
   }
 
+  @Test
+  fun elapsedPositionStopsAtAnUnknownDurationChapter() {
+    // A filename-only import writes chapters with duration 0. Adding elapsed
+    // time must not subtract 0 forever and land on the last chapter with the
+    // position reset to 0.
+    val unknown = chapter(duration = 0)
+    val next = chapter(duration = 500)
+    val book = book(
+      chapters = listOf(unknown, next),
+      time = 0,
+      currentChapter = unknown.id,
+    )
+
+    val updated = book.withElapsedPosition(elapsedTime = 5_000, playbackSpeed = 1F)
+
+    assertEquals(expected = unknown.id, actual = updated.content.currentChapter)
+    assertEquals(expected = 0L, actual = updated.content.positionInChapter)
+  }
+
   @Suppress("SameParameterValue")
   private fun bookPosition(
     chapters: List<Chapter>,

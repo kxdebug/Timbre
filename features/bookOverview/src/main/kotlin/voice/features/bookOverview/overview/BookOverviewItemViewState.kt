@@ -3,10 +3,8 @@ package voice.features.bookOverview.overview
 import androidx.compose.runtime.Immutable
 import voice.core.data.Book
 import voice.core.data.BookId
-import voice.core.logging.api.Logger
 import voice.core.scanner.BookScanError
 import voice.core.scanner.BookScanProgress
-import voice.core.ui.formatTime
 
 @Immutable
 data class BookOverviewItemViewState(
@@ -29,18 +27,8 @@ internal fun Book.toItemViewState(
   author = content.author,
   cover = coverOverride?.takeIf { it.isNotBlank() } ?: content.coverUrl,
   id = id,
-  progress = progress(),
-  remainingTime = formatTime(duration - position),
+  progress = progressFraction(),
+  remainingTime = remainingTimeLabel(),
   importProgress = importProgress,
   importError = importError,
 )
-
-private fun Book.progress(): Float {
-  val globalPosition = position
-  val totalDuration = duration
-  val progress = globalPosition.toFloat() / totalDuration.toFloat()
-  if (progress < 0F) {
-    Logger.w("Couldn't determine progress for book=$this")
-  }
-  return progress.coerceIn(0F, 1F)
-}

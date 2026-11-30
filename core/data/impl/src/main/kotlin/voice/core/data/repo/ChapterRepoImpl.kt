@@ -3,6 +3,10 @@ package voice.core.data.repo
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import voice.core.data.Chapter
@@ -23,6 +27,16 @@ public class ChapterRepoImpl(private val dao: ChapterDao) : ChapterRepo {
   // With a lock on every read, playing a big book while it is scanned turns
   // into thousands of waits behind database writes.
   private val cache = ConcurrentHashMap<ChapterId, Optional<Chapter>>()
+
+  // Writes are batched by the scanner, so the buffer only has to absorb a
+  // burst: dropping the oldest signal is fine, every consumer re-reads the
+  // current rows when it is notified.
+  private val _changes = MutableSharedFlow<ChapterId>(
+    extraBufferCapacity = 64,
+    onBufferOverflow = BufferOverflow.DROP_OLDEST,
+  )
+
+  override val changes: Flow<ChapterId> = _changes.asSharedFlow()
 
   override suspend fun get(id: ChapterId): Chapter? {
     // this does not use getOrPut because a `null` value should also be cached
@@ -56,12 +70,16 @@ public class ChapterRepoImpl(private val dao: ChapterDao) : ChapterRepo {
   override suspend fun put(chapter: Chapter) {
     dao.insert(chapter)
     cache[chapter.id] = Optional.of(chapter)
+    _changes.tryEmit(chapter.id)
   }
 
   override suspend fun putAll(chapters: Collection<Chapter>) {
     if (chapters.isEmpty()) return
     dao.insertAll(chapters.toList())
-    chapters.forEach { cache[it.id] = Optional.of(it) }
+    chapters.forEach {
+      cache[it.id] = Optional.of(it)
+      _changes.tryEmit(it.id)
+    }
   }
 
   override suspend fun invalidateCache() {

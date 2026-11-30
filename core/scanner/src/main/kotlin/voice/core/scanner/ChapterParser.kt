@@ -18,7 +18,6 @@ import voice.core.data.isAudioFile
 import voice.core.data.repo.ChapterRepo
 import voice.core.data.store.FilenameOnlyImportStore
 import voice.core.documentfile.CachedDocumentFile
-import voice.core.documentfile.nameWithoutExtension
 import voice.core.documentfile.walk
 import voice.core.logging.api.Logger
 import voice.core.webdav.WebDavCredentialResolver
@@ -190,9 +189,7 @@ internal class ChapterParser(
     }
 
     val metadata = if (skipAnalysis) {
-      // Filename-only import: no per-file read. The duration starts at zero;
-      // DurationInconsistenciesUpdater fills it in when the chapter is played.
-      Metadata.Builder(file.nameWithoutExtension()).build(Duration.ZERO)
+      filenameOnlyMetadata(file = file, knownDurationMs = cached?.duration ?: 0L)
     } else {
       try {
         var analyzed: Metadata? = null

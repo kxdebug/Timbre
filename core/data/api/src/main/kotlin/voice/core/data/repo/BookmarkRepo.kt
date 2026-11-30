@@ -17,4 +17,7 @@ public interface BookmarkRepo {
   ): Bookmark
 
   public suspend fun bookmarks(book: BookContent): List<Bookmark>
+
+  /** Every bookmark of the library, for the shelf backup. */
+  public suspend fun all(): List<Bookmark>
 }

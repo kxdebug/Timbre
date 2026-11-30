@@ -2,6 +2,9 @@ package voice.core.ui
 
 import java.util.concurrent.TimeUnit
 
+/** Shown instead of a time that cannot be computed yet (unknown duration). */
+public const val UNKNOWN_TIME_LABEL: String = "--"
+
 fun formatTime(
   timeMs: Long,
   durationMs: Long = 0,

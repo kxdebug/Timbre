@@ -46,6 +46,7 @@ import voice.core.sleeptimer.SleepTimer
 import voice.core.sleeptimer.SleepTimerMode
 import voice.core.sleeptimer.SleepTimerMode.TimedWithDuration
 import voice.core.sleeptimer.SleepTimerState
+import voice.core.ui.UNKNOWN_TIME_LABEL
 import voice.core.ui.formatTime
 import voice.features.playbackScreen.batteryOptimization.BatteryOptimization
 import voice.features.sleepTimer.SleepTimerViewState
@@ -446,17 +447,28 @@ class BookPlayViewModel(
       // for every entry is too slow for books with hundreds of chapters.
       var previousMarks = 0
       var previousDuration = 0L
+      // once a chapter without a duration is behind us, every following start
+      // time is only a partial sum and would be misleadingly small
+      var previousDurationsKnown = true
       val items = book.chapters.flatMap { chapter ->
         val firstMarkNumber = previousMarks + 1
         val chapterStart = previousDuration
+        val chapterStartKnown = previousDurationsKnown
         previousMarks += chapter.chapterMarks.count()
         previousDuration += chapter.duration
+        if (chapter.duration <= 0L) {
+          previousDurationsKnown = false
+        }
         chapter.chapterMarks.mapIndexed { markIndex, chapterMark ->
           BookPlayDialogViewState.SelectChapterDialog.ItemViewState(
             number = firstMarkNumber + markIndex,
             name = chapterMark.name ?: "",
             active = chapterMark == book.currentMark && chapter == book.currentChapter,
-            time = formatTime(chapterStart + chapterMark.startMs),
+            time = if (chapterStartKnown) {
+              formatTime(chapterStart + chapterMark.startMs)
+            } else {
+              UNKNOWN_TIME_LABEL
+            },
           )
         }
       }
@@ -599,7 +611,10 @@ private const val WAITING_FOR_AUDIO_GRACE_MS = 700L
  * position so it shows a full bar instead of crashing. The real duration
  * heals in as soon as the chapter plays.
  */
-internal fun playbackBarDuration(markDurationMs: Long, playedMs: Long): Duration {
+internal fun playbackBarDuration(
+  markDurationMs: Long,
+  playedMs: Long,
+): Duration {
   return markDurationMs.milliseconds
     .coerceAtLeast((playedMs + 1_000).milliseconds)
     .coerceAtLeast(1.seconds)

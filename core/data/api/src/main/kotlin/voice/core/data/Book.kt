@@ -47,6 +47,22 @@ public data class Book(
     var remainingPositionInChapter = content.positionInChapter + addedAudioTime
     for (index in content.currentChapterIndex until chapters.size) {
       val chapter = chapters[index]
+      if (chapter.duration <= 0L) {
+        // The duration is unknown (a filename-only import before the first
+        // playback): the chapter cannot be left by adding elapsed time, and
+        // descending into it would subtract 0 forever and land on the last
+        // chapter. Keep the position this chapter already had.
+        return update {
+          it.copy(
+            currentChapter = chapter.id,
+            positionInChapter = if (chapter.id == content.currentChapter) {
+              content.positionInChapter
+            } else {
+              0L
+            },
+          )
+        }
+      }
       if (remainingPositionInChapter < chapter.duration || index == chapters.lastIndex) {
         return update {
           it.copy(

@@ -6,6 +6,7 @@ import androidx.media3.common.Timeline
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import voice.core.data.ChapterId
 import voice.core.data.repo.ChapterRepo
 import voice.core.logging.api.Logger
 import voice.core.online.OnlinePlaybackCatalog
@@ -22,6 +23,13 @@ class DurationInconsistenciesUpdater(
 
   private val scope = MainScope()
 
+  /**
+   * Chapters with a heal in flight. The ready state and the timeline update
+   * both fire for the same chapter, and both would read the old duration
+   * before either write lands, producing a duplicate database write.
+   */
+  private val healingChapters = mutableSetOf<ChapterId>()
+
   fun attachTo(player: Player) {
     this.player = player
     player.addListener(this)
@@ -32,7 +40,10 @@ class DurationInconsistenciesUpdater(
     healCurrentChapter()
   }
 
-  override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+  override fun onTimelineChanged(
+    timeline: Timeline,
+    reason: Int,
+  ) {
     // a remote stream can still be without a duration when it first reports
     // ready: the timeline update is where the real one arrives
     if (reason != Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE) return
@@ -56,17 +67,30 @@ class DurationInconsistenciesUpdater(
     val playerDuration = player.duration
     if (playerDuration == C.TIME_UNSET || playerDuration <= 0L) return
     scope.launch {
-      val chapter = chapterRepo.get(chapterId)
-      // only chapters of unknown duration are healed: a chapter with a
-      // duration keeps the one its import measured
-      if (chapter != null && chapter.duration <= 0L) {
+      if (!beginHeal(chapterId)) return@launch
+      try {
+        val chapter = chapterRepo.get(chapterId) ?: return@launch
+        val healedDuration = ChapterDurationHeal.healedDurationMs(
+          chapter = chapter,
+          playerDurationMs = playerDuration,
+        ) ?: return@launch
         Logger.d(
           """For chapter=${chapter.id}, we had ${chapter.duration},
             |but the player reported $playerDuration. Updating the chapter now
-            """.trimMargin(),
+          """.trimMargin(),
         )
-        chapterRepo.put(chapter.copy(duration = playerDuration))
+        chapterRepo.put(chapter.copy(duration = healedDuration))
+      } finally {
+        endHeal(chapterId)
       }
     }
+  }
+
+  private fun beginHeal(chapterId: ChapterId): Boolean {
+    return synchronized(healingChapters) { healingChapters.add(chapterId) }
+  }
+
+  private fun endHeal(chapterId: ChapterId) {
+    synchronized(healingChapters) { healingChapters.remove(chapterId) }
   }
 }

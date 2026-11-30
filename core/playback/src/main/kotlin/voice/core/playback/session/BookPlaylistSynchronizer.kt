@@ -170,9 +170,14 @@ class BookPlaylistSynchronizer(
 
     // the chapters changed in a way that can't be appended. Keep the current
     // chapter and its position, otherwise the playback would restart.
-    val currentMediaId = player.currentMediaItem?.mediaId ?: return
+    //
+    // Match the current item by its stable playlist identity, not by its
+    // media id: healing an unknown chapter duration rewrites the end position
+    // inside the media id of the playing item, so an exact media id match
+    // would fail and the synchronization would be skipped for good.
+    val currentIdentity = player.currentMediaItem?.playlistIdentity() ?: return
     val items = mediaItemProvider.playbackItems(book)
-    val currentIndex = items.indexOfFirst { it.mediaId == currentMediaId }
+    val currentIndex = items.indexOfFirst { it.playlistIdentity() == currentIdentity }
     if (currentIndex == -1) {
       Logger.w("Could not synchronize the playlist of ${book.id}")
       return
