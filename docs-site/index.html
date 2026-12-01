@@ -2,201 +2,391 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>提莫听书 Timbre — 免费开源的 Android 听书 App / 有声书播放器</title>
-<meta name="description" content="提莫听书（Timbre）是一款免费开源的 Android 听书软件：本地 MP3 / M4B / FLAC 有声书、WebDAV / NAS 远程书库、在线书源与 .jdr 接口源，长音频稳定、息屏不断播，无账号、无广告、无追踪。">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-<link rel="canonical" href="https://cq10086123.github.io/Timbre/">
-<link rel="sitemap" type="application/xml" href="https://cq10086123.github.io/Timbre/sitemap.xml">
-<meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提莫听书 Timbre：免费开源的 Android 有声书播放器</title>
+<meta name="description" content="提莫听书（Timbre）是免费开源的 Android 听书 App：本地 MP3 / M4B / FLAC、WebDAV / NAS 书库和 .jdr 接口源放在同一个书架，断点续播到秒，息屏不断播。没有账号、广告和追踪。">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://kxdebug.github.io/Timbre/">
+<meta name="theme-color" content="#0b0a0f">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:site_name" content="提莫听书 Timbre">
-<meta property="og:title" content="提莫听书 Timbre — 免费开源的 Android 听书 App / 有声书播放器">
-<meta property="og:description" content="把有声书安安静静装进口袋。本地书、WebDAV / NAS、在线书源与 .jdr 接口源，一个书架全装下。长音频稳定，息屏不断播。无账号、无广告、无追踪。">
-<meta property="og:url" content="https://cq10086123.github.io/Timbre/">
-<meta property="og:image" content="https://raw.githubusercontent.com/cq10086123/Timbre/main/artwork/public/timbre/timbre-icon-512.png">
-<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/cq10086123/Timbre/main/artwork/public/timbre/timbre-icon-512.png">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"提莫听书 Timbre","alternateName":["提莫听书","Timbre","Timbre 听书"],"description":"免费开源的 Android 听书 App / 有声书播放器，支持本地音频、WebDAV / NAS 远程书库、在线书源与 .jdr 接口源；长音频稳定，息屏与后台持续播放。","operatingSystem":"Android 9+","applicationCategory":"MultimediaApplication","inLanguage":"zh-CN","softwareVersion":"3.6.3","featureList":"断点续播精确到秒、跳过片头片尾、睡眠定时器、WebDAV / NAS 书库、.jdr 接口源、息屏后台播放","screenshot":"https://raw.githubusercontent.com/cq10086123/Timbre/main/docs/screenshots/shot-shelf.png","license":"https://www.gnu.org/licenses/gpl-3.0.html","sameAs":"https://github.com/cq10086123/Timbre","author":{"@type":"Person","name":"cq10086123","url":"https://github.com/cq10086123"},"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"downloadUrl":"https://github.com/cq10086123/Timbre/releases/latest"}
-</script>
+<meta property="og:title" content="提莫听书 Timbre：免费开源的 Android 有声书播放器">
+<meta property="og:description" content="本地书、NAS 书库和在线接口源放在同一个书架。不催你开会员，只记得你听到第几秒。">
+<meta property="og:url" content="https://kxdebug.github.io/Timbre/">
+<meta property="og:image" content="https://kxdebug.github.io/Timbre/assets/icon-512.png">
+<link rel="icon" type="image/png" href="assets/icon-512.png">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/700.css">
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"提莫听书 Timbre","alternateName":["提莫听书","Timbre"],"description":"免费开源的 Android 有声书播放器，支持本地音频、WebDAV / NAS 书库和 .jdr 接口源，断点续播到秒，息屏后台持续播放。","operatingSystem":"Android 9+","applicationCategory":"MultimediaApplication","inLanguage":"zh-CN","softwareVersion":"3.7.9","featureList":"断点续播、跳过片头片尾、睡眠定时器、WebDAV / NAS 书库与备份、.jdr 接口源、在线章节预缓存、HLS 直播流、发现页、TalkBack 支持","license":"https://www.gnu.org/licenses/gpl-3.0.html","sameAs":"https://github.com/kxdebug/Timbre","author":{"@type":"Person","name":"kxdebug","url":"https://github.com/kxdebug"},"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"downloadUrl":"https://github.com/kxdebug/Timbre/releases/latest"}
+</script>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#9333ea"/>
+    </linearGradient>
+    <symbol id="i-bars" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="9" width="2.6" height="6" rx="1.3"/><rect x="6.6" y="6.5" width="2.6" height="11" rx="1.3"/><rect x="11.2" y="4" width="2.6" height="16" rx="1.3"/><rect x="15.8" y="6.5" width="2.6" height="11" rx="1.3"/><rect x="20.4" y="9" width="2.6" height="6" rx="1.3"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="wrap bar-in">
     <a class="brand" href="./">
-      <img src="https://raw.githubusercontent.com/cq10086123/Timbre/main/artwork/public/timbre/timbre-icon-512.png" alt="提莫听书 Timbre 图标">
-      <b>提莫听书</b>
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="url(#g-brand)"/><use href="#i-bars" x="5" y="5" width="18" height="18" style="color:#fff"/></svg>
+      提莫听书
     </a>
-    <nav class="topnav">
-      <a href="#features" class="hide-s">功能</a>
+    <nav class="nav">
+      <a href="#sources" class="hide-s">功能</a>
       <a href="#jdr">接口源</a>
-      <a href="share.html">社区分享</a>
-      <a href="https://github.com/cq10086123/Timbre" class="hide-s">GitHub</a>
-      <a class="dl" href="https://github.com/cq10086123/Timbre/releases/latest">下载 <span class="ver-latest">最新版</span></a>
+      <a href="#faq" class="hide-s">常见问题</a>
+      <a href="https://github.com/kxdebug/Timbre" class="hide-s">GitHub</a>
+      <a href="#download" class="nav-dl">下载</a>
     </nav>
   </div>
 </header>
 
+<main>
 <section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="overline">提莫听书 Timbre · 开源免费 · 无广告 · 无追踪</span>
-      <h1>把有声书，<br>安安静静装进口袋。</h1>
-      <p class="lede">提莫听书（Timbre）是一款本地优先、免费开源的 Android 有声书播放器：断点续播精确到秒，千集大书库依旧顺滑，WebDAV / NAS 和在线书源都装得下。它不催你开通会员，只记得你听到第几秒。</p>
-      <div class="cta-row">
-        <a class="btn primary" href="https://github.com/cq10086123/Timbre/releases/latest">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          下载 <span class="ver-latest">最新版</span>
-        </a>
-        <a class="btn quiet" href="#jdr">获取接口源</a>
-      </div>
-      <div class="hero-meta">
-        <span>最新版本 <b class="ver-latest">—</b></span>
-        <span id="dl-meta" style="display:none">累计下载 <b class="dl-total">—</b> 次</span>
-        <span>平台 <b>Android</b></span>
-        <span>许可 <b>GPL-3.0</b></span>
-        <span>价格 <b>免费，无内购</b></span>
-      </div>
-    </div>
-    <div class="hero-shot">
-      <img src="screenshots/shot-shelf.png" alt="提莫听书书架界面：多接口源角标与每本书独立的播放进度">
-    </div>
-  </div>
-</section>
-
-<section class="section">
   <div class="wrap">
-    <div class="strip">
-      <figure><img src="screenshots/shot-shelf.png" alt="书架" loading="lazy"><figcaption>书架 · 多接口源角标与独立进度</figcaption></figure>
-      <figure><img src="screenshots/shot-player.png" alt="播放界面" loading="lazy"><figcaption>播放界面 · 章节导航与倍速</figcaption></figure>
-      <figure><img src="screenshots/shot-extensions.png" alt="接口源管理" loading="lazy"><figcaption>接口源管理 · 导入与一键启停</figcaption></figure>
+    <p class="kicker"><i></i>开源免费的 Android 有声书播放器</p>
+    <h1>不催你开会员，<br>只记得你听到<em>第几秒</em>。</h1>
+    <p class="lede">手机里的 MP3、M4B、FLAC，NAS 上的整个书库，还有接口源搜到的在线书，都放进同一个书架，各自记着进度。没有账号和广告，也不装统计 SDK。</p>
+    <div class="actions">
+      <a class="btn btn-main js-apk" href="https://github.com/kxdebug/Timbre/releases/latest">下载 Android 版 <span class="js-ver">v3.7.9</span></a>
+      <a class="btn btn-line" href="#jdr">导入接口源</a>
     </div>
-  </div>
-</section>
+    <p class="facts">Android 9 及以上 · GPL-3.0 开源 · 免费，无内购<span class="js-dl" hidden> · 已下载 <b class="js-dl-n"></b> 次</span></p>
 
-<section class="section" id="features">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="overline">Features</span>
-      <h2>为「听」而做，而不是顺便能放长音频</h2>
-      <p>市面上的播放器大多是音乐播放器顺便能放长音频，提莫听书反过来：每一处细节都围绕一口气听几小时的习惯。</p>
-    </div>
-    <div class="feat-grid">
-      <div class="feat"><span class="no">01</span><div>
-        <h3>断点续播，精确到秒</h3>
-        <p>每本书、每一集、每一秒的进度都记得。暂停自动回退几秒帮你接上上下文；换设备也不丢。</p>
-      </div></div>
-      <div class="feat"><span class="no">02</span><div>
-        <h3>千集大书库，依旧顺滑</h3>
-        <p>自然排序让第 2 集排在第 10 集前面；<code>1913</code> 集的书也能边导入边听，解析完第一集就能开播。</p>
-      </div></div>
-      <div class="feat"><span class="no">03</span><div>
-        <h3>跳过片头片尾</h3>
-        <p>每本书独立设置。片头每集只跳一次，暂停回退不打架；最后一集正常播完，不会被“跳没了”。</p>
-      </div></div>
-      <div class="feat"><span class="no">04</span><div>
-        <h3>WebDAV / NAS 远程书库</h3>
-        <p>目录树直接浏览导入，播放边缓存、章节自动预取、WLAN 下自动刷新；断点续播对远程书同样生效。</p>
-      </div></div>
-      <div class="feat"><span class="no">05</span><div>
-        <h3>封面自动就位</h3>
-        <p>音频文件夹里的图片优先于内嵌封面，多张随机选一张；一张图都没有时按书名生成，导入即出封面。</p>
-      </div></div>
-      <div class="feat"><span class="no">06</span><div>
-        <h3>睡眠定时器</h3>
-        <p>渐弱淡出、章节结束停止、摇一摇续命、定时自动开启——睡前听书的完整方案。</p>
-      </div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="jdr">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="overline">Interface Source</span>
-      <h2>接口源：书源不在列表里？装一个</h2>
-      <p><code>.jdr</code> 接口源包把「搜索 / 章节 / 播放直链」全部交给本机完成，请求从你自己的 IP 直连源站，不经任何中间服务器。</p>
-    </div>
-    <div class="panel">
-      <div class="col">
-        <h3>它是怎么工作的</h3>
-        <ul>
-          <li>脚本由播放器内置的 QuickJS 沙箱在手机上执行，不经任何中间服务器</li>
-          <li>内置加密桥（MD5 / SHA / AES / ChaCha20 / SM4）与 HTTP 桥，签名类、加密类接口都能写</li>
-          <li>一个包可封装多个接口源，按源一键启停、随时更新卸载</li>
-          <li>想自己写？<a href="https://github.com/cq10086123/Timbre/blob/main/samples/README.md">接口源开发套件</a>提供模板与打包脚本，三步出一个包</li>
-        </ul>
-      </div>
-      <div class="col">
-        <h3>立即导入</h3>
-        <p>在 App 内选择「从链接导入」，粘贴这条直链：</p>
-        <div class="install-box">
-          <code>https://cdn.jsdelivr.net/gh/cq10086123/Timbre@main/samples/Timbre.jdr</code>
-          <button class="copybtn" data-copy="https://cdn.jsdelivr.net/gh/cq10086123/Timbre@main/samples/Timbre.jdr">复制</button>
+    <div class="player" aria-hidden="true">
+      <div class="p-head">
+        <div class="p-cover"><svg><use href="#i-bars" style="color:#fff"/></svg></div>
+        <div class="p-meta">
+          <p class="p-title">第 412 集</p>
+          <p class="p-sub">本地书 · 共 1913 集 · 上次停在 1:12:08</p>
         </div>
-        <p><a class="btn quiet" href="https://cdn.jsdelivr.net/gh/cq10086123/Timbre@main/samples/Timbre.jdr">⬇ 下载 .jdr 文件</a>&nbsp;&nbsp;<a class="btn quiet" href="share.html">社区分享区 →</a></p>
-        <p class="notice">注意：部分接口源有请求限制，请勿频繁切换；部分接口支持缓存，因接口而异。</p>
+        <span class="p-badge">1.25x</span>
+      </div>
+      <div class="p-wave"></div>
+      <div class="p-time"><span>1:12:08</span><span>2:03:40</span></div>
+      <div class="p-ctrl">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        <span class="p-txt">-30s</span>
+        <span class="p-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        <span class="p-txt">+30s</span>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </div>
+      <div class="p-chips"><span>跳过片头 30 秒</span><span>睡眠定时 · 播完本集</span><span>暂停回退 2 秒</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="wrap stats-in">
+    <div class="stat"><b>0 元</b><span>没有会员，也没有内购</span></div>
+    <div class="stat"><b>0 个</b><span>统计、广告和追踪 SDK</span></div>
+    <div class="stat"><b>1913 集</b><span>这么长的书也能边导入边听</span></div>
+    <div class="stat"><b>9+</b><span>Android 版本，APK 直接安装</span></div>
+  </div>
+</div>
+
+<section class="sec" id="sources">
+  <div class="wrap">
+    <p class="eyebrow">SOURCES</p>
+    <h2 class="sec-title">书从哪儿来都行</h2>
+    <p class="sec-lede">三种来源的书进的是同一个书架。进度、书签、倍速和跳过片头片尾的设置，都按书单独记。</p>
+    <div class="src-grid">
+      <div class="src">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 12a3 3 0 0 1 3-3h8l3 4h13a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M15 22v4m4-6v8m4-5v2m4-4v6" stroke-linecap="round"/></svg>
+        <span class="tag">LOCAL</span>
+        <h3>手机里的音频</h3>
+        <p>把文件夹选进来就能听。MP3、M4B、FLAC、OGG、OPUS 这些常见格式都支持，章节按自然顺序排，第 2 集排在第 10 集前面。删书默认只是移出书架，不会动你的文件。</p>
+      </div>
+      <div class="src">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="7" y="7" width="26" height="10" rx="2.5"/><rect x="7" y="23" width="26" height="10" rx="2.5"/><path d="M12 12h.01M12 28h.01" stroke-linecap="round" stroke-width="2.4"/><path d="M18 12h10M18 28h10" stroke-linecap="round"/></svg>
+        <span class="tag">WEBDAV / NAS</span>
+        <h3>家里的书库</h3>
+        <p>群晖、飞牛 fnOS、Alist 都能连。导入时默认只读文件名，上千集的书也很快就能进书架。播放时边缓存边听，书架、进度和书签可以备份到你自己的服务器上。</p>
+      </div>
+      <div class="src">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12l-8 8 8 8M25 12l8 8-8 8M22 9l-4 22"/></svg>
+        <span class="tag">.JDR</span>
+        <h3>在线接口源</h3>
+        <p>导入一个接口源包，搜到书就能听，电台类的 HLS 直播流也能播。书架往左滑是发现页，按你导入的源列出榜单和分类，长榜单滑到底会自动翻页。</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="sec" id="details">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="overline">Community</span>
-      <h2>社区分享</h2>
-      <p>接口源支持大家自己做、自己分享。分享区由 Issue 自动同步，收录进首页前会经过维护者确认。</p>
-    </div>
-    <div class="cta-row">
-      <a class="btn primary" href="share.html">浏览社区分享 →</a>
-      <a class="btn quiet" href="https://github.com/cq10086123/Timbre/issues/new?template=1-source-share.yml">分享你的接口源</a>
+    <p class="eyebrow">DETAILS</p>
+    <h2 class="sec-title">听了几百集之后补上的细节</h2>
+    <p class="sec-lede">多数播放器是照着三分钟一首歌设计的。提莫听书照着一口气听几个小时来设计，下面这些是每天都会用到的。</p>
+    <div class="detail-list">
+      <div class="detail-item">
+        <h3>断点续播到秒</h3>
+        <p>每本书、每一集的位置都记着。暂停时自动往回退几秒，再按播放能接上刚才那半句话。</p>
+      </div>
+      <div class="detail-item">
+        <h3>息屏照样播</h3>
+        <p>播放跑在媒体前台服务上，锁屏、切后台、连蓝牙耳机都不停。系统清后台太狠的机型，在设置里允许忽略电池优化就行。</p>
+      </div>
+      <div class="detail-item">
+        <h3>跳过片头片尾</h3>
+        <p>每本书单独设置。片头每集只跳一次，暂停在片尾不会被强行切走，最后一集照常播完。</p>
+      </div>
+      <div class="detail-item">
+        <h3>睡眠定时器</h3>
+        <p>可以定时长，也可以播完本集就停，结束前声音慢慢变小，摇一摇手机能续时。还能设成某个时段一开播就自动启用。</p>
+      </div>
+      <div class="detail-item">
+        <h3>边导入边听</h3>
+        <p>导入、封面扫描和缓存会在播放器缓冲时先停下来，等声音出来再接着做，所以开播速度不受影响。</p>
+      </div>
+      <div class="detail-item">
+        <h3>在线书提前缓存</h3>
+        <p>本章快听完时，把下一章整章下载到本机，切过去直接播。默认只在 Wi-Fi 下进行，最多占 500 MB。</p>
+      </div>
+      <div class="detail-item">
+        <h3>倍速和按钮</h3>
+        <p>倍速 0.5 到 3.5 倍，能跳过静音，也能额外放大音量。通知栏两侧的按钮可以在快退快进和上一集下一集之间切换。</p>
+      </div>
+      <div class="detail-item">
+        <h3>看不见屏幕也能用</h3>
+        <p>开着 TalkBack 时，播放状态会主动播报，进度条读出「已播 1 分 23 秒，共 45 分钟」，操作菜单里有快进、快退 30 秒。</p>
+      </div>
     </div>
   </div>
 </section>
 
-<footer>
+<section class="sec" id="jdr">
+  <div class="wrap jdr-in">
+    <div>
+      <p class="eyebrow">INTERFACE SOURCE</p>
+      <h2 class="sec-title">书不在手机上，<br>就导入一个接口源</h2>
+      <p class="sec-lede">接口源是一个 <code>.jdr</code> 文件，里面是搜索、取章节和拿播放地址的脚本。App 在手机上执行这些脚本，请求从你自己的网络直接发到源站，中间不经过任何服务器。一个包里可以有好几个源，每个源单独开关。</p>
+      <div class="copy">
+        <p class="copy-label">在 App 里打开「偏好设置 → 接口源 → 从链接导入」，粘贴这条地址：</p>
+        <div class="copy-box">
+          <code id="jdr-url">https://cdn.jsdelivr.net/gh/kxdebug/<wbr>Timbre@main/<wbr>samples/Timbre.jdr</code>
+          <button class="copy-btn" type="button" data-copy="jdr-url">复制</button>
+        </div>
+        <p class="note">部分源有请求频率限制，别来回频繁切换。</p>
+      </div>
+      <p class="links"><a href="https://cdn.jsdelivr.net/gh/kxdebug/Timbre@main/samples/Timbre.jdr">下载 .jdr 文件</a><a href="https://github.com/kxdebug/Timbre/blob/main/samples/README.md">自己写一个源</a></p>
+    </div>
+    <div class="code" aria-label="接口源脚本示例">
+      <div class="code-top"><i></i><i></i><i></i><span>mysource.js</span></div>
+<pre><span class="f">registerSource</span>({
+  id: <span class="s">'mysource'</span>,
+
+  <span class="k">async</span> <span class="f">search</span>(params) {
+    <span class="c">// params = { keyword, page, limit }</span>
+    <span class="k">var</span> resp = <span class="k">await</span> http.<span class="f">get</span>(HOST + <span class="s">'/search'</span>, {
+      params: { key: params.keyword },
+    });
+    <span class="k">return</span> JSON.<span class="f">parse</span>(resp.body).list;
+  },
+
+  <span class="k">async</span> <span class="f">chapters</span>(params) {
+    <span class="c">// 一次返回整本书的章节</span>
+  },
+
+  <span class="k">async</span> <span class="f">audio</span>(params) {
+    <span class="c">// 直链或 m3u8，可以带请求头</span>
+    <span class="k">return</span> { url, headers: { Referer: HOST } };
+  },
+});</pre>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="changes">
+  <div class="wrap changes">
+    <div>
+      <p class="eyebrow">CHANGELOG</p>
+      <h2 class="sec-title">最近更新</h2>
+      <p class="changes-ver">v3.7.9 · 2026-12-01</p>
+      <a class="more" href="https://github.com/kxdebug/Timbre/releases">全部更新记录</a>
+    </div>
+    <ul class="changes-list">
+      <li><b>在线书自动缓存下一章</b>本章播到 70%、离结束不到 10 分钟时，把下一章整章下载到本机。默认只在 Wi-Fi 下进行，最多占 500 MB，你手动缓存的章节不会被自动删掉。</li>
+      <li><b>WebDAV 导入只读文件名</b>默认开启，导入时不再逐个打开音频文件，每集的时长在第一次播放时补上。</li>
+      <li><b>书签也能备份了</b>WebDAV 备份现在包含书签，恢复时和本机已有的书签合并，旧的备份文件照样能用。</li>
+      <li><b>通知栏可以切集</b>播放器设置最底部多了一个开关，打开后通知栏显示上一集、下一集，默认关闭。</li>
+      <li><b>直播流和发现页翻页（3.7.5）</b>接口源可以返回 m3u8 直播，播放页会显示「直播中」；发现页的长榜单滑到底自动加载下一页。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec privacy" id="privacy">
   <div class="wrap">
-    <div>
-      <b>提莫听书 · Timbre</b>
-      <div class="fine">自由开源（GPL-3.0），由一名开发者在业余时间维护。</div>
+    <p class="eyebrow">PRIVACY</p>
+    <h2 class="sec-title">不用登录，也不上传你的数据</h2>
+    <p class="sec-lede">书库、进度、书签和缓存都只存在你的手机里。</p>
+    <div class="vow">
+      <div><b>无账号</b><span>打开就能用</span></div>
+      <div><b>无广告</b><span>也没有会员</span></div>
+      <div><b>无统计</b><span>不带任何追踪 SDK</span></div>
+      <div><b>开源</b><span>代码按 GPL-3.0 公开</span></div>
     </div>
+    <p class="privacy-note">应用自己只联网做一件事：每天最多一次检查新版本，同时读取维护者发的公告。请求里不带设备标识，失败就静默放弃，也不会自动下载安装任何东西。除此之外的网络请求，都来自你自己配置的 WebDAV 服务器或接口源。<a href="https://github.com/kxdebug/Timbre/blob/main/PRIVACY.md">隐私政策全文</a></p>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap faq-in">
     <div>
-      <a href="https://github.com/cq10086123/Timbre">提莫听书 Timbre 仓库</a> ·
-      <a href="https://github.com/cq10086123/Timbre/releases">发布页</a> ·
-      <a href="https://github.com/cq10086123/Timbre/issues/new?template=1-source-share.yml">分享接口源</a> ·
-      <a href="https://github.com/cq10086123/Timbre/blob/main/docs/faq.md">常见问题</a>
+      <p class="eyebrow">FAQ</p>
+      <h2 class="sec-title">常见问题</h2>
+      <p class="faq-more">没找到答案？看<a href="https://github.com/kxdebug/Timbre/blob/main/docs/faq.md">完整的常见问题</a>，或者到 <a href="https://github.com/kxdebug/Timbre/issues">GitHub Issues</a> 提问。</p>
     </div>
+    <div class="faq">
+      <details>
+        <summary>真的免费吗？要登录吗？</summary>
+        <p>免费，也不用登录。没有会员和内购，源代码按 GPL-3.0 协议公开在 GitHub 上。</p>
+      </details>
+      <details>
+        <summary>锁屏以后会断吗？</summary>
+        <p>正常不会。如果你的手机系统清后台比较激进，在设置里允许提莫听书忽略电池优化，一般就能解决。</p>
+      </details>
+      <details>
+        <summary>支持哪些音频格式？</summary>
+        <p>Android 能解码的常见格式都可以：MP3、M4A / M4B、AAC、FLAC、OGG、OPUS、WAV、MKA、MP4、WebM 等。</p>
+      </details>
+      <details>
+        <summary>WebDAV 书的剩余时间为什么显示 --？</summary>
+        <p>默认的「导入时仅读文件名」不读时长，每集第一次播放时补上，全部补齐后就会正常显示。如果想在导入时读出作者、演播者这些标签，导入前在 WebDAV 设置里关掉这个开关。</p>
+      </details>
+      <details>
+        <summary>在线书会偷偷用流量下载吗？</summary>
+        <p>不会。自动缓存默认只在 Wi-Fi 下进行；用移动数据手动缓存时，会先弹窗问你要不要继续。</p>
+      </details>
+      <details>
+        <summary>iPhone 能用吗？</summary>
+        <p>Releases 里有未签名的 iOS 安装包，文件名带 unsigned，需要自己签名后安装。iOS 版单独发版，功能可能比 Android 版晚一些。</p>
+      </details>
+      <details>
+        <summary>和 Voice 是什么关系？</summary>
+        <p>提莫听书基于开源播放器 <a href="https://github.com/PaulWoitaschek/Voice">Voice</a>（GPLv3）二次开发，播放内核和书库模型都来自 Voice。中文界面、WebDAV、接口源、发现页这些是后来加上的。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec download" id="download">
+  <div class="wrap">
+    <p class="eyebrow">DOWNLOAD</p>
+    <h2 class="sec-title">下载提莫听书</h2>
+    <p class="sec-lede">安装包都在 GitHub Releases。有新版本时直接覆盖安装，书库、进度和设置都会保留。</p>
+    <div class="dl-grid">
+      <div class="dl">
+        <h3>Android</h3>
+        <p>Android 9 及以上，下载 APK 直接安装。应用启动后会检查更新，有新版只提示，不会自动下载。</p>
+        <div class="btns">
+          <a class="btn btn-main js-apk" href="https://github.com/kxdebug/Timbre/releases/latest">下载 APK <span class="js-ver">v3.7.9</span></a>
+          <a class="btn btn-line" href="https://pan.quark.cn/s/3e8dc42b49a6">夸克网盘</a>
+        </div>
+      </div>
+      <div class="dl">
+        <h3>iOS</h3>
+        <p>未签名的 IPA，需要用自己的证书或侧载工具签名后安装。版本可能落后于 Android。</p>
+        <div class="btns"><a class="btn btn-line" href="https://github.com/kxdebug/Timbre/releases/latest">前往 Releases</a></div>
+      </div>
+      <div class="dl">
+        <h3>鸿蒙</h3>
+        <p>还在开发中，做好以后会和其他版本放在同一个 Release 里。</p>
+        <span class="soon">开发中</span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <b>提莫听书 Timbre</b>
+      <p>基于 Voice（GPLv3）二次开发，由一名开发者业余维护，欢迎提 Issue 和 PR。提莫听书只是播放器，本身不提供、不存储任何音频内容。</p>
+    </div>
+    <nav>
+      <a href="https://github.com/kxdebug/Timbre">GitHub 仓库</a>
+      <a href="https://github.com/kxdebug/Timbre/releases">更新记录</a>
+      <a href="https://github.com/kxdebug/Timbre/blob/main/docs/faq.md">常见问题</a>
+      <a href="https://github.com/kxdebug/Timbre/blob/main/samples/README.md">接口源开发</a>
+      <a href="https://github.com/kxdebug/Timbre/blob/main/PRIVACY.md">隐私政策</a>
+      <a href="https://github.com/kxdebug/Timbre#免责声明">免责声明</a>
+    </nav>
   </div>
 </footer>
 
 <script>
-(function(){
-  /* 一次请求同时取最新版本号与全版本累计下载量 */
-  function fill(version, total){
-    if(version) document.querySelectorAll('.ver-latest').forEach(function(el){ el.textContent = 'v' + version; });
-    var meta = document.getElementById('dl-meta');
-    var dl = document.querySelector('.dl-total');
-    if(meta && dl && total > 0){
-      dl.textContent = total.toLocaleString('zh-CN');
-      meta.style.display = '';
+(function () {
+  // 播放卡片里的声波：按容器宽度生成竖条，前 42% 算作已播
+  var wave = document.querySelector('.p-wave');
+  if (wave) {
+    var n = Math.max(32, Math.floor(wave.clientWidth / 8));
+    for (var i = 0; i < n; i++) {
+      var bar = document.createElement('span');
+      var h = 22 + 78 * Math.abs(Math.sin(i * 0.47) * Math.cos(i * 0.13 + 1));
+      bar.style.height = h.toFixed(1) + '%';
+      bar.style.animationDelay = ((i % 14) * 0.13).toFixed(2) + 's';
+      if (i < n * 0.42) bar.className = 'on';
+      wave.appendChild(bar);
     }
   }
-  fetch('https://api.github.com/repos/cq10086123/Timbre/releases?per_page=100')
-    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(releases){
-      var version = '', total = 0;
-      (releases || []).forEach(function(r){
-        if(!version && r.tag_name) version = String(r.tag_name).replace(/^v/, '');
-        (r.assets || []).forEach(function(a){ total += a.download_count || 0; });
+
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = document.getElementById(btn.getAttribute('data-copy')).textContent.trim();
+      function done() {
+        btn.textContent = '已复制';
+        btn.classList.add('ok');
+        setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('ok'); }, 1600);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+
+  // 版本号、APK 直链和累计下载量从 GitHub 实时读取；读不到就保留页面里写好的值
+  fetch('https://api.github.com/repos/kxdebug/Timbre/releases?per_page=100')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (releases) {
+      var latest = null, total = 0;
+      releases.forEach(function (rel) {
+        if (!latest && !rel.draft && !rel.prerelease) latest = rel;
+        rel.assets.forEach(function (a) {
+          if (/\.(apk|ipa)$/.test(a.name)) total += a.download_count;
+        });
       });
-      fill(version, total);
+      if (latest) {
+        var ver = 'v' + latest.tag_name.replace(/^v/, '');
+        document.querySelectorAll('.js-ver').forEach(function (el) { el.textContent = ver; });
+        var apk = latest.assets.filter(function (a) { return /\.apk$/.test(a.name); })[0];
+        if (apk) document.querySelectorAll('.js-apk').forEach(function (el) { el.href = apk.browser_download_url; });
+      }
+      if (total > 0) {
+        document.querySelector('.js-dl-n').textContent = total.toLocaleString('zh-CN');
+        document.querySelector('.js-dl').hidden = false;
+      }
     })
-    .catch(function(){ /* 拉取失败时保持原样，不打扰访客 */ });
+    .catch(function () {});
 })();
 </script>
 </body>
