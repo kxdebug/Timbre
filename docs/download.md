@@ -8,6 +8,11 @@
 
 [:material-download: &nbsp;前往最新版本](https://github.com/kxdebug/Timbre/releases/latest){ .md-button .md-button--primary }
 
+### iOS 与鸿蒙
+
+- **iOS**：同一个 Release 的 Assets 里有 `timbre-v<版本号>-unsigned.ipa`。这是未签名的安装包，需要你自行签名后安装。iOS 版单独发版，版本号可能低于 Android，本站的功能说明以 Android 版为准。
+- **鸿蒙**：Release 里的 `harmony-coming-soon.zip` 只是一份说明，鸿蒙版仍在开发中。
+
 ## 系统要求
 
 | 项目 | 要求 |

@@ -34,14 +34,14 @@
 
 这是它和一般播放器差别最大的地方。多数播放器是照着三分钟一首歌设计的：书一多，导入就抢存储带宽；切集时反复重建播放列表，进度跟着跳；屏幕一灭，后台服务被系统收走，回头还得自己找位置。提莫听书把这几件事当主线处理。
 
-- **息屏不断播**：以媒体播放前台服务运行，持有唤醒锁，并可申请忽略电池优化；锁屏、切后台、连蓝牙耳机或 Android Auto 都继续播，通知栏与耳机按键直接控制，不必点亮屏幕。
+- **息屏不断播**：以媒体播放前台服务运行，持有唤醒锁，并可申请忽略电池优化；锁屏、切后台、连蓝牙耳机或 Android Auto 都继续播，通知栏与耳机按键直接控制，不必点亮屏幕。通知栏两侧的按钮默认是快退 / 快进，也可以在设置里换成上一集 / 下一集。
 - **播放永远优先**：导入扫描、封面校验、在线缓存、后续章节预取共用一条 IO 通道，播放器一开始缓冲，这些后台任务立刻让路，声音起来后自动接着做。所以边导入边听，开播速度和没在导入时一样。
 - **长书不卡、进度不跳**：章节自然排序、导入并发可控、播放列表只组装一次；上千集的书切集不卡顿、不丢位置，进度按秒落盘，进程被回收后仍回到原处。
-- **网络不稳也不打断**：WebDAV 与在线书源边缓存边播，后续章节提前预取；失败会写明原因并重试，不会把错误页当成一集存下来。
+- **网络不稳也不打断**：WebDAV 书边缓存边播；在线书快听完一章时，会把下一章整章下载到本机，切过去直接播本地文件，不再向源站要播放地址。失败会写明原因；源站限流时先暂停一段时间再试，不会把错误页当成一集存下来。
 
 ## 为长音频做的播放细节
 
-**断点续播精确到秒**：每本书、每一集的位置都记得；暂停时自动回退几秒，接上刚才那半句话。倍速 0.5–2.0x、跳过静音、音量增益、章节导航、书签都在播放页里，蓝牙耳机、Android Auto 和桌面小部件可以直接切集。
+**断点续播精确到秒**：每本书、每一集的位置都记得；暂停时自动回退几秒，接上刚才那半句话。倍速 0.5–3.5x、跳过静音、音量增益、章节导航、书签都在播放页里；蓝牙耳机、Android Auto、桌面小部件可以直接切集，通知栏在设置里打开后也能切。
 
 **跳过片头片尾**：每本书单独设置。片头每集只跳一次，不会和暂停回退打架；暂停在片尾不会被强行切走；最后一集照常播完。这些细节是听了几百集之后才补上的。
 
@@ -53,7 +53,7 @@
 
 ## 发现页：不知道听什么的时候
 
-书架向左滑就是发现页。它按你导入的接口源聚合推荐位——榜单、分类、完结、真人等，不同源有不同栏目，直接点进去就能开听，不用先想好书名再搜。
+书架向左滑就是发现页。它按你导入的接口源聚合推荐位——榜单、分类、完结、真人等，不同源有不同栏目，直接点进去就能开听，不用先想好书名再搜。长榜单滑到底会自动加载下一页，不止前 30 条。
 
 发现页是可选功能：设置里关掉之后，书架只保留书库一页，左滑不会再切过去，底部提示也会一并隐藏。
 
@@ -62,7 +62,7 @@
 听书是少数「眼睛可以完全离开屏幕」的娱乐方式，但播放器本身往往默认你能看见。v3.7 起针对 TalkBack 用户补了一轮：
 
 - **状态会念出来**：播放 / 暂停、切换章节、加载中都会主动播报，不用反复摸屏幕确认现在在干什么。
-- **滑块有名字也有值**：进度条念「已播 1 分 23 秒，共 45 分钟」而不是百分比；倍速、跳过片头片尾、音量增益、预加载数量都会读出当前值。
+- **滑块有名字也有值**：进度条念「已播 1 分 23 秒，共 45 分钟」而不是百分比；倍速、跳过片头片尾、音量增益、预缓存章节数都会读出当前值。
 - **进度条能按 30 秒跳**：TalkBack 的操作菜单里直接提供「快进 30 秒」「快退 30 秒」，不必用滑块一点点拖。
 - **输入框自动聚焦**：自定义睡眠时长打开就能直接打字，不用先找输入框。
 
@@ -78,7 +78,9 @@
 
 支持 HTTP / HTTPS 与 Basic、Digest 认证，可以先「测试连接」再导入；浏览目录后，既能「此文件夹作为一本书」，也能「子文件夹各作为一本书」整库导入。播放边缓存边播，后续章节自动预取，连上 WLAN 自动刷新；密码失效会在服务器列表里直接标出来，不用猜原因。
 
-v3.6.3 起，书架、每本书听到第几章、章节内的位置，以及倍速、跳过静音、跳过片头片尾这些设置，都能备份到你自己的 WebDAV 目录，换机或重装后一键拉回。备份文件只落在你自己的服务器上。自签证书可勾选信任。
+**上千集的书也能很快导完**：v3.7.9 起，WebDAV 导入默认开启「导入时仅读文件名」。导入只列一遍目录，不再逐个打开音频文件读时长和标签，章节名直接取文件名。每集的时长在第一次播放时自动补上，补齐之前书架上的剩余时间显示为 `--`，进度按章节位置估算。想保留作者、演播者等标签信息，可以在导入前到「偏好设置 → WebDAV → 导入书籍配置」里关掉这个开关；已经导入的章节不会因此重新分析。
+
+v3.6.3 起，书架、每本书听到第几章、章节内的位置，以及倍速、跳过静音、跳过片头片尾这些设置，都能备份到你自己的 WebDAV 目录，换机或重装后一键拉回。v3.7.9 起书签也一起备份；恢复时和本机已有的书签合并，不会删掉你在本机新加的书签，旧版本的备份文件照样能恢复。备份文件只落在你自己的服务器上。自签证书可勾选信任。
 
 ## 在线书源与 .jdr 接口源
 
@@ -92,6 +94,10 @@ https://cdn.jsdelivr.net/gh/kxdebug/Timbre@main/samples/Timbre.jdr
 
 部分源有请求频率限制，别反复切换。在线章节的时长若源站没给，播放后会自动探测修正；长按书架上的书还能追更章节、缓存全书离线听。
 
+**自动预缓存下一章**：v3.7.9 起，在线书的预加载从「提前拿播放地址」改成「把下一章整章下载到本机」，和手动缓存用同一套下载与校验。本章播到 70% 且剩不到 10 分钟时开始，默认往后缓存 1 章、最多 2 章；默认只在 Wi-Fi 下进行，自动预缓存最多占用 500 MB，放不下时先删最早预缓存的章节，你手动缓存的章节不会被自动删除。触发进度、章节数、间隔、空间上限和是否仅 Wi-Fi 都在「偏好设置 → 播放器设置」里调整，缓存面板也能单独「清理自动预缓存」。
+
+**直播流（HLS）**：v3.7.5 起支持 m3u8 播放列表，包括 AES-128 加密流和需要 Referer / Cookie 的防盗链流，电台、电视直播类的接口源也能听。直播时播放页显示「直播中」，隐藏进度条和快进快退，也不记录播放位置。
+
 想自己做一个源：[接口源开发套件](samples/README.md)里有空白模板、接口契约说明和打包脚本，按说明填好搜索、章节、播放直链三个函数就能打出一个 `.jdr` 包。做源过程中遇到接口格式的问题，可以到 [Issue](https://github.com/kxdebug/Timbre/issues/new?template=4-question.yml) 里问。
 
 ## 隐私：不联网也能听完一本书
@@ -103,6 +109,8 @@ https://cdn.jsdelivr.net/gh/kxdebug/Timbre@main/samples/Timbre.jdr
 ## 下载与安装
 
 Android 端到 [GitHub Releases](https://github.com/kxdebug/Timbre/releases/latest) 下载最新签名 APK，Android 9（API 28）及以上直接安装，不需要应用商店。新旧版本同一签名，覆盖安装会保留书库、进度与设置；应用启动后会静默检查更新，只提示、不自动下载。
+
+iOS 端在同一个 Release 里提供未签名的 IPA（文件名带 `unsigned`），需要自行签名后安装。iOS 版单独发版，版本号和功能可能落后于 Android，本页的功能说明以 Android 版为准。
 
 [下载 Android 最新版 APK](https://github.com/kxdebug/Timbre/releases/latest) · [全部版本](https://github.com/kxdebug/Timbre/releases) · [安装说明](docs/download.md)
 
@@ -116,13 +124,19 @@ Android 端到 [GitHub Releases](https://github.com/kxdebug/Timbre/releases/late
 
 **能听 NAS 上的有声书吗？** 能。填好 WebDAV 地址、账号密码即可，群晖、飞牛 fnOS、Alist 都可用；播放边缓存边播，不要求一直连着家里的网络。
 
+**WebDAV 书导入后剩余时间显示 `--`？** 这是「导入时仅读文件名」的正常状态：导入时没读时长，每集第一次播放时补上，全部补齐后就会显示剩余时间。
+
+**在线书会偷偷用流量预下载吗？** 不会。自动预缓存默认只在 Wi-Fi 下进行；用移动数据手动缓存时，也会先弹窗问你是否继续。
+
+**通知栏能直接切上一集 / 下一集吗？** 能。在「偏好设置 → 播放器设置」最底部打开「通知栏上一集/下一集切换章节」；默认关闭，通知栏保持快退 / 快进。
+
 **发现页会自己联网拉推荐吗？** 只用你已导入的接口源，不会额外请求别的地方；不想要可以在设置里关掉。
 
 **看不见屏幕能用吗？** 开着 TalkBack 就能完整操作播放：播放暂停、切章、拖动进度、快进快退 30 秒都有语音反馈，具体见上面的[无障碍](#无障碍为看不见屏幕的人做的)一节。
 
 **要登录或者开会员吗？** 不用。完全免费开源，没有账号、没有会员、没有内购。
 
-**和 Voice 是什么关系？** 提莫听书基于 [Voice](https://github.com/PaulWoitaschek/Voice)（GPLv3）二次开发，在中文化之外加了 WebDAV 远程书库、`.jdr` 接口源、发现页、无障碍支持、跳过片头片尾、自动封面、应用内更新等。详见[关于页](docs/about.md)。
+**和 Voice 是什么关系？** 提莫听书基于 [Voice](https://github.com/PaulWoitaschek/Voice)（GPLv3）二次开发，在中文化之外加了 WebDAV 远程书库、`.jdr` 接口源、在线章节预缓存、HLS 直播流、发现页、无障碍支持、跳过片头片尾、自动封面、应用内更新等。详见[关于页](docs/about.md)。
 
 更多问题看 [docs/faq.md](docs/faq.md)，或直接提 [Issue](https://github.com/kxdebug/Timbre/issues)（附上设备、系统版本、App 版本和复现步骤，会快很多）。
 
@@ -167,7 +181,7 @@ Debug 包可直接安装（Android 端）。Release 签名、包名覆盖与提�
 
 ---
 
-Timbre (提莫听书) is a free, open-source audiobook player for Android and iOS: local MP3 / M4B / FLAC files, WebDAV / NAS libraries and custom `.jdr` interface sources in one shelf, with a swipe-left Discover page and full TalkBack support. Built for long listens — thousands of chapters, uninterrupted playback with the screen off, second-accurate resume. No accounts, no ads, no tracking. [Releases](https://github.com/kxdebug/Timbre/releases/latest).
+Timbre (提莫听书) is a free, open-source audiobook player for Android and iOS: local MP3 / M4B / FLAC files, WebDAV / NAS libraries and custom `.jdr` interface sources (including HLS live streams) in one shelf, with a swipe-left Discover page and full TalkBack support. Built for long listens — thousands of chapters, uninterrupted playback with the screen off, second-accurate resume. No accounts, no ads, no tracking. [Releases](https://github.com/kxdebug/Timbre/releases/latest).
 
 <!-- filler-pr-95 -->
 
