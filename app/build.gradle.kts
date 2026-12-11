@@ -77,6 +77,7 @@ android {
     getByName("release") {
       isMinifyEnabled = true
       isShrinkResources = true
+      isCrunchPngs = true
     }
     getByName("debug") {
       isMinifyEnabled = false
@@ -124,6 +125,11 @@ android {
     // see (quickjs alone is 1.6mb raw across two abis), and install-time
     // extraction is a one-off cost nobody notices
     jniLibs.useLegacyPackaging = true
+    // The dex is the bulk of the download (7.6 MB) and AGP stores it
+    // uncompressed for API 28+: deflating it costs one extraction at install
+    // time and saves ~2.5 MB in every download. No feature changes: the same
+    // code, only delivered compressed like every apk before 2019.
+    dex.useLegacyPackaging = true
     with(resources.pickFirsts) {
       add("META-INF/atomicfu.kotlin_module")
       add("META-INF/core.kotlin_module")
@@ -138,6 +144,22 @@ android {
       "META-INF/version-control-info.textproto",
       "kotlin/*.kotlin_builtins",
       "kotlin/**/*.kotlin_builtins",
+      // seven androidx jars each ship the same Apache-2.0 text, 10 KB of it:
+      // one copy stays (annotation), the other six are duplicates
+      "META-INF/androidx/collection/collection/LICENSE.txt",
+      "META-INF/androidx/collection/collection-ktx/LICENSE.txt",
+      "META-INF/androidx/lifecycle/lifecycle-common/LICENSE.txt",
+      "META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt",
+      "META-INF/androidx/paging/paging-common-ktx/LICENSE.txt",
+      "META-INF/androidx/room/room-common/LICENSE.txt",
+      // OkHttp only reads the public suffix list when a cookie jar parses a
+      // cookie; the app installs no cookie jar, so the 130 KB table is dead
+      // weight in every download
+      "assets/PublicSuffixDatabase.list",
+      // startup profiles tune warm-up on Play installs; a sideloaded apk pays
+      // their size without collecting the usage they are built from
+      "assets/dexopt/baseline.prof",
+      "assets/dexopt/baseline.profm",
     )
   }
 
