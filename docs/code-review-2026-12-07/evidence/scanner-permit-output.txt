@@ -1,4 +1,0 @@
-initialPermits=7
-afterFirstCancelledPartialAcquire=6
-afterSecondCancelledPartialAcquire=1
-nextAnalysisCompleted=false

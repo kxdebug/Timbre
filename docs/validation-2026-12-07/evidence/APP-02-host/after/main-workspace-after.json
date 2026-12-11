@@ -1,6 +1,0 @@
-{
-  "scripts/new_module.main.kts": "f13bbba03ee0c720c813dc9b321f458742f4b6db485268cc3df3d8b62ef9e501",
-  "build.gradle.kts": "5b3a2b03248fa6aa1fb26e9c1ec6211821ce2466184abeeab876f505e343058a",
-  "settings.gradle.kts": "c111276172456455bcc88e2b14c9c0a7da446a05ce515ecd0053023b8db0967e",
-  "features/settings/build.gradle.kts": "e3306e98ed2dc9b435b41167843fac205b08202d574fd9a2582b079fac3299ce"
-}
