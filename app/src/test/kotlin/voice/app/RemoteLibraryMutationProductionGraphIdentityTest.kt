@@ -131,15 +131,16 @@ class RemoteLibraryMutationProductionGraphIdentityTest {
       assertSame(deletion, overview.deleteBookViewModel, "Use the production BookOverviewScope instance")
 
       // Fail loudly if static interception stops observing the production constructor scopes.
-      val cacheManager = field<Any>(deletion, "cacheManager")
-      val catalog = field<Any>(cacheManager, "catalog")
-      val service = field<Any>(cacheManager, "service")
+      // The deletion flow now talks to the source service directly instead of the
+      // old cache manager, so the owned scopes are read from that shape.
+      val service = graph.onlineSourceService
+      val catalog = graph.onlinePlaybackCatalog
+      assertSame(service, field<Any>(deletion, "onlineSourceService"))
       val ownedScopes = listOf(
         field<CoroutineScope>(deletion, "scope"),
         field<CoroutineScope>(scanner, "scope"),
-        field<CoroutineScope>(cacheManager, "scope"),
-        field<CoroutineScope>(catalog, "persistenceScope"),
         field<CoroutineScope>(service, "coverScope"),
+        field<CoroutineScope>(catalog, "persistenceScope"),
       )
       ownedScopes.forEach { owned ->
         assertTrue(capturedScopes.any { it === owned }, "Every constructed owner scope must be recorded")
