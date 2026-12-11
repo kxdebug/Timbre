@@ -162,9 +162,7 @@ class PodcastFolderStoreTest {
     assertTrue(decoded.feedFolders.isEmpty())
   }
 
-  private class InMemoryFoldersStore(
-    initial: PodcastFoldersState = PodcastFoldersState(),
-  ) : DataStore<PodcastFoldersState> {
+  private class InMemoryFoldersStore(initial: PodcastFoldersState = PodcastFoldersState()) : DataStore<PodcastFoldersState> {
     private val state = MutableStateFlow(initial)
     override val data: Flow<PodcastFoldersState> = state
     override suspend fun updateData(transform: suspend (PodcastFoldersState) -> PodcastFoldersState): PodcastFoldersState =

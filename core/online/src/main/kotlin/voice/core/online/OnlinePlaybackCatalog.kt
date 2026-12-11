@@ -240,7 +240,10 @@ public class OnlinePlaybackCatalog(
     pendingBooks.replaceAll { _, book -> book.copy(chapters = emptyList()) }
   }
 
-  internal fun invalidateChapters(source: String, bookId: String) {
+  internal fun invalidateChapters(
+    source: String,
+    bookId: String,
+  ) {
     val key = OnlineBookRef(source, bookId).key
     assembledBooks.remove(key)
     pendingBooks[key]?.let { pending -> pendingBooks[key] = pending.copy(chapters = emptyList()) }

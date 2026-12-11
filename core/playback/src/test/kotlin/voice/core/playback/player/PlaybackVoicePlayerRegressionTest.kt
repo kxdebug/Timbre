@@ -7,11 +7,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
-import kotlinx.coroutines.flow.MutableSharedFlow
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -159,7 +159,7 @@ class PlaybackVoicePlayerRegressionTest {
       coEvery { get(book.id) } returns book
     }
     val catalog = mockk<OnlinePlaybackCatalog>(relaxed = true) {
-    every { sessionResets } returns MutableSharedFlow<String>()
+      every { sessionResets } returns MutableSharedFlow<String>()
       every { isOnlineBookId(any()) } returns online
       coEvery { resolveStreamUrl(any(), any()) } returns ResolvedStream("https://example.com/audio.mp3")
     }

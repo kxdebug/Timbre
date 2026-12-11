@@ -346,7 +346,7 @@ public class PodcastRepository internal constructor(
     val onlineChapters = withContext(Dispatchers.Default) {
       result.episodes.toOnlineChapters()
     }
-    if (onlineSourceService.shelfBook("${PODCAST_SOURCE}::${feedId}") != null) {
+    if (onlineSourceService.shelfBook("${PODCAST_SOURCE}::$feedId") != null) {
       val _ = onlinePlaybackCatalog.applyChapters(BookId(OnlineUri.buildBookUri(PODCAST_SOURCE, feedId)), onlineChapters)
     }
     return result
@@ -430,7 +430,7 @@ public class PodcastRepository internal constructor(
       updatedEpisodes.toOnlineChapters()
     }
     recentRefreshCache[feedId] = System.currentTimeMillis() to chapters
-    if (onlineSourceService.shelfBook("${PODCAST_SOURCE}::${feedId}") != null) {
+    if (onlineSourceService.shelfBook("${PODCAST_SOURCE}::$feedId") != null) {
       val _ = onlinePlaybackCatalog.applyChapters(BookId(OnlineUri.buildBookUri(PODCAST_SOURCE, feedId)), chapters)
     }
   }
@@ -651,7 +651,17 @@ public class PodcastRepository internal constructor(
       if (newestFirst) {
         episodes.sortedWith(compareByDescending<PodcastEpisode> { it.pubDateMillis }.thenBy { it.order })
       } else {
-        episodes.sortedWith(compareBy<PodcastEpisode> { if (it.pubDateMillis > 0L) it.pubDateMillis else Long.MAX_VALUE }.thenByDescending { it.order })
+        episodes.sortedWith(
+          compareBy<PodcastEpisode> {
+            if (it.pubDateMillis >
+              0L
+            ) {
+              it.pubDateMillis
+            } else {
+              Long.MAX_VALUE
+            }
+          }.thenByDescending { it.order },
+        )
       }
     } else {
       if (newestFirst) episodes else episodes.asReversed()
@@ -672,7 +682,6 @@ public class PodcastRepository internal constructor(
     public data class SingleFeed(public val parsed: ParsedPodcastFeed) : ImportFromFileResult
     public data class Opml(public val summary: OpmlImportResult) : ImportFromFileResult
   }
-
 
   private companion object {
     private const val MAX_IMPORT_BYTES = 16 * 1024 * 1024

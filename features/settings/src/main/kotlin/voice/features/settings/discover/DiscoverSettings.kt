@@ -1,13 +1,12 @@
 package voice.features.settings.discover
 
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -33,6 +32,7 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -196,7 +196,7 @@ private fun DiscoverSettingsScreen(
             groupOrder = viewState.groupOrder[source.name].orEmpty(),
             canReorderGroups = source.name in viewState.groupOrderingSources,
             expanded = expandedSource == source.name,
-            onToggleExpanded = { expandedSource = if (expandedSource == source.name) null else source.name },
+            onToggleExpand = { expandedSource = if (expandedSource == source.name) null else source.name },
             onReorderGroups = { order -> onReorderGroups(source.name, order) },
             modifier = baseModifier
               .zIndex(if (dragging) 1f else 0f)
@@ -219,7 +219,7 @@ private fun DiscoverOrderSourceRow(
   groupOrder: List<String>,
   canReorderGroups: Boolean,
   expanded: Boolean,
-  onToggleExpanded: () -> Unit,
+  onToggleExpand: () -> Unit,
   onReorderGroups: (List<String>) -> Unit,
   onDragStart: () -> Unit,
   onDrag: (Float) -> Unit,
@@ -243,7 +243,7 @@ private fun DiscoverOrderSourceRow(
       trailingContent = {
         Row(verticalAlignment = Alignment.CenterVertically) {
           if (groups.size > 1 && canReorderGroups) {
-            IconButton(onClick = onToggleExpanded) {
+            IconButton(onClick = onToggleExpand) {
               Icon(
                 imageVector = if (expanded) VoiceIcons.ExpandLess else VoiceIcons.ExpandMore,
                 contentDescription = null,

@@ -22,7 +22,6 @@ import voice.core.online.OnlineBook
 import voice.core.online.OnlinePlaybackCatalog
 import voice.core.online.OnlineSourceService
 import voice.core.online.OnlineUri
-import voice.core.strings.R as StringsR
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -31,6 +30,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import voice.core.strings.R as StringsR
 
 class PodcastRepositoryAndBackupTest {
 
@@ -659,9 +659,7 @@ class PodcastRepositoryAndBackupTest {
     override suspend fun updateData(transform: suspend (T) -> T): T = state.updateAndGet { transform(it) }
   }
 
-  private class InMemoryFoldersStore(
-    initial: PodcastFoldersState = PodcastFoldersState(),
-  ) : DataStore<PodcastFoldersState> {
+  private class InMemoryFoldersStore(initial: PodcastFoldersState = PodcastFoldersState()) : DataStore<PodcastFoldersState> {
     private val state = MutableStateFlow(initial)
     override val data: Flow<PodcastFoldersState> = state
     override suspend fun updateData(transform: suspend (PodcastFoldersState) -> PodcastFoldersState): PodcastFoldersState =

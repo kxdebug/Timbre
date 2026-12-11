@@ -107,27 +107,49 @@ public object PodcastTextFormatter {
     val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return 0L
     // Dispatch by shape before parsing so standard RFC 1123 or ISO timestamps match on the first attempt.
     if (value.contains(',')) {
-      try { return ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() } catch (_: Exception) {}
+      try {
+        return ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli()
+      } catch (_: Exception) {}
       for (formatter in EXTRA_DATE_FORMATTERS) {
-        try { return ZonedDateTime.parse(value, formatter).toInstant().toEpochMilli() } catch (_: Exception) {}
+        try {
+          return ZonedDateTime.parse(value, formatter).toInstant().toEpochMilli()
+        } catch (_: Exception) {}
       }
       return 0L
     }
     if (value.contains('T')) {
       if (value.endsWith('Z')) {
-        try { return Instant.parse(value).toEpochMilli() } catch (_: Exception) {}
+        try {
+          return Instant.parse(value).toEpochMilli()
+        } catch (_: Exception) {}
       }
-      try { return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME).toInstant().toEpochMilli() } catch (_: Exception) {}
-      try { return LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME).toInstant(ZoneOffset.UTC).toEpochMilli() } catch (_: Exception) {}
+      try {
+        return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME).toInstant().toEpochMilli()
+      } catch (_: Exception) {}
+      try {
+        return LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME).toInstant(ZoneOffset.UTC).toEpochMilli()
+      } catch (
+        _: Exception,
+      ) {}
     }
     if (value.length == 10 && value[4] == '-' && value[7] == '-') {
-      try { return LocalDate.parse(value, DateTimeFormatter.ISO_LOCAL_DATE).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() } catch (_: Exception) {}
+      try {
+        return LocalDate.parse(value, DateTimeFormatter.ISO_LOCAL_DATE).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
+      } catch (
+        _: Exception,
+      ) {}
     }
     for (formatter in EXTRA_DATE_FORMATTERS) {
-      try { return ZonedDateTime.parse(value, formatter).toInstant().toEpochMilli() } catch (_: Exception) {}
+      try {
+        return ZonedDateTime.parse(value, formatter).toInstant().toEpochMilli()
+      } catch (_: Exception) {}
     }
-    try { return Instant.parse(value).toEpochMilli() } catch (_: Exception) {}
-    try { return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME).toInstant().toEpochMilli() } catch (_: Exception) {}
+    try {
+      return Instant.parse(value).toEpochMilli()
+    } catch (_: Exception) {}
+    try {
+      return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME).toInstant().toEpochMilli()
+    } catch (_: Exception) {}
     return 0L
   }
 

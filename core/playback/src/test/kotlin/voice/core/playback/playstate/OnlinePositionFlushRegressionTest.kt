@@ -7,10 +7,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
-import kotlinx.coroutines.flow.MutableSharedFlow
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -83,8 +83,8 @@ class OnlinePositionFlushRegressionTest {
     }
     val repository = mockk<BookRepository>(relaxed = true)
     val catalog = mockk<OnlinePlaybackCatalog>(relaxed = true) {
-    every { sessionResets } returns MutableSharedFlow<String>()
-  }
+      every { sessionResets } returns MutableSharedFlow<String>()
+    }
     val dispatcher = StandardTestDispatcher(testScheduler)
     val subject = PositionUpdater(
       bookRepo = repository,

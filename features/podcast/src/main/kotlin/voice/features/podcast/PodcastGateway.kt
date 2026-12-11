@@ -26,7 +26,11 @@ interface PodcastGateway {
   suspend fun feed(feedId: String): PodcastFeed?
   suspend fun episodes(feedId: String): List<PodcastEpisode>
   suspend fun previewFeed(url: String): ParsedPodcastFeed
-  suspend fun subscribeUrl(url: String, addToShelf: Boolean = false, folderId: String? = null): ParsedPodcastFeed
+  suspend fun subscribeUrl(
+    url: String,
+    addToShelf: Boolean = false,
+    folderId: String? = null,
+  ): ParsedPodcastFeed
   suspend fun importFromUrl(
     url: String,
     addToShelf: Boolean = false,
@@ -38,16 +42,31 @@ interface PodcastGateway {
     folderId: String? = null,
   ): PodcastRepository.ImportFromFileResult
   suspend fun refreshFeed(feedId: String): ParsedPodcastFeed
-  suspend fun setFeedEnabled(feedId: String, enabled: Boolean)
-  suspend fun setSortNewestFirst(feedId: String, newestFirst: Boolean)
+  suspend fun setFeedEnabled(
+    feedId: String,
+    enabled: Boolean,
+  )
+  suspend fun setSortNewestFirst(
+    feedId: String,
+    newestFirst: Boolean,
+  )
   suspend fun addToShelf(feedId: String)
   suspend fun removeFromShelf(feedId: String)
-  suspend fun unsubscribe(feedId: String, removeFromShelf: Boolean = true)
+  suspend fun unsubscribe(
+    feedId: String,
+    removeFromShelf: Boolean = true,
+  )
 
   suspend fun createFolder(name: String): String
-  suspend fun renameFolder(folderId: String, name: String): Boolean
+  suspend fun renameFolder(
+    folderId: String,
+    name: String,
+  ): Boolean
   suspend fun deleteFolders(folderIds: Collection<String>): Int
-  suspend fun moveFeedsToFolder(feedIds: Collection<String>, folderId: String?): Boolean
+  suspend fun moveFeedsToFolder(
+    feedIds: Collection<String>,
+    folderId: String?,
+  ): Boolean
 
   suspend fun startPlayback(
     feedId: String,

@@ -211,7 +211,10 @@ public class OnlineSourceService @Inject internal constructor(
   }
 
   /** Stable persisted key for a slot within its source. */
-  public fun recommendGroupOrderKey(source: String, groupId: String): String = "$source::$groupId"
+  public fun recommendGroupOrderKey(
+    source: String,
+    groupId: String,
+  ): String = "$source::$groupId"
 
   /** All persisted slot-order changes, so an open discover page can refresh. */
   public fun discoverGroupOrderChanges(): Flow<List<String>> = discoverGroupOrderStore.data
@@ -223,7 +226,10 @@ public class OnlineSourceService @Inject internal constructor(
   }
 
   /** Persists slot order without changing any other source's slots. */
-  public suspend fun setDiscoverGroupOrder(source: String, order: List<String>) {
+  public suspend fun setDiscoverGroupOrder(
+    source: String,
+    order: List<String>,
+  ) {
     val prefix = "$source::"
     val cleaned = order.map(String::trim).filter(String::isNotEmpty).distinct().map { prefix + it }
     discoverGroupOrderStore.updateData { current ->
@@ -237,7 +243,10 @@ public class OnlineSourceService @Inject internal constructor(
   }
 
   /** Drops a book's cached chapters after its source data changes elsewhere. */
-  public fun invalidateChapters(source: String, bookId: String) {
+  public fun invalidateChapters(
+    source: String,
+    bookId: String,
+  ) {
     synchronized(chaptersCache) {
       chaptersCache.remove("$source::$bookId")
     }

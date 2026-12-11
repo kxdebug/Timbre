@@ -399,20 +399,18 @@ class OnlineSourceServiceTest {
 
     override suspend fun hasEnabledSources(): Boolean = true
 
-    override suspend fun enabledSourceInfos(): List<OnlineSourceInfo> =
-      listOf(
-        OnlineSourceInfo(name = "jdr:demo", displayName = "演示源", enabled = true),
-        OnlineSourceInfo(name = "jdr:extra", displayName = "扩展源", enabled = true),
-        OnlineSourceInfo(name = "podcast:rss", displayName = "播客 / RSS", enabled = true),
-      )
+    override suspend fun enabledSourceInfos(): List<OnlineSourceInfo> = listOf(
+      OnlineSourceInfo(name = "jdr:demo", displayName = "演示源", enabled = true),
+      OnlineSourceInfo(name = "jdr:extra", displayName = "扩展源", enabled = true),
+      OnlineSourceInfo(name = "podcast:rss", displayName = "播客 / RSS", enabled = true),
+    )
 
-    override suspend fun recommendGroups(): List<OnlineRecommendGroup> =
-      listOf(
-        OnlineRecommendGroup(source = "jdr:demo", sourceName = "演示源", groupId = "g1", name = "热门"),
-        OnlineRecommendGroup(source = "jdr:demo", sourceName = "演示源", groupId = "g2", name = "最新"),
-        OnlineRecommendGroup(source = "jdr:extra", sourceName = "扩展源", groupId = "g_extra", name = "推荐"),
-        OnlineRecommendGroup(source = "podcast:rss", sourceName = "播客 / RSS", groupId = "g_rss", name = "已订阅"),
-      )
+    override suspend fun recommendGroups(): List<OnlineRecommendGroup> = listOf(
+      OnlineRecommendGroup(source = "jdr:demo", sourceName = "演示源", groupId = "g1", name = "热门"),
+      OnlineRecommendGroup(source = "jdr:demo", sourceName = "演示源", groupId = "g2", name = "最新"),
+      OnlineRecommendGroup(source = "jdr:extra", sourceName = "扩展源", groupId = "g_extra", name = "推荐"),
+      OnlineRecommendGroup(source = "podcast:rss", sourceName = "播客 / RSS", groupId = "g_rss", name = "已订阅"),
+    )
 
     override suspend fun search(
       source: String,

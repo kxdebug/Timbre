@@ -101,7 +101,10 @@ class DiscoverSettingsViewModel(
     }
   }
 
-  fun reorderGroups(source: String, order: List<String>) {
+  fun reorderGroups(
+    source: String,
+    order: List<String>,
+  ) {
     mainScope.launch {
       onlineSourceService.setDiscoverGroupOrder(source, order)
     }

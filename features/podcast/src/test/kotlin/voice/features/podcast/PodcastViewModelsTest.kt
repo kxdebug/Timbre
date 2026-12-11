@@ -29,7 +29,6 @@ import org.junit.Test
 import voice.core.common.DispatcherProvider
 import voice.core.data.BookId
 import voice.core.online.OnlineUri
-import voice.core.strings.R as StringsR
 import voice.core.podcast.PODCAST_SOURCE
 import voice.core.podcast.ParsedPodcastFeed
 import voice.core.podcast.PodcastEpisode
@@ -40,6 +39,7 @@ import voice.core.podcast.PodcastIds
 import voice.core.podcast.PodcastRepository
 import voice.navigation.Destination
 import voice.navigation.Navigator
+import voice.core.strings.R as StringsR
 
 class PodcastViewModelsTest {
 
@@ -105,7 +105,6 @@ class PodcastViewModelsTest {
       ),
       episodes = listOf(ep1, ep2),
     )
-
 
     val viewModel = PodcastSourcesViewModel(
       application = application,

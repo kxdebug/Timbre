@@ -33,8 +33,7 @@ public fun isValidPodcastFolderName(name: String): Boolean =
     name.none { it.isISOControl() || it == '\u2028' || it == '\u2029' }
 
 /** Name as it is compared: trimmed, NFC normalized and case folded. */
-public fun normalizedPodcastFolderName(name: String): String =
-  Normalizer.normalize(name.trim(), Normalizer.Form.NFC).lowercase(Locale.ROOT)
+public fun normalizedPodcastFolderName(name: String): String = Normalizer.normalize(name.trim(), Normalizer.Form.NFC).lowercase(Locale.ROOT)
 
 /** Whether two folder names mean the same folder to a user. */
 public fun isSamePodcastFolderName(
@@ -58,9 +57,7 @@ public fun List<PodcastFeed>.inPodcastFolder(
 }
 
 /** Feeds with no folder, including those whose folder was deleted. */
-public fun List<PodcastFeed>.uncategorised(
-  state: PodcastFoldersState,
-): List<PodcastFeed> {
+public fun List<PodcastFeed>.uncategorised(state: PodcastFoldersState): List<PodcastFeed> {
   val liveIds = state.folders.mapTo(HashSet()) { it.id }
   return filter { feed ->
     val folderId = state.feedFolders[feed.feedId]

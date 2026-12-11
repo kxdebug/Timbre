@@ -47,13 +47,25 @@ public object RssFeedParser {
     }
     val factory = SAXParserFactory.newInstance().apply {
       isNamespaceAware = true
-      try { isValidating = false } catch (_: Exception) {}
-      try { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) } catch (_: Exception) {}
-      try { setFeature("http://xml.org/sax/features/external-general-entities", false) } catch (_: Exception) {}
-      try { setFeature("http://xml.org/sax/features/external-parameter-entities", false) } catch (_: Exception) {}
-      try { setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false) } catch (_: Exception) {}
+      try {
+        isValidating = false
+      } catch (_: Exception) {}
+      try {
+        setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+      } catch (_: Exception) {}
+      try {
+        setFeature("http://xml.org/sax/features/external-general-entities", false)
+      } catch (_: Exception) {}
+      try {
+        setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+      } catch (_: Exception) {}
+      try {
+        setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+      } catch (_: Exception) {}
       // Android's Expat SAXParserFactory throws UnsupportedOperationException for setXIncludeAware.
-      try { isXIncludeAware = false } catch (_: UnsupportedOperationException) {} catch (_: Exception) {}
+      try {
+        isXIncludeAware = false
+      } catch (_: UnsupportedOperationException) {} catch (_: Exception) {}
     }
     try {
       factory.newSAXParser().parse(InputSource(StringReader(cleaned)), handler)
@@ -195,7 +207,8 @@ public object RssFeedParser {
   private class FeedSaxHandler(
     private val feedUrl: String,
     private val nowMillis: Long,
-  ) : DefaultHandler(), ResettableHandler {
+  ) : DefaultHandler(),
+    ResettableHandler {
 
     private var mode: FeedMode? = null
     private var depth = 0
@@ -322,7 +335,7 @@ public object RssFeedParser {
           channelChildDepth = depth + 1
           return
         }
-        val expectedItemParent = channelDepth < 0 && depth == 2 || depth == channelChildDepth
+        val expectedItemParent = (channelDepth < 0 && depth == 2) || depth == channelChildDepth
         if (expectedItemParent && local.equals("item", ignoreCase = true)) {
           inItem = true
           itemDepth = depth
@@ -768,7 +781,9 @@ public object RssFeedParser {
     }
   }
 
-  private class OpmlSaxHandler : DefaultHandler(), ResettableHandler {
+  private class OpmlSaxHandler :
+    DefaultHandler(),
+    ResettableHandler {
     private var depth = 0
     val outlines = mutableListOf<OpmlOutline>()
     private val seenUrls = HashSet<String>()

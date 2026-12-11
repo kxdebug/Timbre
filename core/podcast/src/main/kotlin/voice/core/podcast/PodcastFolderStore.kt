@@ -21,9 +21,7 @@ import java.util.UUID
  */
 @Inject
 @SingleIn(AppScope::class)
-public class PodcastFolderStore internal constructor(
-  private val dataStore: DataStore<PodcastFoldersState>,
-) {
+public class PodcastFolderStore internal constructor(private val dataStore: DataStore<PodcastFoldersState>) {
 
   private val editMutex = Mutex()
 

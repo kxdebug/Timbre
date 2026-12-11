@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavEntry
 import dev.zacsweers.metro.AppScope
@@ -83,12 +84,13 @@ data class ExtensionSourcesHubViewState(
 )
 
 @Composable
-fun ExtensionSourcesHubScreen() {
+fun ExtensionSourcesHubScreen(modifier: Modifier = Modifier) {
   val viewModel = retain {
     rootGraphAs<ExtensionSourcesHubGraph>().extensionSourcesHubViewModel
   }
   val viewState = viewModel.viewState()
   Scaffold(
+    modifier = modifier,
     topBar = {
       TopAppBar(
         title = { Text(stringResource(StringsR.string.extensions_hub_title)) },
@@ -116,7 +118,11 @@ fun ExtensionSourcesHubScreen() {
           supportingContent = {
             Text(
               if (viewState.jdrPackageCount > 0) {
-                stringResource(StringsR.string.extensions_hub_jdr_count, viewState.jdrPackageCount)
+                pluralStringResource(
+                  StringsR.plurals.extensions_hub_jdr_count,
+                  viewState.jdrPackageCount,
+                  viewState.jdrPackageCount,
+                )
               } else {
                 stringResource(StringsR.string.extensions_hub_jdr_summary)
               },

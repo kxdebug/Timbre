@@ -24,9 +24,9 @@ import voice.core.podcast.PodcastRepository
 import voice.core.podcast.inPodcastFolder
 import voice.core.podcast.isValidPodcastFolderName
 import voice.core.podcast.uncategorised
-import voice.core.strings.R as StringsR
 import voice.navigation.Destination
 import voice.navigation.Navigator
+import voice.core.strings.R as StringsR
 
 @Inject
 class PodcastSourcesViewModel(
@@ -320,7 +320,6 @@ class PodcastSourcesViewModel(
     }
   }
 
-
   /**
    * Deletes the folder the user is currently inside.
    *
@@ -465,7 +464,6 @@ class PodcastSourcesViewModel(
     }
   }
 
-
   fun openImportFolderSheet() {
     // The import sheet is hidden while the folder sheet is up: two stacked
     // sheets made the second one cover the field the choice belongs to.
@@ -518,9 +516,7 @@ data class PodcastFolderEditorState(
 )
 
 /** The "move to folder" sheet for the feeds in [feedIds]. */
-data class PodcastFolderPickerState(
-  val feedIds: List<String>,
-)
+data class PodcastFolderPickerState(val feedIds: List<String>)
 
 data class PodcastSourcesViewState(
   val feeds: List<PodcastFeed>,

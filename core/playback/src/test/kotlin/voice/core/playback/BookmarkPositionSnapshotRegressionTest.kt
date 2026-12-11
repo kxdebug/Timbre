@@ -1,11 +1,11 @@
 package voice.core.playback
 
 import io.mockk.coEvery
-import kotlinx.coroutines.flow.MutableSharedFlow
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import voice.core.data.Book

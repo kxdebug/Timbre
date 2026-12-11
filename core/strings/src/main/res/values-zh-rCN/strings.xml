@@ -573,17 +573,15 @@
     <string name="extensions_hub_title">接口源</string>
     <string name="extensions_hub_jdr_title">JDR 接口源</string>
     <string name="extensions_hub_jdr_summary">导入和管理 .jdr 扩展包</string>
-    <string name="extensions_hub_jdr_count">已安装 %1$d 个扩展包 · 导入和管理 .jdr 扩展包</string>
+    <plurals name="extensions_hub_jdr_count">
+        <item quantity="other">已安装 %1$d 个扩展包 · 导入和管理 .jdr 扩展包</item>
+    </plurals>
     <string name="extensions_hub_podcast_title">播客 / RSS 订阅</string>
     <string name="extensions_hub_podcast_summary">搜索、导入和管理 RSS 播客订阅源</string>
-    <string name="extensions_hub_podcast_count">已订阅 %1$d 个播客 · 搜索、导入和管理订阅源</string>
+    <string name="extensions_hub_podcast_count" tools:ignore="PluralsCandidate">已订阅 %1$d 个播客 · 搜索、导入和管理订阅源</string>
     <string name="podcast_source_chip_label">播客 / RSS</string>
     <string name="podcast_discover_subscribed_group">已订阅播客</string>
     <string name="podcast_title">播客 / RSS 订阅</string>
-    <string name="podcast_search_title">搜索播客</string>
-    <string name="podcast_search_hint">输入播客名称、作者或关键词搜索</string>
-    <string name="podcast_search_empty">未找到相关播客订阅源</string>
-    <string name="podcast_search_action">搜索</string>
     <string name="podcast_import_url">从 RSS 链接导入</string>
     <string name="podcast_import_url_summary">下载并订阅网络上的 RSS / Atom 播客源</string>
     <string name="podcast_import_url_hint">https://example.com/feed.xml</string>
@@ -592,25 +590,19 @@
     <string name="podcast_import_action">订阅导入</string>
     <string name="podcast_refresh">刷新</string>
     <string name="podcast_empty">还没有订阅播客。你可以搜索播客目录，或通过 RSS 链接 / OPML 文件导入订阅源。</string>
-    <string name="podcast_episode_count">%1$d 集</string>
+    <string name="podcast_episode_count" tools:ignore="PluralsCandidate">%1$d 集</string>
     <string name="podcast_on_shelf">已在书架</string>
-    <string name="podcast_add_to_shelf">加入书架</string>
-    <string name="podcast_remove_from_shelf">移出书架</string>
     <string name="podcast_subscribed_badge">已订阅</string>
-    <string name="podcast_subscribe">订阅</string>
     <string name="podcast_unsubscribe">取消订阅</string>
     <string name="podcast_unsubscribe_confirm">确定取消订阅“%1$s”吗？这将同时将其从书架移除并清理已缓存的单集音频。</string>
-    <string name="podcast_play_episode">播放此集</string>
     <string name="podcast_sort_newest">倒排序</string>
     <string name="podcast_sort_oldest">正排序</string>
-    <string name="podcast_opml_import_summary">OPML 导入完成：新增 %1$d 个，跳过已订阅 %2$d 个，失败 %3$d 个</string>
-    <string name="podcast_search_section_subscribed">已订阅匹配</string>
-    <string name="podcast_search_section_directory">播客目录搜索</string>
+    <string name="podcast_opml_import_summary" tools:ignore="PluralsCandidate">OPML 导入完成：新增 %1$d 个，跳过已订阅 %2$d 个，失败 %3$d 个</string>
     <string name="podcast_folder_uncategorised">未分类</string>
     <string name="podcast_folder_new">新建文件夹</string>
     <string name="podcast_folder_rename">重命名文件夹</string>
     <string name="podcast_folder_name_hint">文件夹名称</string>
-    <string name="podcast_folder_name_invalid">请输入 1-60 个字符的文件夹名称</string>
+    <string name="podcast_folder_name_invalid">请输入 1–60 个字符的文件夹名称</string>
     <string name="podcast_folder_name_taken">已存在同名文件夹</string>
     <string name="podcast_folder_created">已创建文件夹：%1$s</string>
     <string name="podcast_folder_deleted">已删除文件夹：%1$s（订阅源已保留）</string>
@@ -623,16 +615,16 @@
     <string name="podcast_batch_select">批量管理</string>
     <string name="podcast_batch_select_all">全选</string>
     <string name="podcast_batch_clear_all">取消全选</string>
-    <string name="podcast_batch_selected">已选 %1$d 个</string>
+    <string name="podcast_batch_selected" tools:ignore="PluralsCandidate">已选 %1$d 个</string>
     <string name="podcast_batch_move">移动到文件夹</string>
     <string name="podcast_batch_delete_folder">删除文件夹</string>
     <string name="podcast_batch_unsubscribe">取消订阅</string>
-    <string name="podcast_batch_unsubscribe_partial">已取消 %1$d 个，%2$d 个失败</string>
-    <string name="podcast_batch_unsubscribed">已取消订阅 %1$d 个源</string>
-    <string name="podcast_batch_unsubscribe_confirm">确定取消订阅这 %1$d 个源吗？</string>
-    <string name="podcast_refresh_success_new">已更新，新增 %1$d 集：%2$s</string>
+    <string name="podcast_batch_unsubscribe_partial" tools:ignore="PluralsCandidate">已取消 %1$d 个，%2$d 个失败</string>
+    <string name="podcast_batch_unsubscribed" tools:ignore="PluralsCandidate">已取消订阅 %1$d 个源</string>
+    <string name="podcast_batch_unsubscribe_confirm" tools:ignore="PluralsCandidate">确定取消订阅这 %1$d 个源吗？</string>
+    <string name="podcast_refresh_success_new" tools:ignore="PluralsCandidate">已更新，新增 %1$d 集：%2$s</string>
     <string name="podcast_refresh_success_latest">已是最新：%1$s</string>
-    <string name="podcast_folder_count">%1$d 个订阅源</string>
+    <string name="podcast_folder_count" tools:ignore="PluralsCandidate">%1$d 个订阅源</string>
 
     <!-- 发现页设置 -->
     <string name="settings.discover.title">发现页设置</string>

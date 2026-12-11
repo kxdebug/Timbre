@@ -3,10 +3,8 @@ package voice.features.podcast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -62,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -272,8 +272,8 @@ internal fun PodcastSourcesScreen() {
             refreshing = feed.feedId in state.refreshingFeedIds,
             selectionMode = state.selectionMode,
             selected = feed.feedId in state.selectedFeedIds,
-            onToggleSelected = { viewModel.toggleFeedSelected(feed.feedId) },
-            onToggleEnabled = { enabled -> viewModel.toggleFeedEnabled(feed.feedId, enabled) },
+            onToggleSelect = { viewModel.toggleFeedSelected(feed.feedId) },
+            onToggleEnable = { enabled -> viewModel.toggleFeedEnabled(feed.feedId, enabled) },
             onRefresh = { viewModel.refreshFeed(feed.feedId) },
           )
         }
@@ -607,13 +607,13 @@ private fun SubscribedFeedRow(
   refreshing: Boolean,
   selectionMode: Boolean,
   selected: Boolean,
-  onToggleSelected: () -> Unit,
-  onToggleEnabled: (Boolean) -> Unit,
+  onToggleSelect: () -> Unit,
+  onToggleEnable: (Boolean) -> Unit,
   onRefresh: () -> Unit,
 ) {
   ListItem(
     modifier = if (selectionMode) {
-      Modifier.clickable(onClick = onToggleSelected)
+      Modifier.clickable(onClick = onToggleSelect)
     } else {
       Modifier
     },
@@ -690,7 +690,7 @@ private fun SubscribedFeedRow(
           }
           Switch(
             checked = feed.enabled,
-            onCheckedChange = onToggleEnabled,
+            onCheckedChange = onToggleEnable,
           )
         }
       }

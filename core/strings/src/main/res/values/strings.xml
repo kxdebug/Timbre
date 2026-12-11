@@ -727,17 +727,16 @@
     <string name="extensions_hub_title">Extension sources</string>
     <string name="extensions_hub_jdr_title">JDR extension sources</string>
     <string name="extensions_hub_jdr_summary">Import and manage .jdr extension packages</string>
-    <string name="extensions_hub_jdr_count">%1$d packages installed · Import and manage .jdr packages</string>
+    <plurals name="extensions_hub_jdr_count">
+        <item quantity="one">%1$d package installed · Import and manage .jdr packages</item>
+        <item quantity="other">%1$d packages installed · Import and manage .jdr packages</item>
+    </plurals>
     <string name="extensions_hub_podcast_title">Podcast / RSS</string>
     <string name="extensions_hub_podcast_summary">Search, import, and manage RSS podcast feeds</string>
-    <string name="extensions_hub_podcast_count">%1$d podcasts subscribed · Search, import, and manage feeds</string>
+    <string name="extensions_hub_podcast_count" tools:ignore="PluralsCandidate">%1$d podcasts subscribed · Search, import, and manage feeds</string>
     <string name="podcast_source_chip_label">Podcast / RSS</string>
     <string name="podcast_discover_subscribed_group">Subscribed podcasts</string>
     <string name="podcast_title">Podcast / RSS</string>
-    <string name="podcast_search_title">Search podcasts</string>
-    <string name="podcast_search_hint">Search podcast title, author, or keyword</string>
-    <string name="podcast_search_empty">No matching podcasts found</string>
-    <string name="podcast_search_action">Search</string>
     <string name="podcast_import_url">Import from RSS link</string>
     <string name="podcast_import_url_summary">Subscribe to a podcast RSS or Atom feed URL</string>
     <string name="podcast_import_url_hint">https://example.com/feed.xml</string>
@@ -746,25 +745,19 @@
     <string name="podcast_import_action">Subscribe</string>
     <string name="podcast_refresh">Refresh</string>
     <string name="podcast_empty">No podcast subscriptions yet. Search the directory or import an RSS link or OPML file.</string>
-    <string name="podcast_episode_count">%1$d episodes</string>
+    <string name="podcast_episode_count" tools:ignore="PluralsCandidate">%1$d episodes</string>
     <string name="podcast_on_shelf">On shelf</string>
-    <string name="podcast_add_to_shelf">Add to shelf</string>
-    <string name="podcast_remove_from_shelf">Remove from shelf</string>
     <string name="podcast_subscribed_badge">Subscribed</string>
-    <string name="podcast_subscribe">Subscribe</string>
     <string name="podcast_unsubscribe">Unsubscribe</string>
     <string name="podcast_unsubscribe_confirm">Unsubscribe from “%1$s”? This removes it from your shelf and clears cached episodes.</string>
-    <string name="podcast_play_episode">Play episode</string>
     <string name="podcast_sort_newest">Descending</string>
     <string name="podcast_sort_oldest">Ascending</string>
-    <string name="podcast_opml_import_summary">OPML import finished: %1$d added, %2$d skipped, %3$d failed</string>
-    <string name="podcast_search_section_subscribed">Subscribed matches</string>
-    <string name="podcast_search_section_directory">Podcast directory</string>
+    <string name="podcast_opml_import_summary" tools:ignore="PluralsCandidate">OPML import finished: %1$d added, %2$d skipped, %3$d failed</string>
     <string name="podcast_folder_uncategorised">Uncategorised</string>
     <string name="podcast_folder_new">New folder</string>
     <string name="podcast_folder_rename">Rename folder</string>
     <string name="podcast_folder_name_hint">Folder name</string>
-    <string name="podcast_folder_name_invalid">Enter a folder name of 1-60 characters</string>
+    <string name="podcast_folder_name_invalid">Enter a folder name of 1–60 characters</string>
     <string name="podcast_folder_name_taken">A folder with this name already exists</string>
     <string name="podcast_folder_created">Folder created: %1$s</string>
     <string name="podcast_folder_deleted">Folder deleted: %1$s (subscriptions kept)</string>
@@ -777,16 +770,16 @@
     <string name="podcast_batch_select">Select</string>
     <string name="podcast_batch_select_all">Select all</string>
     <string name="podcast_batch_clear_all">Clear selection</string>
-    <string name="podcast_batch_selected">%1$d selected</string>
+    <string name="podcast_batch_selected" tools:ignore="PluralsCandidate">%1$d selected</string>
     <string name="podcast_batch_move">Move to folder</string>
     <string name="podcast_batch_delete_folder">Delete folder</string>
     <string name="podcast_batch_unsubscribe">Unsubscribe</string>
-    <string name="podcast_batch_unsubscribe_partial">Unsubscribed %1$d; %2$d failed</string>
-    <string name="podcast_batch_unsubscribed">Unsubscribed %1$d sources</string>
-    <string name="podcast_batch_unsubscribe_confirm">Unsubscribe these %1$d sources?</string>
-    <string name="podcast_refresh_success_new">Updated, %1$d new episodes: %2$s</string>
+    <string name="podcast_batch_unsubscribe_partial" tools:ignore="PluralsCandidate">Unsubscribed %1$d; %2$d failed</string>
+    <string name="podcast_batch_unsubscribed" tools:ignore="PluralsCandidate">Unsubscribed %1$d sources</string>
+    <string name="podcast_batch_unsubscribe_confirm" tools:ignore="PluralsCandidate">Unsubscribe these %1$d sources?</string>
+    <string name="podcast_refresh_success_new" tools:ignore="PluralsCandidate">Updated, %1$d new episodes: %2$s</string>
     <string name="podcast_refresh_success_latest">Already up to date: %1$s</string>
-    <string name="podcast_folder_count">%1$d subscriptions</string>
+    <string name="podcast_folder_count" tools:ignore="PluralsCandidate">%1$d subscriptions</string>
 
     <!-- Discover settings -->
     <string name="settings.discover.title">Discover settings</string>

@@ -49,9 +49,7 @@ private data class PodcastBackupPayload(
   val folders: List<String> = emptyList(),
 )
 
-internal class PodcastShelfBackupContributor(
-  private val repository: PodcastRepository,
-) : ShelfBackupContributor {
+internal class PodcastShelfBackupContributor(private val repository: PodcastRepository) : ShelfBackupContributor {
 
   private val json = Json {
     ignoreUnknownKeys = true
