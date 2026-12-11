@@ -36,9 +36,11 @@ private val supportedAudioFormats = setOf(
 public suspend fun CachedDocumentFile.isAudioFile(): Boolean {
   if (!isFile()) return false
   val name = name() ?: return false
-  val extension = name.substringAfterLast(".").lowercase()
-  return extension in supportedAudioFormats
+  return name.isAudioFileName()
 }
+
+/** Whether a name ends in a supported audio extension. */
+public fun String.isAudioFileName(): Boolean = substringAfterLast('.').lowercase() in supportedAudioFormats
 
 /**
  * Strips a supported audio file extension from a file or folder name. Names

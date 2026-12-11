@@ -10,7 +10,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -30,9 +32,8 @@ import java.util.concurrent.TimeUnit
  * repeated silently (the captcha is solvable programmatically, see
  * [CaptchaExtractor]) so the user never sees a login flow.
  */
-@Inject
 @SingleIn(AppScope::class)
-public class OnlineSourceService internal constructor(
+public class OnlineSourceService @Inject internal constructor(
   @OnlineSourceEnabledStore private val enabledStore: DataStore<Boolean>,
   @OnlineSourceBaseUrlStore private val baseUrlStore: DataStore<String>,
   @OnlineSourceCredentialStore private val credentialStore: DataStore<String>,
@@ -44,7 +45,37 @@ public class OnlineSourceService internal constructor(
   private val client: OnlineSourceClient,
   dispatcherProvider: DispatcherProvider,
   private val extensionSources: Set<@JvmSuppressWildcards ExtensionOnlineSource>,
+  @OnlineDiscoverSourceOrderStore private val discoverSourceOrderStore: DataStore<List<String>>,
+  @OnlineDiscoverGroupOrderStore private val discoverGroupOrderStore: DataStore<List<String>>,
 ) {
+
+  internal constructor(
+    enabledStore: DataStore<Boolean>,
+    baseUrlStore: DataStore<String>,
+    credentialStore: DataStore<String>,
+    tokenStore: DataStore<String>,
+    booksStore: DataStore<List<OnlineBook>>,
+    chapterStore: OnlineChapterStore,
+    coverStore: OnlineCoverStore,
+    httpClient: OkHttpClient,
+    client: OnlineSourceClient,
+    dispatcherProvider: DispatcherProvider,
+    extensionSources: Set<@JvmSuppressWildcards ExtensionOnlineSource>,
+  ) : this(
+    enabledStore = enabledStore,
+    baseUrlStore = baseUrlStore,
+    credentialStore = credentialStore,
+    tokenStore = tokenStore,
+    booksStore = booksStore,
+    chapterStore = chapterStore,
+    coverStore = coverStore,
+    httpClient = httpClient,
+    client = client,
+    dispatcherProvider = dispatcherProvider,
+    extensionSources = extensionSources,
+    discoverSourceOrderStore = EmptyStringListStore(),
+    discoverGroupOrderStore = EmptyStringListStore(),
+  )
 
   /** Background cover downloads. Writes go through the stores' own locks, so
    *  concurrent downloads for different books stay safe. */
@@ -57,6 +88,16 @@ public class OnlineSourceService internal constructor(
     .callTimeout(15, TimeUnit.SECONDS)
     .build()
   private val loginMutex = Mutex()
+
+  // Session owners register after construction, keeping their service dependency acyclic in DI.
+  @JvmField
+  @Volatile
+  internal var playbackCatalog: OnlinePlaybackCatalog? = null
+
+  @JvmField
+  @Volatile
+  internal var cacheManager: OnlineBookCacheManager? = null
+
   private var cachedToken: String? = null
   private val audioRateLimits = ConcurrentHashMap<String, AudioRateLimit>()
   private val chaptersCache = object : LinkedHashMap<String, List<OnlineChapter>>(0, 0.75f, true) {
@@ -79,8 +120,26 @@ public class OnlineSourceService internal constructor(
       credentialStore.data.first().isNotBlank()
   }
 
+  internal suspend fun isSourceAvailable(source: String): Boolean {
+    val backend = extensionBackendFor(source) ?: return !source.startsWith("jdr:") && isServerConfigured()
+    return backend.isSourceAvailable(source)
+  }
+
   private fun extensionBackendFor(source: String): ExtensionOnlineSource? {
     return extensionSources.firstOrNull { it.handles(source) }
+  }
+
+  /** User-configured display ordering of discover/online source IDs. */
+  public fun discoverSourceOrder(): Flow<List<String>> = discoverSourceOrderStore.data
+
+  /** Persists the user's preferred ordering of discover/online source IDs. */
+  public suspend fun setDiscoverSourceOrder(order: List<String>) {
+    val cleaned = order.asSequence()
+      .map(String::trim)
+      .filter(String::isNotEmpty)
+      .distinct()
+      .toList()
+    discoverSourceOrderStore.updateData { cleaned }
   }
 
   public suspend fun sources(): List<OnlineSourceInfo> {
@@ -97,7 +156,8 @@ public class OnlineSourceService internal constructor(
     } else {
       emptyList()
     }
-    return extensionInfos + serverInfos
+    val order = discoverSourceOrderStore.data.first()
+    return sortBySourceOrder(extensionInfos + serverInfos, order) { it.name }
   }
 
   /**
@@ -121,7 +181,7 @@ public class OnlineSourceService internal constructor(
   /** Recommendation slots from locally installed .jdr packages.
    *  A broken backend must not hide the others. */
   public suspend fun recommendGroups(): List<OnlineRecommendGroup> {
-    return extensionSources
+    val groups = extensionSources
       .filter { it.hasEnabledSources() }
       .flatMap { backend ->
         try {
@@ -132,6 +192,55 @@ public class OnlineSourceService internal constructor(
           emptyList()
         }
       }
+    val order = discoverSourceOrderStore.data.first()
+    val sourceOrdered = sortBySourceOrder(groups, order) { it.source }
+    val groupOrder = discoverGroupOrderStore.data.first()
+    val ordered = sourceOrdered.toMutableList()
+    sourceOrdered.map { it.source }.distinct().forEach { source ->
+      val prefix = "$source::"
+      val slotOrder = groupOrder.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
+      val slotRank = HashMap<String, Int>(slotOrder.size)
+      slotOrder.forEachIndexed { index, id -> slotRank.putIfAbsent(id, index) }
+      val indices = ordered.indices.filter { ordered[it].source == source }
+      val sortedSlots = indices.map { ordered[it] }.sortedWith(
+        compareBy<OnlineRecommendGroup> { slotRank[it.groupId] ?: Int.MAX_VALUE }.thenBy { ordered.indexOf(it) },
+      )
+      sortedSlots.forEachIndexed { index, group -> ordered[indices[index]] = group }
+    }
+    return ordered
+  }
+
+  /** Stable persisted key for a slot within its source. */
+  public fun recommendGroupOrderKey(source: String, groupId: String): String = "$source::$groupId"
+
+  /** All persisted slot-order changes, so an open discover page can refresh. */
+  public fun discoverGroupOrderChanges(): Flow<List<String>> = discoverGroupOrderStore.data
+
+  /** User-configured slot order for one source, e.g. podcast folders. */
+  public fun discoverGroupOrder(source: String): Flow<List<String>> = discoverGroupOrderStore.data.map { stored ->
+    val prefix = "$source::"
+    stored.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
+  }
+
+  /** Persists slot order without changing any other source's slots. */
+  public suspend fun setDiscoverGroupOrder(source: String, order: List<String>) {
+    val prefix = "$source::"
+    val cleaned = order.map(String::trim).filter(String::isNotEmpty).distinct().map { prefix + it }
+    discoverGroupOrderStore.updateData { current ->
+      current.filterNot { it.startsWith(prefix) } + cleaned
+    }
+  }
+
+  /** Whether this source can reorder its own recommendation slots. */
+  public suspend fun supportsDiscoverGroupOrdering(source: String): Boolean {
+    return extensionBackendFor(source)?.supportsDiscoverGroupOrdering(source) ?: false
+  }
+
+  /** Drops a book's cached chapters after its source data changes elsewhere. */
+  public fun invalidateChapters(source: String, bookId: String) {
+    synchronized(chaptersCache) {
+      chaptersCache.remove("$source::$bookId")
+    }
   }
 
   /** Loads books for one recommendation slot. Errors surface to the UI
@@ -169,7 +278,12 @@ public class OnlineSourceService internal constructor(
     source: String,
     bookId: String,
   ): List<OnlineChapter> {
-    val chapters = fetchChapters(source, bookId)
+    val backend = extensionBackendFor(source)
+    val chapters = if (backend != null) {
+      backend.refreshChapters(source, bookId)
+    } else {
+      fetchChapters(source, bookId)
+    }
     synchronized(chaptersCache) {
       chaptersCache["$source::$bookId"] = chapters
     }
@@ -192,6 +306,51 @@ public class OnlineSourceService internal constructor(
       }
       response.third
     }
+  }
+
+  /**
+   * Whether [source] lets the user flip the chapter order of [bookId].
+   *
+   * Only backends that keep both orders answer true; the download server and
+   * plain extension sources return false, so their dialogs show no toggle.
+   */
+  public suspend fun supportsChapterSort(
+    source: String,
+    bookId: String,
+  ): Boolean {
+    return extensionBackendFor(source)?.supportsChapterSort(bookId) ?: false
+  }
+
+  /** Current order of [bookId], or null when [source] cannot choose one. */
+  public suspend fun chapterSortNewestFirst(
+    source: String,
+    bookId: String,
+  ): Boolean? {
+    return extensionBackendFor(source)?.chapterSortNewestFirst(bookId)
+  }
+
+  /**
+   * Flips the stored order of [bookId] and drops the cached chapter list, so
+   * the next read returns the reordered one instead of the stale copy.
+   */
+  public suspend fun setChapterSortNewestFirst(
+    source: String,
+    bookId: String,
+    newestFirst: Boolean,
+  ): Boolean {
+    val backend = extensionBackendFor(source) ?: return newestFirst
+    val applied = backend.setChapterSortNewestFirst(bookId, newestFirst)
+    invalidateChapters(source, bookId)
+    playbackCatalog?.invalidateChapters(source, bookId)
+    return applied
+  }
+
+  /** Drops all chapter caches when the configured server identity changes. */
+  public fun invalidateAllChapters() {
+    synchronized(chaptersCache) {
+      chaptersCache.clear()
+    }
+    playbackCatalog?.invalidateAllChapters()
   }
 
   /**
@@ -310,6 +469,30 @@ public class OnlineSourceService internal constructor(
   }
 
   /**
+   * The chapter list kept locally for [key], without touching the source.
+   *
+   * A backup carries the list the book had when it was saved: an online source
+   * that has since grown from 300 to 500 episodes must not leak that growth
+   * into a restored book.
+   */
+  public suspend fun storedChapters(key: String): List<OnlineChapter> {
+    return chapterStore.chapters(key)
+  }
+
+  /**
+   * Lays the chapter list a backup carried down for [key], replacing whatever
+   * this device had cached. An empty list - an older backup without one - keeps
+   * the local list instead of wiping it.
+   */
+  public suspend fun restoreStoredChapters(
+    key: String,
+    chapters: List<OnlineChapter>,
+  ) {
+    if (chapters.isEmpty()) return
+    chapterStore.put(key, chapters)
+  }
+
+  /**
    * Upserts a shelf entry coming from a backup. Unlike [addToShelf], which is
    * meant for re-adds from a search result and keeps what the device already
    * has, this one writes the backed-up position and settings over the stored
@@ -318,30 +501,33 @@ public class OnlineSourceService internal constructor(
    */
   public suspend fun restoreShelfEntry(book: OnlineBook) {
     val backupCover = usableCover(book.key, book.cover, book.coverUrl)
-    booksStore.updateData { current ->
-      val existing = current.firstOrNull { it.key == book.key }
-      val merged = if (existing == null) {
-        book.copy(cover = backupCover, chapters = emptyList())
-      } else {
-        existing.copy(
-          // the backup carries a cover of its own (a file it wrote, or the
-          // remote url); keep the stored one only when the backup has none
-          cover = backupCover.ifBlank { usableCover(book.key, existing.cover, existing.coverUrl) },
-          coverUrl = book.coverUrl ?: existing.coverUrl,
-          currentChapterId = book.currentChapterId,
-          positionMs = book.positionMs,
-          skipIntroMs = book.skipIntroMs,
-          skipOutroMs = book.skipOutroMs,
-          skipSilence = book.skipSilence,
-          playbackSpeed = book.playbackSpeed,
-          gain = book.gain,
-        )
+    updatePlaybackState {
+      booksStore.updateData { current ->
+        val existing = current.firstOrNull { it.key == book.key }
+        val merged = if (existing == null) {
+          book.copy(cover = backupCover, chapters = emptyList())
+        } else {
+          existing.copy(
+            // the backup carries a cover of its own (a file it wrote, or the
+            // remote url); keep the stored one only when the backup has none
+            cover = backupCover.ifBlank { usableCover(book.key, existing.cover, existing.coverUrl) },
+            coverUrl = book.coverUrl ?: existing.coverUrl,
+            currentChapterId = book.currentChapterId,
+            positionMs = book.positionMs,
+            skipIntroMs = book.skipIntroMs,
+            skipOutroMs = book.skipOutroMs,
+            skipSilence = book.skipSilence,
+            playbackSpeed = book.playbackSpeed,
+            gain = book.gain,
+          )
+        }
+        // insert where the added time belongs instead of at the front, so a
+        // restore does not shuffle the shelf
+        val without = current.filterNot { it.key == book.key }
+        val index = without.indexOfFirst { it.addedAt <= merged.addedAt }
+        without.toMutableList().apply { add(if (index < 0) size else index, merged) }
       }
-      // insert where the added time belongs instead of at the front, so a
-      // restore does not shuffle the shelf
-      val without = current.filterNot { it.key == book.key }
-      val index = without.indexOfFirst { it.addedAt <= merged.addedAt }
-      without.toMutableList().apply { add(if (index < 0) size else index, merged) }
+      playbackCatalog?.resetSessionPosition(book.key)
     }
   }
 
@@ -362,13 +548,24 @@ public class OnlineSourceService internal constructor(
     return url?.takeIf { it.startsWith("http") }.orEmpty()
   }
 
-  /** Removes an online book. Only the record - server files stay untouched. */
+  /** Removes the shelf record and its local downloads; remote files stay untouched. */
   public suspend fun removeFromShelf(key: String) {
-    booksStore.updateData { current ->
-      current.filterNot { it.key == key }
+    val book = shelfBook(key) ?: return
+    invalidateChapters(book.source, book.bookId)
+    val _ = cacheManager?.clearBook(voice.core.data.BookId(OnlineUri.buildBookUri(book.source, book.bookId)))
+    updatePlaybackState {
+      booksStore.updateData { current ->
+        current.filterNot { it.key == key }
+      }
+      playbackCatalog?.resetSessionPosition(key)
     }
     chapterStore.remove(key)
     coverStore.remove(key)
+  }
+
+  private suspend fun updatePlaybackState(update: suspend () -> Unit) {
+    val catalog = playbackCatalog
+    if (catalog == null) update() else catalog.withPositionWriteLock(update)
   }
 
   /**
@@ -602,7 +799,40 @@ public class OnlineSourceService internal constructor(
     }
   }
 
-  private companion object {
+  public companion object {
+
+    /**
+     * Orders [items] according to user preference in [order], preserving the
+     * original relative order for items with matching keys or unlisted sources.
+     */
+    public fun <T> sortBySourceOrder(
+      items: List<T>,
+      order: List<String>,
+      sourceKey: (T) -> String,
+    ): List<T> = sortByOrder(items, order, sourceKey)
+
+    /** Orders recommendation slots by their persisted group ids. */
+    public fun <T> sortByGroupOrder(
+      items: List<T>,
+      order: List<String>,
+      groupKey: (T) -> String,
+    ): List<T> = sortByOrder(items, order, groupKey)
+
+    private fun <T> sortByOrder(
+      items: List<T>,
+      order: List<String>,
+      key: (T) -> String,
+    ): List<T> {
+      if (order.isEmpty() || items.size <= 1) return items
+      val rank = HashMap<String, Int>(order.size)
+      order.forEachIndexed { index, id -> rank.putIfAbsent(id, index) }
+      return items.withIndex()
+        .sortedWith(
+          compareBy<IndexedValue<T>> { rank[key(it.value)] ?: Int.MAX_VALUE }
+            .thenBy { it.index },
+        )
+        .map { it.value }
+    }
 
     /** Covers are small; anything bigger is not a cover (or a hostile source). */
     private const val MAX_COVER_BYTES = 10 * 1024 * 1024
@@ -611,6 +841,16 @@ public class OnlineSourceService internal constructor(
     private const val DEFAULT_AUDIO_RATE_LIMIT_MS = 30_000L
     private const val MAX_AUDIO_RATE_LIMIT_MS = 24 * 60 * 60 * 1_000L
     private const val MAX_AUDIO_RATE_LIMITS = 64
+  }
+
+  private class EmptyStringListStore : DataStore<List<String>> {
+    private val state = MutableStateFlow<List<String>>(emptyList())
+    override val data: Flow<List<String>> = state
+    override suspend fun updateData(transform: suspend (t: List<String>) -> List<String>): List<String> {
+      val updated = transform(state.value)
+      state.value = updated
+      return updated
+    }
   }
 
   private data class AudioRateLimit(

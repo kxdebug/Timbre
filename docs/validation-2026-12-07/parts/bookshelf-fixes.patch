@@ -1,0 +1,136 @@
+--- a/features/folderPicker/src/main/kotlin/voice/features/folderPicker/addcontent/AddContentViewModel.kt
++++ b/features/folderPicker/src/main/kotlin/voice/features/folderPicker/addcontent/AddContentViewModel.kt
+@@ -3,6 +3,9 @@
+ import dev.zacsweers.metro.Assisted
+ import dev.zacsweers.metro.AssistedFactory
+ import dev.zacsweers.metro.AssistedInject
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.currentCoroutineContext
++import kotlinx.coroutines.ensureActive
+ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlinx.coroutines.flow.StateFlow
+ import kotlinx.coroutines.flow.asStateFlow
+@@ -27,22 +30,42 @@
+ ) {
+ 
+   private val scope = MainScope(dispatcherProvider)
++  private var generation = 0L
++  private var attached = true
+ 
+   private val importError = MutableStateFlow<String?>(null)
+   val sourceImportError: StateFlow<String?> = importError.asStateFlow()
+ 
++  internal fun attach() {
++    attached = true
++  }
++
++  internal fun stop() {
++    attached = false
++    generation++
++    importError.value = null
++  }
++
+   internal fun importSource(source: SourceImport) {
++    if (!attached) return
++    val current = ++generation
++    importError.value = null
+     scope.launch {
+       try {
+         val manifest = when (source) {
+           is SourceImport.Local -> extensionManager.installFromUri(source.uri)
+           is SourceImport.Url -> extensionManager.installFromUrl(source.url)
+         }
++        currentCoroutineContext().ensureActive()
+         Logger.i("导入书源成功: " + manifest.name + " v" + manifest.version)
+-        navigateAfterAdd()
++        if (attached && current == generation) navigateAfterAdd()
++      } catch (e: CancellationException) {
++        throw e
+       } catch (e: Exception) {
+-        importError.value = (e as? ExtensionInstallException)?.message
+-          ?: "书源导入失败：" + (e.message ?: "未知错误")
++        if (attached && current == generation) {
++          importError.value = (e as? ExtensionInstallException)?.message
++            ?: "书源导入失败：" + (e.message ?: "未知错误")
++        }
+       }
+     }
+   }
+@@ -57,6 +80,8 @@
+   }
+ 
+   private fun navigateAfterAdd() {
++    if (!attached) return
++    stop()
+     when (origin) {
+       Origin.Default -> {
+         navigator.setRoot(Destination.BookOverview)
+@@ -68,10 +93,12 @@
+   }
+ 
+   internal fun openWebDav() {
++    stop()
+     navigator.goTo(Destination.WebDavServers(origin))
+   }
+ 
+   internal fun back() {
++    stop()
+     navigator.goBack()
+   }
+ 
+--- a/features/folderPicker/src/main/kotlin/voice/features/folderPicker/addcontent/AddContent.kt
++++ b/features/folderPicker/src/main/kotlin/voice/features/folderPicker/addcontent/AddContent.kt
+@@ -2,6 +2,7 @@
+ 
+ import android.widget.Toast
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.collectAsState
+ import androidx.compose.runtime.getValue
+@@ -41,6 +42,10 @@
+   val viewModel = retain(origin.name) {
+     rootGraphAs<AddContentGraph>().viewModelFactory.create(origin)
+   }
++  DisposableEffect(viewModel) {
++    viewModel.attach()
++    onDispose(viewModel::stop)
++  }
+   val context = LocalContext.current
+   val importError by viewModel.sourceImportError.collectAsState()
+   LaunchedEffect(importError) {
+--- a/features/bookOverview/src/main/kotlin/voice/features/bookOverview/overview/BookOverviewCategory.kt
++++ b/features/bookOverview/src/main/kotlin/voice/features/bookOverview/overview/BookOverviewCategory.kt
+@@ -26,13 +26,11 @@
+ 
+ val Book.category: BookOverviewCategory
+   get() {
+-    return if (position == 0L) {
+-      BookOverviewCategory.NOT_STARTED
+-    } else {
+-      if (position >= duration - SECONDS.toMillis(5)) {
+-        BookOverviewCategory.FINISHED
+-      } else {
+-        BookOverviewCategory.CURRENT
+-      }
++    return when {
++      content.currentChapterIndex == 0 && content.positionInChapter == 0L -> BookOverviewCategory.NOT_STARTED
++      content.currentChapterIndex == chapters.lastIndex &&
++        currentChapter.duration > 0L &&
++        content.positionInChapter >= currentChapter.duration - SECONDS.toMillis(5) -> BookOverviewCategory.FINISHED
++      else -> BookOverviewCategory.CURRENT
+     }
+   }
+--- a/features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsBackupContributor.kt
++++ b/features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsBackupContributor.kt
+@@ -52,7 +52,9 @@
+     // another device is a twin of one the user already replaced, not a copy of
+     // anything worth keeping.
+     val backedUpFolderIds = bookFolders.mapNotNullTo(mutableSetOf()) { it.folderId }
+-    val folders = state.collections.asSequence()
++    val folders = shelfTiles(state.collections, emptyList(), state.tileOrder).asSequence()
++      .filterIsInstance<ShelfTile.Folder>()
++      .map { it.folder }
+       .filter { it.id in backedUpFolderIds }
+       .map { ShelfCollectionBackupEntry(id = it.id, name = it.name, updatedAt = it.updatedAt) }
+       .toList()

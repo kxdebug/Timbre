@@ -83,22 +83,14 @@
     <string name="folder.add.title.default">Add an audiobook to your shelf</string>
     <!-- Title for the folder picker when adding the first audiobook during onboarding. -->
     <string name="folder.add.title.onboarding">Add Your First Audiobook</string>
-    <!-- Button label for adding a single audio file as a book. -->
-    <string name="folder.add.type.file">File</string>
-    <!-- Button label for adding a folder of audiobooks. -->
-    <string name="folder.add.type.folder">Folder</string>
-    <!-- Subtitle asking whether the user wants to add a file or folder. -->
-    <string name="folder.add.type.subtitle">Add a folder and it becomes one book on your shelf — every audio file inside is a chapter. Or add a single audio file as its own book.</string>
+    <!-- Subtitle listing what this page actually offers. -->
+    <string name="folder.add.type.subtitle">Import a book source or connect a WebDAV server. Local folders are imported later from the + button on your shelf.</string>
     <!-- Library category header for completed books. -->
     <string name="library.category.completed.title">Completed</string>
     <!-- Library category header for books currently being listened to. -->
     <string name="library.category.current.title">Current</string>
     <!-- Library category header for books not started yet. -->
     <string name="library.category.not_started.title">Not started Yet</string>
-    <!-- Library empty-state prompt shown before the first audiobook is added. -->
-    <string name="library.empty.add_first_book">Let\'s add your audiobook folder so you can start listening!</string>
-    <!-- Title for screens and rows that manage audiobook folders. -->
-    <string name="library.folders.title">Audiobook folders</string>
     <!-- Shown on the card of a book whose audio files were found but could not be analyzed. -->
     <string name="library.import.error.analysis_failed">Could not analyze the audio files.</string>
     <!-- Shown on the card of a book of which only some chapters could be analyzed. The quantity is the number of chapters that failed. -->
@@ -264,7 +256,6 @@
     <string name="settings.playback.bt_skip_chapter.title">Bluetooth prev/next skips chapters</string>
     <!-- Whether the media notification shows chapter buttons instead of seek buttons. -->
     <string name="settings.playback.notification_chapter.title">Notification prev/next skips chapters</string>
-    <string name="settings.playback.import_parallelism.title">Import parallelism</string>
     <string name="settings.online_source.title">Online book source</string>
     <string name="settings.online_source.summary">Search and stream audiobooks from your own download server. Off by default.</string>
     <string name="settings.online_source.base_url_title">Server address</string>
@@ -274,6 +265,8 @@
     <string name="settings.online_source.not_set">Not set</string>
     <string name="settings.online_source.verifying">Verifying…</string>
     <string name="search.online.section.title">Online</string>
+    <string name="search.filter.local">Local</string>
+    <string name="search.local.no_results">No matching local books</string>
     <string name="search.online.error">Failed to reach the online source</string>
     <string name="search.online.offline">You are currently offline. Connect to the internet and try again.</string>
     <string name="search.online.no_results">No online results for this source</string>
@@ -379,9 +372,6 @@
     <string name="settings.online_source.error.invalid">Invalid key or server unreachable</string>
     <string name="settings.online_source.error.need_base_url">Set the server address first</string>
     <string name="settings.online_source.error.invalid_url">Address must start with http:// or https://</string>
-    <string name="settings.playback.import_parallelism.summary">Chapters analyzed at the same time. Higher imports faster, but chapter switches respond slower while importing.</string>
-    <string name="settings.playback.import_parallelism.value">Concurrency: %1$d</string>
-    <string name="settings.playback.import_parallelism.option">Analyze chapters in parallel: %1$d</string>
     <string name="settings.player.title">Player settings</string>
     <string name="settings.player.summary">Skip amounts, rewind, online preload and more</string>
     <string name="settings.playback.online_preload.summary">Caches the next chapters while playing, paced and capped by the settings below. Entering the player requests nothing. Local and WebDav books are not affected.</string>
@@ -466,12 +456,12 @@
 
     <!-- WebDAV -->
     <string name="webdav_title">WebDAV</string>
-    <string name="webdav_settings_summary">Importing books, backup and restore, servers</string>
+    <string name="webdav_settings_summary">Import book settings, backup and restore, servers</string>
     <string name="webdav_settings_page_title">WebDAV settings</string>
-    <string name="webdav_section_import">Importing books</string>
+    <string name="webdav_section_import">Import book settings</string>
     <string name="webdav_section_backup">Backup and restore</string>
     <string name="webdav_section_servers">Servers</string>
-    <string name="webdav_settings_import_summary">Book folders and the playback cache</string>
+    <string name="webdav_settings_import_summary">Map a remote folder onto the shelf and browse it on demand</string>
     <string name="webdav_settings_backup_summary">Backup folder, backing up, restoring</string>
     <string name="webdav_settings_book_folder_title">Book folders</string>
     <string name="webdav_settings_book_folder_summary">Pick the folders on the NAS that hold your audiobooks</string>
@@ -494,13 +484,16 @@
     <string name="settings_webdav_backup_empty_shelf">The shelf is empty, nothing to back up</string>
     <string name="settings_webdav_backup_books_loading">Still importing (%1$d). Back up once the import finishes.</string>
     <string name="settings_webdav_restore_no_file">No backup found on the server</string>
+    <string name="webdav_backup_folder_not_writable">this folder does not allow writing. Pick a subfolder of the server instead of its root.</string>
+    <string name="webdav_backup_folder_root_hint">The server root may not accept writes. Pick a subfolder if the backup fails.</string>
     <string name="settings_webdav_backup_failed">Failed: %1$s</string>
     <string name="webdav_backup_folder_not_set">Not set, pick a folder first</string>
     <string name="webdav_backup_dialog_title">Backup label</string>
     <string name="webdav_backup_dialog_hint">e.g. funny books</string>
     <string name="webdav_backup_dialog_note">Leave empty for the default backup. An existing backup with the same label is overwritten.</string>
     <string name="webdav_backup_dialog_confirm">Back up</string>
-    <string name="webdav_backup_existing_title">Backups already in this folder, tap to overwrite</string>
+    <string name="webdav_backup_existing_title">Existing backups</string>
+    <string name="webdav_backup_books_required">Select at least one book to back up.</string>
     <string name="webdav_backup_existing_loading">Reading the backups already in this folder…</string>
     <string name="webdav_backup_default_label">Default backup</string>
     <string name="webdav_restore_picker_title">Choose a backup</string>
@@ -509,8 +502,136 @@
     <string name="webdav_no_folder_title">No backup folder yet</string>
     <string name="webdav_no_folder_message">Pick a folder on your WebDAV server first. Backup and restore both write there, so nothing is backed up before you choose one.</string>
     <string name="webdav_no_folder_action">Pick folder</string>
-    <string name="settings_library_auto_refresh_wifi_title">Only refresh the shelf automatically on Wi-Fi</string>
-    <string name="settings_library_auto_refresh_wifi_summary">Avoid automatic WebDAV refreshes on mobile data</string>
+    <string name="webdav_auto_title">Automatic backup</string>
+    <string name="webdav_auto_configure">Automatic backup settings</string>
+    <string name="webdav_auto_configure_summary">Configure the backup file and book selection</string>
+    <string name="webdav_auto_filename">Automatic backup filename</string>
+    <string name="webdav_auto_section_file">Backup file</string>
+    <string name="webdav_auto_section_content">Backup contents</string>
+    <string name="webdav_auto_choose_existing">Use an existing backup</string>
+    <string name="webdav_auto_choose_existing_summary">Choose a server file and confirm before replacing it with this device’s backup</string>
+    <string name="webdav_auto_books_title">Books</string>
+    <string name="webdav_auto_all_books_summary">Include current books and books added later</string>
+    <string name="webdav_auto_selected_books" tools:ignore="PluralsCandidate">%1$d books selected</string>
+    <string name="webdav_auto_saved_hint">Confirm filename and book selections to save them.</string>
+    <string name="webdav_auto_filename_hint">Leave blank for the default filename. Backups from other devices remain protected.</string>
+    <string name="webdav_auto_save">Save</string>
+    <string name="webdav_auto_back">Back</string>
+    <string name="webdav_auto_select_books">Backup books</string>
+    <string name="webdav_auto_specific_books">Specific books</string>
+    <string name="webdav_auto_books_loading">Reading the local bookshelf…</string>
+    <string name="webdav_auto_books_failed">Could not read the local bookshelf. Try again.</string>
+    <string name="webdav_auto_books_required">Select at least one book for automatic backup.</string>
+    <string name="webdav_auto_books_save_hint">Save to apply the selection. Going back keeps the previous scope.</string>
+    <string name="webdav_auto_files_failed">Could not read backups. Check the network and backup folder, then try again.</string>
+    <string name="webdav_auto_existing_safety">Selecting a file asks for confirmation. Server files are unchanged until you confirm replacement.</string>
+    <string name="webdav_auto_disabled">Automatic backup is off</string>
+    <string name="webdav_auto_ready">Ready to back up</string>
+    <string name="webdav_auto_last_uploaded">Last backup uploaded</string>
+    <string name="webdav_auto_last_unchanged">No changes since last backup</string>
+    <string name="webdav_auto_last_protected">Existing server backup was protected</string>
+    <string name="webdav_auto_last_loading">Waiting for imports to finish</string>
+    <string name="webdav_auto_last_empty">Nothing selected</string>
+    <string name="webdav_auto_last_failed">Last backup failed</string>
+    <string name="webdav_scope_all_books">All books</string>
+    <string name="webdav_scope_select_all">Select all</string>
+    <string name="webdav_scope_clear">Clear</string>
+    <string name="webdav_scope_settings">App settings</string>
+    <string name="webdav_restore_result_title" tools:ignore="PluralsCandidate">Restore finished</string>
+    <string name="webdav_restore_result_summary" tools:ignore="PluralsCandidate">%1$d restored · %2$d skipped</string>
+    <string name="webdav_restore_result_unlisted" tools:ignore="PluralsCandidate">%1$d more were synced to the shelf but could not be listed</string>
+    <string name="webdav_restore_result_skipped" tools:ignore="PluralsCandidate">Skipped</string>
+    <string name="webdav_restore_result_restored_section" tools:ignore="PluralsCandidate">Restored</string>
+    <string name="webdav_restore_result_unknown_chapter" tools:ignore="PluralsCandidate">Episode unknown</string>
+    <string name="webdav_restore_result_skip_source" tools:ignore="PluralsCandidate">The source of this book is not added here. Add it and restore again.</string>
+    <string name="webdav_restore_result_skip_book" tools:ignore="PluralsCandidate">This book is not on this device and its folder could not be rebuilt.</string>
+    <string name="webdav_restore_result_skip_failed" tools:ignore="PluralsCandidate">Writing the progress failed. The book was left unchanged.</string>
+    <string name="webdav_backup_overwrite_warning">This replaces your saved backup “%1$s” with the current progress.</string>
+    <string name="webdav_backup_overwrite_confirm">Replace backup</string>
+    <string name="webdav_restore_confirm">Restore selected</string>
+    <string name="webdav_restore_screen_title">Restore backup</string>
+    <string name="webdav_restore_backup_time">Backed up: %1$s</string>
+    <string name="webdav_restore_backup_device">Device: %1$s</string>
+    <string name="webdav_restore_unknown_time">Unknown time</string>
+    <string name="webdav_restore_settings_summary">Restore theme, playback preferences and other saved settings</string>
+    <string name="webdav_restore_no_settings">This backup does not include app settings</string>
+    <string name="webdav_restore_books_title">Book records</string>
+    <string name="webdav_restore_books_summary">Playback progress, bookmarks and more. Audio files are not included.</string>
+    <string name="webdav_restore_state_ready">Merges</string>
+    <string name="webdav_restore_state_online">Returns</string>
+    <string name="webdav_restore_state_online_unavailable">Returns, unplayable</string>
+    <string name="webdav_restore_state_webdav">Open once</string>
+    <string name="webdav_restore_state_cloud_signed_out">Sign in</string>
+    <string name="webdav_restore_state_cloud_folder">Mount</string>
+    <string name="webdav_restore_state_cloud_book">Open once</string>
+    <string name="webdav_restore_state_local">Not here</string>
+    <string name="webdav_restore_detail_online">Online book; it returns to the shelf automatically</string>
+    <string name="webdav_restore_backup_progress" tools:ignore="PluralsCandidate">Backup stops at: %1$s (%2$d episodes)</string>
+    <string name="webdav_restore_backup_progress_chapter" tools:ignore="PluralsCandidate">Backup stops at: %1$s</string>
+    <string name="webdav_restore_backup_progress_count" tools:ignore="PluralsCandidate">%1$d episodes when backed up</string>
+    <string name="webdav_restore_detail_online_unavailable">Online book; it returns to the shelf, but its source is disabled and it may not play</string>
+    <string name="webdav_restore_detail_webdav">From WebDAV; open this folder here and play one episode to recreate the book</string>
+    <string name="webdav_restore_detail_cloud_signed_out">From %1$s; this device is not signed in to that account</string>
+    <string name="webdav_restore_detail_cloud_folder">From %1$s; the account is signed in, but this folder is not mounted</string>
+    <string name="webdav_restore_detail_cloud_book">From %1$s; the folder is mounted, open it and play one episode to create the book</string>
+    <string name="webdav_restore_detail_local">This device has no record of this book</string>
+    <string name="webdav_restore_source_webdav">WebDAV · %1$s</string>
+    <string name="webdav_restore_source_cloud">%1$s · %2$s</string>
+    <string name="webdav_restore_source_cloud_unknown">%1$s</string>
+    <string name="webdav_restore_source_online">Online source · %1$s</string>
+    <string name="webdav_restore_source_local">Local</string>
+    <string name="webdav_backup_origin_webdav">WebDAV · %1$s</string>
+    <string name="webdav_backup_origin_cloud">%1$s · %2$s</string>
+    <string name="webdav_backup_origin_cloud_unknown">%1$s</string>
+    <string name="webdav_restore_auto_mount" tools:ignore="PluralsCandidate">%1$d folders will be mounted and their books rebuilt automatically</string>
+    <string name="webdav_restore_prepared" tools:ignore="PluralsCandidate">%1$d folders mounted automatically</string>
+    <string name="webdav_restore_analysis_loading">Checking books on this device…</string>
+    <string name="webdav_restore_analysis_summary" tools:ignore="PluralsCandidate">%1$d can merge · %2$d need a step first</string>
+    <string name="webdav_restore_analysis_summary_clean" tools:ignore="PluralsCandidate">%1$d can merge</string>
+    <string name="webdav_restore_selected_count" tools:ignore="PluralsCandidate">%1$d / %2$d selected</string>
+    <string name="webdav_restore_no_books">This backup does not include book records</string>
+    <string name="webdav_restore_selection_books" tools:ignore="PluralsCandidate">%1$d books selected</string>
+    <string name="webdav_restore_selection_books_settings" tools:ignore="PluralsCandidate">%1$d books and app settings selected</string>
+    <string name="webdav_restore_selection_folders">Restore bookshelf folders</string>
+    <string name="webdav_restore_selection_settings">Restore app settings only</string>
+    <string name="webdav_restore_apply_hint">Confirming updates the selected data on this device with the backup records.</string>
+    <string name="webdav_backup_settings_count" tools:ignore="PluralsCandidate">%1$d settings backed up</string>
+    <string name="webdav_restore_settings_count" tools:ignore="PluralsCandidate">%1$d settings restored</string>
+    <string name="webdav_restore_warnings" tools:ignore="PluralsCandidate">%1$d items could not be fully restored</string>
+    <string name="webdav_restore_conflict_title">Folders already on this device</string>
+    <string name="webdav_restore_conflict_summary">These folders are in the backup but this device already has a folder holding most of their books. Tick one to merge its books into that folder, or leave it unticked to restore the backup folder as a new one. Nothing is merged by default.</string>
+    <string name="webdav_restore_conflict_item" tools:ignore="PluralsCandidate">%1$s already holds %2$d of them</string>
+    <string name="webdav_restore_conflict_selected" tools:ignore="PluralsCandidate">%1$d of %2$d will be merged</string>
+    <string name="webdav_restore_conflict_confirm">Restore</string>
+    <string name="webdav_backup_scope_empty">Select at least one book or app settings.</string>
+    <string name="webdav_backup_list_unavailable">Could not read backups. Retry before writing so an existing file is not replaced accidentally.</string>
+    <string name="webdav_backup_protected">The existing backup was kept. Choose another filename or make a manual backup and confirm replacement.</string>
+    <string name="webdav_auto_configuration_failed">Could not save this configuration. Select available books again and check the backup folder before retrying.</string>
+    <string name="webdav_backup_target_changed">The backup folder changed. Reopen and select the backup again.</string>
+    <string name="webdav_cleanup_title">Clean up backups</string>
+    <string name="webdav_cleanup_summary">Delete one, several or all backup files</string>
+    <string name="webdav_cleanup_scope">Only this app’s backup files in the current folder are removed. Books, audio and other files are kept.</string>
+    <string name="webdav_cleanup_files">Backup files</string>
+    <string name="webdav_cleanup_refresh">Refresh</string>
+    <string name="webdav_cleanup_selected_count" tools:ignore="PluralsCandidate">%1$d / %2$d selected</string>
+    <string name="webdav_cleanup_selected">Delete selected backups</string>
+    <string name="webdav_cleanup_all">Delete all</string>
+    <string name="webdav_cleanup_deleting">Deleting backups…</string>
+    <string name="webdav_cleanup_empty">No backup files to delete.</string>
+    <string name="webdav_cleanup_list_failed">Could not read backups. Check the network and backup folder, then try again.</string>
+    <string name="webdav_cleanup_confirm_title">Delete these backups?</string>
+    <string name="webdav_cleanup_confirm_message" tools:ignore="PluralsCandidate">Permanently delete %1$d backup files from the current folder? This cannot be undone. Local books and playback progress are kept.</string>
+    <string name="webdav_cleanup_confirm">Delete backups</string>
+    <string name="webdav_cleanup_auto_warning">A selected file is used for automatic backup. A later automatic backup may create it again.</string>
+    <string name="webdav_cleanup_done" tools:ignore="PluralsCandidate">Deleted %1$d backup files.</string>
+    <string name="webdav_cleanup_partial" tools:ignore="PluralsCandidate">Deleted %1$d files; %2$d could not be deleted. Failed files remain selected for retry.</string>
+    <string name="webdav_cleanup_failed">Could not complete cleanup. Refresh the list and try again.</string>
+    <string name="webdav_cleanup_target_changed">The backup folder changed. Refresh the list and select the files again.</string>
+    <string name="webdav_auto_takeover_title">Replace this backup?</string>
+    <string name="webdav_auto_takeover_message">Replace “%1$s” now and use it as this device’s automatic backup? This runs one upload immediately.</string>
+    <string name="webdav_auto_takeover_confirm">Replace and use automatically</string>
+    <string name="webdav_auto_takeover_success">Backup replaced and selected for automatic backup.</string>
+    <string name="webdav_auto_takeover_failed">The backup could not be taken over. The automatic run reported a failure.</string>
     <string name="webdav_server_add">Add server</string>
     <string name="webdav_server_edit">Edit server</string>
     <string name="webdav_server_name">Name</string>
@@ -539,25 +660,8 @@
     <string name="webdav_password_reentry">Re-enter the password</string>
     <string name="webdav_browse">Browse and add books</string>
     <string name="webdav_browse_up">Up</string>
-    <string name="webdav_add_as_book">Add folder as book</string>
-    <string name="webdav_add_as_library_root">Add subfolders as books</string>
     <string name="webdav_http_hint">Tip: without HTTPS the password travels unencrypted.</string>
     <string name="folder_add_type_webdav">WebDAV</string>
-    <string name="webdav_cache_title">Book cache</string>
-    <string name="webdav_cache_settings_summary">Cache limit and prefetching</string>
-    <string name="webdav_import_filename_only_title">Import file names only</string>
-    <string name="webdav_import_filename_only_summary">Skip reading every file for metadata while importing: chapter names come from the file names, durations are filled in when first played, and tags such as author, series and narrator are not read either. Imports of books with many chapters become much faster.</string>
-    <string name="webdav_cache_usage">Cached: %1$s of %2$s</string>
-    <string name="webdav_cache_clear">Clear cache</string>
-    <string name="webdav_cache_clear_confirm">Deletes all cached audio. Streamed data will be downloaded again when needed.</string>
-    <string name="webdav_cache_max">Cache limit</string>
-    <string name="webdav_cache_max_off">Off</string>
-    <string name="webdav_cache_prefetch">Prefetch upcoming chapters</string>
-    <string name="webdav_cache_prefetch_fill">Whole book</string>
-    <string name="webdav_cache_prefetch_20">20 chapters</string>
-    <string name="webdav_cache_prefetch_5">5 chapters</string>
-    <string name="webdav_cache_prefetch_off">Off</string>
-    <string name="webdav_cache_metered">Prefetch on metered networks</string>
 
     <!-- Extension sources (.jdr packages) -->
     <string name="extensions_title">Extension sources</string>
@@ -573,11 +677,121 @@
     <string name="extensions_uninstall">Uninstall package</string>
     <string name="extensions_uninstall_confirm">Uninstall this package? Its sources disappear from search; books already on the shelf keep working until removed.</string>
     <string name="settings_extensions_title">Extension sources</string>
-    <string name="settings_extensions_summary">Import and manage .jdr interface sources</string>
+    <string name="settings_extensions_summary">Manage .jdr extensions and podcast / RSS feeds</string>
     <string name="folder_add_type_enter">Skip &amp; enter</string>
     <string name="folder_add_type_source">Import source</string>
     <string name="folder_add_source_title">Import source</string>
     <string name="folder_add_source_url_hint">Source link (https://…/source.jdr)</string>
     <string name="folder_add_source_pick_file">Pick a local .jdr file</string>
     <string name="folder_add_source_confirm">Import</string>
+    <string name="cloud_drive_title">Cloud drives</string>
+    <string name="cloud_drive_summary">Sign in and add drive folders to your bookshelf</string>
+    <string name="cloud_drive_quark">Quark Drive</string>
+    <string name="cloud_drive_short_quark">Quark</string>
+    <string name="cloud_drive_baidu">Baidu Netdisk</string>
+    <string name="cloud_drive_short_baidu">Baidu</string>
+    <string name="cloud_drive_tianyi">Tianyi Cloud</string>
+    <string name="cloud_drive_short_tianyi">Tianyi</string>
+    <string name="cloud_drive_short_unknown">Cloud drive</string>
+    <string name="cloud_drive_login">Sign in</string>
+    <string name="cloud_drive_login_again">Sign in again</string>
+    <string name="cloud_drive_logout">Sign out</string>
+    <string name="cloud_drive_not_logged_in">Not signed in</string>
+    <string name="cloud_drive_logged_in">Signed in: %1$s</string>
+    <string name="cloud_drive_import">Add to bookshelf</string>
+    <string name="cloud_drive_login_hint">Sign in below, then tap Finish sign-in. Your session stays on this device.</string>
+    <string name="cloud_drive_finish_login">Finish sign-in</string>
+    <string name="cloud_drive_auth_error">Your session has expired or sign-in is incomplete. Please sign in again.</string>
+    <string name="cloud_drive_error">Could not complete the operation. Check your connection and try again.</string>
+    <string name="cloud_drive_retry">Retry</string>
+    <string name="cloud_drive_empty">This folder is empty</string>
+    <string name="cloud_drive_up">Parent folder</string>
+    <string name="cloud_drive_import_hint">Adding to the bookshelf saves a folder shortcut. Browse subfolders and tap audio to stream it. Only audio in the current folder plays in order.</string>
+    <string name="cloud_drive_web_blocked">This link cannot be opened here. Use the official drive sign-in page.</string>
+    <string name="cloud_drive_logging_in">Verifying sign-in…</string>
+    <string name="cloud_drive_shelf_title">Cloud folders</string>
+    <string name="overview_play_long_press_hint">Long press this button to return to the player</string>
+    <string name="overview_play_long_press_action">Return to the player</string>
+    <string name="webdav_backup_books_loading">Loading the shelf…</string>
+    <string name="webdav_backup_shelf_unavailable">Could not read the shelf. Reopen this dialog to try again.</string>
+    <string name="webdav_cleanup_unsupported" tools:ignore="PluralsCandidate">Deleted %1$d files. %2$d cannot be deleted because the server did not report the validators a safe delete needs.</string>
+    <string name="webdav_cleanup_staging_item">Interrupted upload</string>
+    <string name="webdav_error_books_unavailable">Some selected books are no longer on the shelf. Select them again.</string>
+    <string name="webdav_error_backup_too_large">The backup is too large. Back up fewer books at a time.</string>
+    <string name="webdav_error_invalid_file_name">That backup name cannot be used.</string>
+    <string name="webdav_error_destination_changed">The backup destination changed. Try again.</string>
+    <string name="webdav_error_no_compatible_content">Nothing restorable was selected.</string>
+    <string name="webdav_map_folder">Add to bookshelf</string>
+
+    <!-- Extension Hub & Podcast / RSS -->
+    <string name="extensions_hub_title">Extension sources</string>
+    <string name="extensions_hub_jdr_title">JDR extension sources</string>
+    <string name="extensions_hub_jdr_summary">Import and manage .jdr extension packages</string>
+    <string name="extensions_hub_jdr_count">%1$d packages installed · Import and manage .jdr packages</string>
+    <string name="extensions_hub_podcast_title">Podcast / RSS</string>
+    <string name="extensions_hub_podcast_summary">Search, import, and manage RSS podcast feeds</string>
+    <string name="extensions_hub_podcast_count">%1$d podcasts subscribed · Search, import, and manage feeds</string>
+    <string name="podcast_source_chip_label">Podcast / RSS</string>
+    <string name="podcast_discover_subscribed_group">Subscribed podcasts</string>
+    <string name="podcast_title">Podcast / RSS</string>
+    <string name="podcast_search_title">Search podcasts</string>
+    <string name="podcast_search_hint">Search podcast title, author, or keyword</string>
+    <string name="podcast_search_empty">No matching podcasts found</string>
+    <string name="podcast_search_action">Search</string>
+    <string name="podcast_import_url">Import from RSS link</string>
+    <string name="podcast_import_url_summary">Subscribe to a podcast RSS or Atom feed URL</string>
+    <string name="podcast_import_url_hint">https://example.com/feed.xml</string>
+    <string name="podcast_import_file">Import from local file</string>
+    <string name="podcast_import_file_summary">Import a local .opml list or .xml / .rss feed</string>
+    <string name="podcast_import_action">Subscribe</string>
+    <string name="podcast_refresh">Refresh</string>
+    <string name="podcast_empty">No podcast subscriptions yet. Search the directory or import an RSS link or OPML file.</string>
+    <string name="podcast_episode_count">%1$d episodes</string>
+    <string name="podcast_on_shelf">On shelf</string>
+    <string name="podcast_add_to_shelf">Add to shelf</string>
+    <string name="podcast_remove_from_shelf">Remove from shelf</string>
+    <string name="podcast_subscribed_badge">Subscribed</string>
+    <string name="podcast_subscribe">Subscribe</string>
+    <string name="podcast_unsubscribe">Unsubscribe</string>
+    <string name="podcast_unsubscribe_confirm">Unsubscribe from “%1$s”? This removes it from your shelf and clears cached episodes.</string>
+    <string name="podcast_play_episode">Play episode</string>
+    <string name="podcast_sort_newest">Descending</string>
+    <string name="podcast_sort_oldest">Ascending</string>
+    <string name="podcast_opml_import_summary">OPML import finished: %1$d added, %2$d skipped, %3$d failed</string>
+    <string name="podcast_search_section_subscribed">Subscribed matches</string>
+    <string name="podcast_search_section_directory">Podcast directory</string>
+    <string name="podcast_folder_uncategorised">Uncategorised</string>
+    <string name="podcast_folder_new">New folder</string>
+    <string name="podcast_folder_rename">Rename folder</string>
+    <string name="podcast_folder_name_hint">Folder name</string>
+    <string name="podcast_folder_name_invalid">Enter a folder name of 1-60 characters</string>
+    <string name="podcast_folder_name_taken">A folder with this name already exists</string>
+    <string name="podcast_folder_created">Folder created: %1$s</string>
+    <string name="podcast_folder_deleted">Folder deleted: %1$s (subscriptions kept)</string>
+    <string name="podcast_folder_delete_title">Delete folder</string>
+    <string name="podcast_folder_delete_confirm">Delete “%1$s”? Its subscriptions are not unsubscribed; they move back to “Uncategorised”.</string>
+    <string name="podcast_folder_move">Move to folder</string>
+    <string name="podcast_folder_move_to_none">Remove from folder (uncategorised)</string>
+    <string name="podcast_folder_import_target">Import into folder</string>
+    <string name="podcast_folder_empty">This folder has no subscriptions yet. Move one here.</string>
+    <string name="podcast_batch_select">Select</string>
+    <string name="podcast_batch_select_all">Select all</string>
+    <string name="podcast_batch_clear_all">Clear selection</string>
+    <string name="podcast_batch_selected">%1$d selected</string>
+    <string name="podcast_batch_move">Move to folder</string>
+    <string name="podcast_batch_delete_folder">Delete folder</string>
+    <string name="podcast_batch_unsubscribe">Unsubscribe</string>
+    <string name="podcast_batch_unsubscribe_partial">Unsubscribed %1$d; %2$d failed</string>
+    <string name="podcast_batch_unsubscribed">Unsubscribed %1$d sources</string>
+    <string name="podcast_batch_unsubscribe_confirm">Unsubscribe these %1$d sources?</string>
+    <string name="podcast_refresh_success_new">Updated, %1$d new episodes: %2$s</string>
+    <string name="podcast_refresh_success_latest">Already up to date: %1$s</string>
+    <string name="podcast_folder_count">%1$d subscriptions</string>
+
+    <!-- Discover settings -->
+    <string name="settings.discover.title">Discover settings</string>
+    <string name="settings.discover.summary">Discover toggle and interface order</string>
+    <string name="settings.discover.source_order.title">Interface order</string>
+    <string name="settings.discover.source_order.summary">Drag the handle on the right to move favorite interfaces to the front</string>
+    <string name="settings.discover.source_order.empty">No active interfaces yet. Import .jdr packages or subscribe to podcasts in Extension sources.</string>
 </resources>

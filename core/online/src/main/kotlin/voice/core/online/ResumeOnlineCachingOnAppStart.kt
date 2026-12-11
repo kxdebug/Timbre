@@ -18,7 +18,8 @@ import voice.core.logging.api.Logger
  * "一边听书一边缓存" survives a restart instead of silently stopping.
  *
  * Only unfinished jobs are picked up (the manager drops a job once it is done,
- * cancelled or its book deleted), and only while the online source is enabled.
+ * cancelled or its book deleted), and only for a source that is available.
+ * Extension tasks are independent of the built-in server switch.
  * A job that wakes up on mobile data asks the user first - a cache started on
  * wifi must not continue on a metered connection unasked.
  */
@@ -34,9 +35,8 @@ public class ResumeOnlineCachingOnAppStart(
 
   override fun onAppStart(application: Application) {
     scope.launch {
-      val enabled = runCatching { enabledStore.data.first() }.getOrDefault(false)
-      if (!enabled) return@launch
-      Logger.i("Resuming unfinished online cache jobs")
+      val serverEnabled = runCatching { enabledStore.data.first() }.getOrDefault(false)
+      Logger.i("Resuming unfinished online cache jobs (server enabled=$serverEnabled)")
       cacheManager.resumePending()
     }
   }

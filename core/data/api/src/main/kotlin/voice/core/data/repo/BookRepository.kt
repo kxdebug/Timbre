@@ -1,6 +1,7 @@
 package voice.core.data.repo
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import voice.core.data.Book
 import voice.core.data.BookContent
 import voice.core.data.BookId
@@ -12,6 +13,12 @@ public interface BookRepository {
   public fun flow(): Flow<List<Book>>
 
   public suspend fun all(): List<Book>
+
+  /** Active local books. Persistent implementations filter before loading chapters. */
+  public fun localFlow(): Flow<List<Book>> = flow().map { books -> books.filter { it.id.isLocalBook() } }
+
+  /** Local counterpart of [all], for scanning and cover lookup. */
+  public suspend fun localBooks(): List<Book> = all().filter { it.id.isLocalBook() }
 
   /**
    * How many shelf books [all] cannot build because one of their chapters is
@@ -26,6 +33,12 @@ public interface BookRepository {
   public suspend fun get(id: BookId): Book?
 
   public suspend fun updateBook(
+    id: BookId,
+    update: (BookContent) -> BookContent,
+  )
+
+  /** Commits restored content once and publishes its position only after success. */
+  public suspend fun restoreBook(
     id: BookId,
     update: (BookContent) -> BookContent,
   )
@@ -58,3 +71,9 @@ public interface BookRepository {
   /** Refreshes repository caches after remote ids were rewritten in Room. */
   public suspend fun invalidateCaches()
 }
+
+/** Whether a book belongs to the local scanner rather than a remote playback catalog. */
+public fun BookId.isLocalBook(): Boolean = !value.startsWith("http://", ignoreCase = true) &&
+  !value.startsWith("https://", ignoreCase = true) &&
+  !value.startsWith("cloud://", ignoreCase = true) &&
+  !value.startsWith("online://", ignoreCase = true)

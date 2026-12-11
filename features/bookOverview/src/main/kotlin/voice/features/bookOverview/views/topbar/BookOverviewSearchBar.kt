@@ -9,8 +9,10 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import voice.core.cloudDrive.CloudDriveIndexedFolder
 import voice.core.data.BookId
 import voice.features.bookOverview.search.BookSearchContent
+import voice.features.bookOverview.search.BookSearchFilter
 import voice.features.bookOverview.search.BookSearchViewState
 
 @Suppress("DEPRECATION")
@@ -18,15 +20,14 @@ import voice.features.bookOverview.search.BookSearchViewState
 internal fun ColumnScope.BookOverviewSearchBar(
   horizontalPadding: Dp,
   onQueryChange: (String) -> Unit,
+  onFilterChange: (BookSearchFilter, Boolean) -> Unit,
   onActiveChange: (Boolean) -> Unit,
-  onBookFolderClick: () -> Unit,
   onSettingsClick: () -> Unit,
   onSearchBookClick: (BookId) -> Unit,
   onClearSearchHistory: () -> Unit,
   searchActive: Boolean,
-  showAddBookHint: Boolean,
-  showFolderPickerIcon: Boolean,
   searchViewState: BookSearchViewState,
+  onSearchCloudFolderClick: (CloudDriveIndexedFolder) -> Unit = {},
 ) {
   SearchBar(
     inputField = {
@@ -49,9 +50,6 @@ internal fun ColumnScope.BookOverviewSearchBar(
         trailingIcon = {
           TopBarTrailingIcon(
             searchActive = searchActive,
-            showAddBookHint = showAddBookHint,
-            showFolderPickerIcon = showFolderPickerIcon,
-            onBookFolderClick = onBookFolderClick,
             onSettingsClick = onSettingsClick,
           )
         },
@@ -67,7 +65,9 @@ internal fun ColumnScope.BookOverviewSearchBar(
         viewState = searchViewState,
         contentPadding = PaddingValues(),
         onQueryChange = onQueryChange,
+        onFilterChange = onFilterChange,
         onBookClick = onSearchBookClick,
+        onCloudFolderClick = onSearchCloudFolderClick,
         onClearSearchHistory = onClearSearchHistory,
       )
     },

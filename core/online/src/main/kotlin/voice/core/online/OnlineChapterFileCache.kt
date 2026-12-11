@@ -26,6 +26,9 @@ import java.util.concurrent.ConcurrentHashMap
  */
 public class OnlineChapterFileCache internal constructor(private val root: File) {
 
+  private val ownershipLock = Any()
+  private val manualChapters = mutableSetOf<OnlineChapterRef>()
+
   /**
    * Which of these files the automatic prefetch stored. Kept beside the files,
    * so playback and the cache dialog see one pool while eviction still knows
@@ -63,15 +66,31 @@ public class OnlineChapterFileCache internal constructor(private val root: File)
     bytes: Long,
     nowMs: Long,
   ) {
-    autoIndex.record(ref, bytes, nowMs)
-    refreshAutoBytes()
+    synchronized(ownershipLock) {
+      if (ref in manualChapters || !isCached(ref)) return
+      autoIndex.record(ref, bytes, nowMs)
+      refreshAutoBytes()
+    }
+  }
+
+  /** A manual request owns an existing file and any prefetch that is still publishing it. */
+  internal fun retainManually(ref: OnlineChapterRef): Boolean {
+    synchronized(ownershipLock) {
+      manualChapters.add(ref)
+      autoIndex.remove(ref)
+      refreshAutoBytes()
+      return isCached(ref)
+    }
   }
 
   /** Drops a prefetched chapter's file together with its index entry. */
   internal fun dropAuto(ref: OnlineChapterRef) {
-    deleteFile(ref)
-    autoIndex.remove(ref)
-    refreshAutoBytes()
+    synchronized(ownershipLock) {
+      if (autoIndex.entryFor(ref) == null) return
+      deleteFile(ref)
+      autoIndex.remove(ref)
+      refreshAutoBytes()
+    }
   }
 
   /**
@@ -127,12 +146,19 @@ public class OnlineChapterFileCache internal constructor(private val root: File)
     source: String,
     bookId: String,
   ): Boolean {
-    clearEpochs.merge("$source|$bookId", 1) { current, _ -> current + 1 }
-    autoIndex.removeBook(source, bookId)
-    refreshAutoBytes()
     val dir = File(File(root, safe(source)), safe(bookId))
-    if (!dir.exists()) return false
-    return dir.deleteRecursively()
+    val canonicalRoot = runCatching { root.canonicalFile }.getOrNull() ?: return false
+    val canonicalDir = runCatching { dir.canonicalFile }.getOrNull() ?: return false
+    val expectedDir = File(File(canonicalRoot, safe(source)), safe(bookId))
+    if (canonicalDir != expectedDir || canonicalDir.parentFile?.parentFile != canonicalRoot) return false
+    synchronized(ownershipLock) {
+      clearEpochs.merge("$source|$bookId", 1) { current, _ -> current + 1 }
+      manualChapters.removeAll { it.source == source && it.bookId == bookId }
+      autoIndex.removeBook(source, bookId)
+      refreshAutoBytes()
+      if (!canonicalDir.exists()) return false
+      return canonicalDir.deleteRecursively()
+    }
   }
 
   /** Deletes the chapters the prefetch stored of one book; manual files stay. */
@@ -140,19 +166,20 @@ public class OnlineChapterFileCache internal constructor(private val root: File)
     source: String,
     bookId: String,
   ): Int {
-    // a prefetch may be publishing this book right now; the new epoch makes it
-    // drop its transfer instead of leaving a file the index no longer knows
-    clearEpochs.merge("$source|$bookId", 1) { current, _ -> current + 1 }
-    var dropped = 0
-    for (entry in autoIndex.entries()) {
-      if (entry.source != source || entry.bookId != bookId) continue
-      val ref = OnlineChapterRef(entry.source, entry.bookId, entry.chapterId)
-      if (fileFor(ref).exists()) dropped++
-      deleteFile(ref)
-      autoIndex.remove(ref)
+    synchronized(ownershipLock) {
+      // A prefetch already in flight must not republish after this cleanup.
+      clearEpochs.merge("$source|$bookId", 1) { current, _ -> current + 1 }
+      var dropped = 0
+      for (entry in autoIndex.entries()) {
+        if (entry.source != source || entry.bookId != bookId) continue
+        val ref = OnlineChapterRef(entry.source, entry.bookId, entry.chapterId)
+        if (fileFor(ref).exists()) dropped++
+        deleteFile(ref)
+        autoIndex.remove(ref)
+      }
+      refreshAutoBytes()
+      return dropped
     }
-    refreshAutoBytes()
-    return dropped
   }
 
   private fun refreshAutoBytes() {
@@ -166,15 +193,22 @@ public class OnlineChapterFileCache internal constructor(private val root: File)
   }
 
   /** Publishes a finished download of [ref]; false when there is nothing complete to publish. */
-  internal fun completeDownload(ref: OnlineChapterRef): Boolean {
-    val tmp = tmpFileFor(ref)
-    if (!tmp.exists() || tmp.length() <= 0L) {
-      tmp.delete()
-      return false
+  internal fun completeDownload(ref: OnlineChapterRef): Boolean = completeDownload(ref) { true }
+
+  internal fun completeDownload(
+    ref: OnlineChapterRef,
+    stillWanted: () -> Boolean,
+  ): Boolean {
+    synchronized(ownershipLock) {
+      val tmp = tmpFileFor(ref)
+      if (!stillWanted() || !tmp.exists() || tmp.length() <= 0L) {
+        tmp.delete()
+        return false
+      }
+      val dest = fileFor(ref)
+      if (dest.exists()) dest.delete()
+      return tmp.renameTo(dest)
     }
-    val dest = fileFor(ref)
-    if (dest.exists()) dest.delete()
-    return tmp.renameTo(dest)
   }
 
   /** Drops a partial download of [ref], e.g. after a cancellation. */
@@ -183,6 +217,9 @@ public class OnlineChapterFileCache internal constructor(private val root: File)
   }
 
   private fun safe(segment: String): String {
+    if (segment.isEmpty()) return "%EMPTY"
+    if (segment == ".") return "%2E"
+    if (segment == "..") return "%2E%2E"
     val encoded = URLEncoder.encode(segment, Charsets.UTF_8.name()).replace("+", "%20")
     if (encoded.length <= MAX_SEGMENT_LENGTH) return encoded
     // very long ids would overflow the file name limit: hash them instead

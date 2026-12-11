@@ -94,6 +94,9 @@ android {
     }
   }
 
+  sourceSets.getByName("androidTest").assets.directories +=
+    layout.projectDirectory.dir("../core/data/impl/schemas").asFile.absolutePath
+
   testOptions {
     unitTests {
       isReturnDefaultValues = true
@@ -125,6 +128,17 @@ android {
       add("META-INF/atomicfu.kotlin_module")
       add("META-INF/core.kotlin_module")
     }
+    // Dead weight in the dex/apk: R8 already strips what code cannot reach, so
+    // only packaging metadata is left to drop. The kotlin builtins are read by
+    // kotlin-reflect, which is a test-only dependency here; the .version markers
+    // and the debug probe jar are build metadata nobody reads on a device.
+    resources.excludes += setOf(
+      "DebugProbesKt.bin",
+      "META-INF/*.version",
+      "META-INF/version-control-info.textproto",
+      "kotlin/*.kotlin_builtins",
+      "kotlin/**/*.kotlin_builtins",
+    )
   }
 
   buildFeatures {
@@ -190,9 +204,17 @@ dependencies {
   implementation(projects.features.cover)
   implementation(projects.core.documentfile)
   implementation(projects.core.webdav)
+  implementation(projects.core.cloudDrive)
+  implementation(projects.core.quark)
+  implementation(projects.core.baidu)
+  implementation(projects.core.tianyi)
+  implementation(projects.features.cloudDrive)
+  implementation(projects.core.autobackup)
   implementation(projects.core.online)
+  implementation(projects.core.podcast)
   implementation(projects.core.extension)
   implementation(projects.features.extensions)
+  implementation(projects.features.podcast)
   implementation(projects.features.webdav)
   implementation(projects.features.onboarding)
   implementation(projects.features.bookmark)
@@ -252,5 +274,14 @@ dependencies {
   androidTestImplementation(libs.androidX.test.services)
   androidTestImplementation(libs.compose.ui.testJunit)
   androidTestImplementation(libs.coroutines.test)
+  androidTestImplementation(libs.coroutines.guava)
+  androidTestImplementation(libs.mockwebserver)
+  androidTestImplementation(libs.okhttp)
+  androidTestImplementation(libs.serialization.json)
+  androidTestImplementation(libs.datastore)
+  androidTestImplementation(libs.room.runtime)
+  androidTestImplementation(libs.room.testing)
+  androidTestImplementation(libs.media3.datasource)
+  androidTestImplementation(projects.core.extensionEngine)
   androidTestUtil(libs.androidX.test.orchestrator)
 }

@@ -1,0 +1,57 @@
+[
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlin\\kotlin-compiler-embeddable\\2.4.20\\23b042894dcabe39edd0f8bd30b7be0f25fe9933\\kotlin-compiler-embeddable-2.4.20.jar",
+    "sha256": "cf97161430683fb9af96dc6a7017ffae1fe8737b80d12eee11f2fe3e76f8ded8",
+    "bytes": 58593245
+  },
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlin\\kotlin-stdlib\\2.4.20\\94c1451890d164aed65d43b3db0b7ecef7c183e7\\kotlin-stdlib-2.4.20.jar",
+    "sha256": "2226de463d309d4a5500a481320b3dea515a6981dcae1def531fbc158884e25f",
+    "bytes": 1853314
+  },
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlin\\kotlin-reflect\\2.4.20\\a550e029f875982678926dc574e7b4c15ac71d8b\\kotlin-reflect-2.4.20.jar",
+    "sha256": "b4aac2a4686ffdc110602ce153e4a90ffd7f37fa86fcca9d3b3aa39c08f8c2fc",
+    "bytes": 3808533
+  },
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlin\\kotlin-script-runtime\\2.4.20\\c5d2fe2964e557067ce970573bbc7ffa74f57cf4\\kotlin-script-runtime-2.4.20.jar",
+    "sha256": "fc5a19df78be445d84e8352e0d01098a6a8181324aa50c6f7bf850338e81e1b4",
+    "bytes": 46531
+  },
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlin\\kotlin-scripting-common\\2.4.20\\eeb64d851a4546cde0548acafb1307a89ffb34f9\\kotlin-scripting-common-2.4.20.jar",
+    "sha256": "3385f7f05984a6488809b015727eca9aeba7998dc5995d87b4ae5dc9c8d4124b",
+    "bytes": 207840
+  },
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlin\\kotlin-scripting-jvm\\2.4.20\\39ca6ccd08895b3142cdb5cc6dda4d692287ef6\\kotlin-scripting-jvm-2.4.20.jar",
+    "sha256": "2be43e56bdaf38db30f87347ad4f42e9cd69ca8433e579780143791933b01fac",
+    "bytes": 136419
+  },
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlin\\kotlin-scripting-compiler-embeddable\\2.4.20\\4f2da3ebf59c81c93b9531bb74eea2feb7afb3c5\\kotlin-scripting-compiler-embeddable-2.4.20.jar",
+    "sha256": "6eb8ce1d73b89107804b3bdf295791f52c0394cbe18bcdfb90103aee955ea1c5",
+    "bytes": 800439
+  },
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlin\\kotlin-scripting-compiler-impl-embeddable\\2.4.20\\dd9baca931c92a0de6fcce3002dd28842c5669cd\\kotlin-scripting-compiler-impl-embeddable-2.4.20.jar",
+    "sha256": "d895b182c4c7bdbd688efb360a897f2182774d91e6c57a7acbeb2dc8f13f5ff2",
+    "bytes": 199451
+  },
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlinx\\kotlinx-coroutines-core-jvm\\1.11.0\\3d57dc678bd8d72a60e7adf0eca5c54e3f4f4b79\\kotlinx-coroutines-core-jvm-1.11.0.jar",
+    "sha256": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",
+    "bytes": 1577052
+  },
+  {
+    "path": "C:\\Users\\11754\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains\\annotations\\23.0.0\\8cc20c07506ec18e0834947b84a864bfc094484e\\annotations-23.0.0.jar",
+    "sha256": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",
+    "bytes": 29371
+  },
+  {
+    "path": "C:\\Users\\11754\\AppData\\Local\\Temp\\fm-app02-host-20261207-extension-repro\\runtime\\kotlin-main-kts-2.4.20.jar",
+    "sha256": "5cdef031920e98f231ab5369bb92455c46d5f686b413b0dc96e831c29e472c91",
+    "bytes": 7301451
+  }
+]

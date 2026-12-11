@@ -15,6 +15,6 @@ private const val TABLE_NAME = "tableBooks"
 public class Migration34to35 : IncrementalMigration(34) {
 
   override fun migrate(db: SupportSQLiteDatabase) {
-    db.delete(TABLE_NAME, "bookId<=", arrayOf(-1))
+    db.delete(TABLE_NAME, "bookId <= ?", arrayOf(-1))
   }
 }

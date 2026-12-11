@@ -17,22 +17,27 @@ internal class ChapterTrackProcessor {
     trackId: Int,
     output: Mp4ChpaterExtractorOutput,
   ): List<MarkData> {
-    val chunkOffsets = output.chunkOffsets.getOrNull(trackId - 1)
+    val trackIndex = output.trackIds.indexOf(trackId)
+    if (trackIndex < 0) {
+      Logger.w("No track found for ID $trackId")
+      return emptyList()
+    }
+    val chunkOffsets = output.chunkOffsets.getOrNull(trackIndex)
     if (chunkOffsets == null) {
       Logger.w("No chunk offsets found for track ID $trackId")
       return emptyList()
     }
-    val timeScale = output.timeScales.getOrNull(trackId - 1)
+    val timeScale = output.timeScales.getOrNull(trackIndex)
     if (timeScale == null) {
       Logger.w("No time scale found for track ID $trackId")
       return emptyList()
     }
-    val durations = output.durations.getOrNull(trackId - 1)
+    val durations = output.durations.getOrNull(trackIndex)
     if (durations == null) {
       Logger.w("No durations found for track ID $trackId")
       return emptyList()
     }
-    val stscEntries = output.stscEntries.getOrNull(trackId - 1)
+    val stscEntries = output.stscEntries.getOrNull(trackIndex)
     if (stscEntries == null) {
       Logger.w("No stsc entries found for track ID $trackId")
       return emptyList()
@@ -50,10 +55,10 @@ internal class ChapterTrackProcessor {
       )
       val buffer = ParsableByteArray()
       buffer.reset(2)
-      dataSource.read(buffer.data, 0, 2)
-      val textLength = buffer.readShort().toInt()
+      dataSource.readFully(buffer.data)
+      val textLength = buffer.readUnsignedShort()
       buffer.reset(textLength)
-      dataSource.read(buffer.data, 0, textLength)
+      dataSource.readFully(buffer.data, textLength)
       buffer.readString(textLength)
     }
 
@@ -91,6 +96,18 @@ internal class ChapterTrackProcessor {
         }
       }
       .sorted()
+  }
+
+  private fun DataSource.readFully(
+    target: ByteArray,
+    length: Int = target.size,
+  ) {
+    var offset = 0
+    while (offset < length) {
+      val count = read(target, offset, length - offset)
+      if (count <= 0) throw java.io.EOFException("Truncated MP4 chapter text")
+      offset += count
+    }
   }
 
   private fun consumeDuration(

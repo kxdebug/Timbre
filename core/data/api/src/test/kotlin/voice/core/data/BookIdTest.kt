@@ -6,7 +6,9 @@ import kotlinx.serialization.json.Json
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 // Robolectric: the id constructors parse uris
 @RunWith(AndroidJUnit4::class)
@@ -83,6 +85,28 @@ class BookIdTest {
       expected = ChapterId(Uri.parse("https://nas.example.com/dav/Book/01.mp3")),
       actual = ChapterId(Uri.parse("https://nas.example.com/dav/Book/01.mp3/")),
     )
+  }
+
+  @Test
+  fun remoteSourceIdsAreRecognized() {
+    // streamed books never carry artwork, so they get the streaming placeholder
+    assertTrue(BookId("cloud://quark/account/folder").isRemoteSource())
+    assertTrue(BookId("online://book/ating/42").isRemoteSource())
+    assertTrue(BookId("https://nas.example.com/dav/Book").isRemoteSource())
+    assertTrue(BookId("http://192.168.1.10:8080/Book").isRemoteSource())
+    // the scheme is compared case insensitively
+    assertTrue(BookId("HTTPS://nas.example.com/dav/Book").isRemoteSource())
+  }
+
+  @Test
+  fun localIdsAreNotRemoteSources() {
+    assertFalse(BookId("file:///storage/emulated/0/Audiobooks/Book").isRemoteSource())
+    assertFalse(
+      BookId("content://com.android.externalstorage.documents/tree/primary%3AAudiobooks").isRemoteSource(),
+    )
+    // a value without a scheme is not a remote source either
+    assertFalse(BookId("just-a-name").isRemoteSource())
+    assertFalse(BookId("://no-scheme").isRemoteSource())
   }
 
   @Test

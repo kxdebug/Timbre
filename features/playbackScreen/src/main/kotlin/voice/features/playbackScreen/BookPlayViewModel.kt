@@ -151,11 +151,11 @@ class BookPlayViewModel(
     } else {
       persistedBook
     }
-    val isPlaying = livePlaybackState?.isPlaying ?: (managerPlayState == PlayStateManager.PlayState.Playing)
+    val playbackRequested = managerPlayState == PlayStateManager.PlayState.Playing
 
     return bookPlayViewState(
       book = book,
-      isPlaying = isPlaying,
+      playbackRequested = playbackRequested,
       livePosition = livePosition,
       isLive = livePlaybackState?.isLive == true,
     )
@@ -206,13 +206,13 @@ class BookPlayViewModel(
       playStateManager.bufferingFlow
     }.collectAsState()
 
-    val isPlaying = livePlaybackState?.isPlaying ?: (managerPlayState == PlayStateManager.PlayState.Playing)
+    val playbackRequested = managerPlayState == PlayStateManager.PlayState.Playing
     // the ring means "the player is waiting for audio": while this book is
     // being resolved, or while playback stalls on the stream. A pause is
     // neither, so it cannot light the ring up.
     val loading = rememberWaitingForAudio(
       resolving = bookId.value in resolvingBooks,
-      stalled = isPlaying && buffering,
+      stalled = playbackRequested && buffering,
     )
 
     val book = baseBook ?: return null
@@ -226,7 +226,7 @@ class BookPlayViewModel(
 
     return bookPlayViewState(
       book = overlaid,
-      isPlaying = isPlaying,
+      playbackRequested = playbackRequested,
       loading = loading,
       coverOverride = onlineCover,
       isLive = livePlaybackState?.isLive == true,
@@ -257,7 +257,7 @@ class BookPlayViewModel(
   @Composable
   private fun bookPlayViewState(
     book: Book,
-    isPlaying: Boolean,
+    playbackRequested: Boolean,
     loading: Boolean = false,
     coverOverride: String? = null,
     livePosition: PlaybackPosition? = null,
@@ -271,7 +271,7 @@ class BookPlayViewModel(
       ?.positionInChapter
       ?: book.content.positionInChapter
     val currentMark = book.currentChapter.markForPosition(positionInChapter)
-    val positionInCurrentMark = if (isPlaying && currentMark.durationMs > 0) {
+    val positionInCurrentMark = if (playbackRequested && currentMark.durationMs > 0) {
       val relativePosition = positionInChapter - currentMark.startMs
       relativePosition.coerceIn(0L, currentMark.durationMs)
     } else {
@@ -290,7 +290,7 @@ class BookPlayViewModel(
     val hasMoreThanOneChapter = markCount > 1
     return BookPlayViewState(
       sleepTimerState = sleepTime.toViewState(),
-      playing = isPlaying,
+      playing = playbackRequested,
       title = book.content.name,
       showPreviousNextButtons = hasMoreThanOneChapter,
       chapterName = currentMark.name.takeIf { hasMoreThanOneChapter },
@@ -302,6 +302,7 @@ class BookPlayViewModel(
         playbackBarDuration(currentMark.durationMs, positionInCurrentMark)
       },
       playedTime = positionInCurrentMark.milliseconds,
+      seekTarget = PlaybackSeekTarget(book.id, book.currentChapter.id, currentMark.startMs),
       cover = coverOverride ?: book.content.coverUrl,
       skipSilence = book.content.skipSilence,
       loading = loading,
@@ -531,7 +532,7 @@ class BookPlayViewModel(
 
   fun onBookmarkLongClick() {
     scope.launch {
-      val book = currentBook() ?: return@launch
+      val book = currentBookResolver.bookAtPlaybackPosition(bookId) ?: return@launch
       bookmarkRepository.addBookmarkAtBookPosition(
         book = book,
         title = null,
@@ -541,9 +542,31 @@ class BookPlayViewModel(
     }
   }
 
-  fun seekTo(position: Duration) {
+  fun seekTo(
+    position: Duration,
+    target: PlaybackSeekTarget? = null,
+  ) {
     scope.launch {
       val book = currentBook() ?: return@launch
+      if (target != null) {
+        if (target.bookId != book.id) return@launch
+        if (currentBookStoreId.data.first() != target.bookId) return@launch
+        val chapter = book.chapters.firstOrNull { it.id == target.chapterId } ?: return@launch
+        val live = player.livePlaybackState()
+        if (live != null) {
+          if (live.bookId != target.bookId || live.chapterId != target.chapterId || live.positionMs < 0L) return@launch
+          if (chapter.markForPosition(live.positionMs).startMs != target.markStartMs) return@launch
+        } else {
+          if (book.content.currentChapter != target.chapterId) return@launch
+          if (chapter.markForPosition(book.content.positionInChapter).startMs != target.markStartMs) return@launch
+        }
+        player.setPosition(
+          book = book,
+          chapterId = target.chapterId,
+          positionInChapterMs = target.markStartMs + position.inWholeMilliseconds,
+        )
+        return@launch
+      }
       val currentChapter = book.currentChapter
       val currentMark = currentChapter.markForPosition(book.content.positionInChapter)
       player.setPosition(

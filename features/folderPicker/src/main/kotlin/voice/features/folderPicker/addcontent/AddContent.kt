@@ -2,6 +2,7 @@ package voice.features.folderPicker.addcontent
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -40,6 +41,10 @@ interface AddContentProvider {
 fun AddContent(origin: Origin) {
   val viewModel = retain(origin.name) {
     rootGraphAs<AddContentGraph>().viewModelFactory.create(origin)
+  }
+  DisposableEffect(viewModel) {
+    viewModel.attach()
+    onDispose(viewModel::stop)
   }
   val context = LocalContext.current
   val importError by viewModel.sourceImportError.collectAsState()

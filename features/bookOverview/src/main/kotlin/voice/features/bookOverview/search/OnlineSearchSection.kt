@@ -52,6 +52,7 @@ import voice.core.online.OnlineBookRef
 import voice.core.online.OnlineChapter
 import voice.core.online.OnlinePlaybackCatalog
 import voice.core.online.OnlineSearchResult
+import voice.core.online.OnlineSourceInfo
 import voice.core.online.OnlineSourceService
 import voice.core.online.OnlineSourceServiceProvider
 import voice.core.online.OnlineUri
@@ -59,42 +60,84 @@ import voice.core.strings.R as StringsR
 
 private const val SEARCH_DEBOUNCE_MILLIS = 500L
 
-/**
- * Self contained "online" section of the book search: dynamic source chips
- * (enabled, supported interfaces from the download server) plus the results of
- * the currently selected source. Renders nothing when the online source is
- * not enabled in the settings.
- */
-@Composable
-internal fun OnlineSearchSection(
-  query: String,
-  modifier: Modifier = Modifier,
-  onBookClick: (BookId) -> Unit = {},
-) {
-  val graph = remember { rootGraphAs<OnlineSourceServiceProvider>() }
-  val service = graph.onlineSourceService
-  val catalog = graph.onlinePlaybackCatalog
-  val configured by produceState(initialValue = false) {
-    value = runCatching { service.isConfigured() }.getOrDefault(false)
-  }
-  if (!configured || query.isBlank()) return
+internal data class OnlineSearchState(
+  val service: OnlineSourceService?,
+  val catalog: OnlinePlaybackCatalog?,
+  val configuredLoaded: Boolean,
+  val configured: Boolean,
+  val sourcesLoaded: Boolean,
+  val sourcesFailed: Boolean,
+  val sources: List<OnlineSourceInfo>,
+  val retrySources: () -> Unit = {},
+)
 
-  var sourcesLoaded by remember { mutableStateOf(false) }
-  var sourcesFailed by remember { mutableStateOf(false) }
-  val sources by produceState(initialValue = emptyList()) {
+@Composable
+internal fun rememberOnlineSearchState(): OnlineSearchState {
+  val graph = remember { runCatching { rootGraphAs<OnlineSourceServiceProvider>() }.getOrNull() }
+  val service = graph?.onlineSourceService
+  val catalog = graph?.onlinePlaybackCatalog
+  var configuredLoaded by remember(service) { mutableStateOf(service == null) }
+  var configured by remember(service) { mutableStateOf(false) }
+  var sourcesLoaded by remember(service) { mutableStateOf(service == null) }
+  var sourcesFailed by remember(service) { mutableStateOf(false) }
+  var sources by remember(service) { mutableStateOf<List<OnlineSourceInfo>>(emptyList()) }
+  var retryNonce by remember(service) { mutableIntStateOf(0) }
+
+  LaunchedEffect(service, retryNonce) {
+    if (service == null) {
+      configuredLoaded = true
+      configured = false
+      sourcesLoaded = true
+      sourcesFailed = false
+      sources = emptyList()
+      return@LaunchedEffect
+    }
+    configuredLoaded = false
+    configured = runCatching { service.isConfigured() }.getOrDefault(false)
+    configuredLoaded = true
+    if (!configured) {
+      sourcesLoaded = true
+      sourcesFailed = false
+      sources = emptyList()
+      return@LaunchedEffect
+    }
+    sourcesLoaded = false
+    sourcesFailed = false
     val loaded = runCatching { service.sources() }
-    value = loaded.getOrDefault(emptyList())
+    sources = loaded.getOrDefault(emptyList())
     sourcesFailed = loaded.isFailure
     sourcesLoaded = true
   }
-  var selectedSource by remember { mutableStateOf("") }
-  // the chips arrive asynchronously: default to the first source the server
-  // exposes, and re-default when the current one disappears
-  LaunchedEffect(sources) {
-    if (sources.isNotEmpty() && sources.none { it.name == selectedSource }) {
-      selectedSource = sources.first().name
-    }
-  }
+
+  return OnlineSearchState(
+    service = service,
+    catalog = catalog,
+    configuredLoaded = configuredLoaded,
+    configured = configured,
+    sourcesLoaded = sourcesLoaded,
+    sourcesFailed = sourcesFailed,
+    sources = sources,
+    retrySources = { retryNonce++ },
+  )
+}
+
+/**
+ * Online search results panel for a selected remote [selectedSource]:
+ * debounces [query], displays loading/error/empty states, and opens
+ * [OnlineChaptersDialog] on click.
+ */
+@Composable
+internal fun OnlineSearchResults(
+  query: String,
+  selectedSource: String,
+  state: OnlineSearchState,
+  modifier: Modifier = Modifier,
+  onBookClick: (BookId) -> Unit = {},
+) {
+  val service = state.service ?: return
+  val catalog = state.catalog ?: return
+  if (!state.configured || query.isBlank()) return
+
   var loading by remember { mutableStateOf(false) }
   var failed by remember { mutableStateOf(false) }
   var offline by remember { mutableStateOf(false) }
@@ -112,7 +155,7 @@ internal fun OnlineSearchSection(
     offline = false
     delay(SEARCH_DEBOUNCE_MILLIS)
     results = try {
-      service.search(selectedSource, query)
+      service.search(selectedSource, query).distinctBy { it.source to it.bookId }
     } catch (e: CancellationException) {
       // another query or source replaced this one: a cancelled search is not a
       // failed search, and its error must not flash up under the new one
@@ -125,37 +168,9 @@ internal fun OnlineSearchSection(
     loading = false
   }
 
-  Column(modifier = modifier.fillMaxWidth()) {
-    // source chips: one per interface the server exposes
-    Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .horizontalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp, vertical = 4.dp),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text = stringResource(StringsR.string.search_online_section_title),
-        modifier = Modifier.padding(end = 4.dp),
-      )
-      if (!sourcesLoaded) {
-        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-      }
-      sources.forEach { source ->
-        FilterChip(
-          selected = selectedSource == source.name,
-          onClick = { selectedSource = source.name },
-          label = {
-            Text(
-              text = source.displayName.ifBlank { source.name },
-            )
-          },
-        )
-      }
-    }
+  Box(modifier = modifier.fillMaxWidth()) {
     when {
-      loading || !sourcesLoaded -> {
+      loading || !state.sourcesLoaded -> {
         // shows the spinner while the source chips load, so an empty result
         // text does not flash before the first search can start
         Row(
@@ -167,7 +182,7 @@ internal fun OnlineSearchSection(
           CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
         }
       }
-      failed || sourcesFailed -> {
+      failed || state.sourcesFailed -> {
         Text(
           modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
           text = stringResource(
@@ -181,7 +196,7 @@ internal fun OnlineSearchSection(
       }
       else -> {
         LazyColumn {
-          items(results, key = { it.source + it.bookId + it.title }) { result ->
+          items(results, key = { OnlineUri.buildBookUri(it.source, it.bookId) }) { result ->
             OnlineResultRow(
               result = result,
               onClick = { chaptersFor = result },
@@ -269,6 +284,11 @@ internal fun OnlineChaptersDialog(
   var reloadKey by remember { mutableIntStateOf(0) }
   val scope = rememberCoroutineScope()
   val context = LocalContext.current
+  val providedRemoval = LocalOnlineShelfRemoval.current
+  val shelfRemoval = remember(service, providedRemoval) {
+    (providedRemoval ?: runCatching { rootGraphAs<OnlineShelfRemovalProvider>().onlineShelfRemoval }.getOrNull())
+      ?.takeIf { it.uses(service) }
+  }
   // A system Toast gets the app icon stamped on Android 12+, so the hint is
   // shown as an in-dialog snackbar instead.
   val snackbarHostState = remember { SnackbarHostState() }
@@ -325,7 +345,11 @@ internal fun OnlineChaptersDialog(
         chapters = chapters,
       )
       if (shelfState == true) {
-        service.removeFromShelf(shelfKey)
+        if (shelfRemoval == null) {
+          service.removeFromShelf(shelfKey)
+        } else {
+          shelfRemoval.remove(BookId(OnlineUri.buildBookUri(book.source, book.bookId)))
+        }
         shelfState = false
       } else {
         service.addToShelf(stored)
@@ -334,6 +358,16 @@ internal fun OnlineChaptersDialog(
     }
   }
   var offline by remember(book) { mutableStateOf(false) }
+  // Only a source that stores both orders offers the toggle; null keeps it
+  // hidden, so the download server and extension sources look unchanged.
+  var sortNewestFirst by remember(book) { mutableStateOf<Boolean?>(null) }
+  LaunchedEffect(book, reloadKey) {
+    sortNewestFirst = if (service.supportsChapterSort(book.source, book.bookId)) {
+      service.chapterSortNewestFirst(book.source, book.bookId)
+    } else {
+      null
+    }
+  }
   val state by produceState(initialValue = ChaptersUiState(), book, reloadKey) {
     value = ChaptersUiState(loading = true)
     offline = false
@@ -352,6 +386,16 @@ internal fun OnlineChaptersDialog(
     text = {
       Box(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth()) {
+          if (book.intro.isNotBlank()) {
+            Text(
+              text = book.intro,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 3,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.padding(bottom = 8.dp),
+            )
+          }
           if (state.loading) {
             Column(
               modifier = Modifier
@@ -421,13 +465,43 @@ internal fun OnlineChaptersDialog(
               val safePage = page.coerceIn(0, pageCount - 1)
               val pageChapters = state.chapters.drop(safePage * CHAPTERS_PAGE_SIZE).take(CHAPTERS_PAGE_SIZE)
               Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                  modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                  text = stringResource(StringsR.string.search_online_chapters_count, state.chapters.size),
-                  style = MaterialTheme.typography.bodyMedium,
-                )
+                Row(
+                  modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                  Text(
+                    text = stringResource(StringsR.string.search_online_chapters_count, state.chapters.size),
+                    style = MaterialTheme.typography.bodyMedium,
+                  )
+                  val newestFirst = sortNewestFirst
+                  if (newestFirst != null) {
+                    FilterChip(
+                      selected = true,
+                      onClick = {
+                        scope.launch {
+                          val next = !newestFirst
+                          val _ = service.setChapterSortNewestFirst(book.source, book.bookId, next)
+                          sortNewestFirst = next
+                          // The reordered list is fetched again: the source
+                          // rewrote its stored order, so the old list is stale.
+                          reloadKey++
+                        }
+                      },
+                      label = {
+                        Text(
+                          stringResource(
+                            if (newestFirst) {
+                              StringsR.string.podcast_sort_newest
+                            } else {
+                              StringsR.string.podcast_sort_oldest
+                            },
+                          ),
+                        )
+                      },
+                    )
+                  }
+                }
                 if (shelfState == true) {
                   Text(
                     modifier = Modifier.padding(bottom = 8.dp),

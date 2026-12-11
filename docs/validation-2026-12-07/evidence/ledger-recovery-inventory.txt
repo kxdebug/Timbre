@@ -1,0 +1,931 @@
+STATES
+APP-01 fixed_device_component_regression_passed_additional_checks_pending
+APP-02 fixed_host_script_regression_passed
+DATA-01 fixed_device_component_regression_passed_additional_checks_pending
+DATA-02 fixed_repository_device_regression_scanner_regression_pending
+DATA-03 fixed_device_component_regression_passed_additional_checks_pending
+DATA-04 fixed_device_component_regression_passed_additional_checks_pending
+DATA-05 fixed_device_component_regression_passed_additional_checks_pending
+DATA-06 fixed_device_component_regression_passed_additional_checks_pending
+DATA-07 fixed_device_component_regression_passed_additional_checks_pending
+SCN-01 reproduced_host_component_device_or_fixed_regression_pending
+SCN-02 reproduced_host_component_device_or_fixed_regression_pending
+SCN-03 reproduced_device_fix_or_regression_pending
+SCN-04 reproduced_host_component_device_or_fixed_regression_pending
+SCN-05 reproduced_device_fix_or_regression_pending
+SCN-06 reproduced_host_component_device_or_fixed_regression_pending
+SCN-07 reproduced_host_component_device_or_fixed_regression_pending
+SCN-08 reproduced_host_component_device_or_fixed_regression_pending
+SCN-09 reproduced_host_component_device_or_fixed_regression_pending
+SCN-10 reproduced_host_component_device_or_fixed_regression_pending
+SCN-11 reproduced_host_component_device_or_fixed_regression_pending
+SCN-12 reproduced_host_component_device_or_fixed_regression_pending
+PB-01 reproduced_controlled_host_mechanism_device_confirmation_pending
+PB-02 fixed_host_component_regression_passed_device_regression_pending
+PB-03 reproduced_device_fix_or_regression_pending
+PB-04 reproduced_device_fix_or_regression_pending
+PB-05 fixed_host_component_regression_passed_device_regression_pending
+PB-06 reproduced_device_fix_or_regression_pending
+PB-07 fixed_host_component_regression_passed_device_regression_pending
+PB-08 reproduced_device_fix_or_regression_pending
+PB-09 fixed_host_component_regression_passed_device_regression_pending
+OL-01 fixed_device_component_regression_passed_additional_checks_pending
+OL-02 fixed_device_component_regression_passed_additional_checks_pending
+OL-03 fixed_device_component_regression_passed_additional_checks_pending
+OL-04 fixed_device_component_regression_passed_additional_checks_pending
+OL-05 fixed_device_component_regression_passed_additional_checks_pending
+OL-06 fixed_device_component_regression_passed_additional_checks_pending
+OL-07 fixed_device_component_regression_passed_additional_checks_pending
+OL-08 fixed_device_component_regression_passed_additional_checks_pending
+OL-09 fixed_device_component_regression_passed_additional_checks_pending
+OL-10 fixed_context_device_regression_legacy_contract_and_full_chain_pending
+OL-11 fixed_device_component_regression_passed_additional_checks_pending
+OL-12 fixed_device_component_regression_passed_additional_checks_pending
+EXT-01 fixed_device_component_regression_passed_additional_checks_pending
+EXT-02 fixed_device_component_regression_passed_additional_checks_pending
+EXT-03 fixed_device_component_regression_passed_additional_checks_pending
+EXT-04 fixed_device_component_regression_passed_additional_checks_pending
+CLOUD-01 fixed_device_component_regression_passed_additional_checks_pending
+CLOUD-02 fixed_array_device_regression_protocol_probe_unconfirmed
+CLOUD-03 fixed_device_component_regression_passed_additional_checks_pending
+CLOUD-04 fixed_device_component_regression_passed_additional_checks_pending
+CLOUD-05 fixed_device_component_regression_passed_additional_checks_pending
+WD-T01 fixed_device_component_regression_passed_additional_checks_pending
+WD-T02 fixed_device_component_regression_passed_additional_checks_pending
+WD-T03 fixed_device_component_regression_passed_additional_checks_pending
+WD-T04 fixed_device_component_regression_passed_additional_checks_pending
+WD-T05 fixed_device_component_regression_passed_additional_checks_pending
+WD-T06 fixed_device_component_regression_passed_additional_checks_pending
+WD-T07 fixed_device_component_regression_passed_additional_checks_pending
+BAK-01 fixed_device_component_regression_passed_additional_checks_pending
+BAK-02 fixed_device_component_regression_passed_additional_checks_pending
+BAK-03 fixed_device_component_regression_passed_additional_checks_pending
+WEBDAV-UI-01 reproduced_device_ui_fix_in_progress
+WEBDAV-UI-02 reproduced_host_component_device_or_fixed_regression_pending
+WEBDAV-UI-03 reproduced_host_component_device_or_fixed_regression_pending
+WEBDAV-UI-04 reproduced_device_ui_fix_in_progress
+WEBDAV-UI-05 reproduced_host_component_device_or_fixed_regression_pending
+WEBDAV-UI-06 reproduced_host_component_device_or_fixed_regression_pending
+WEBDAV-UI-07 reproduced_host_component_device_or_fixed_regression_pending
+WEBDAV-UI-08 reproduced_host_component_device_or_fixed_regression_pending
+BSH-01 reproduced_device_fix_or_regression_pending
+BSH-02 reproduced_device_fix_or_regression_pending
+BSH-03 reproduced_device_fix_or_regression_pending
+BSH-04 fixed_device_component_regression_passed_additional_checks_pending
+BSH-05 fixed_host_component_regression_passed_device_regression_pending
+BSH-06 reproduced_device_fix_or_regression_pending
+BSH-07 fixed_host_component_regression_passed_device_regression_pending
+PUI-01 reproduced_device_fix_or_regression_pending
+PUI-02 reproduced_host_component_device_or_fixed_regression_pending
+PUI-03 reproduced_device_fix_or_regression_pending
+PUI-04 reproduced_device_fix_or_regression_pending
+PUI-05 reproduced_device_fix_or_regression_pending
+PUI-06 reproduced_device_fix_or_regression_pending
+PUI-07 reproduced_device_fix_or_regression_pending
+SET-01 fixed_device_component_regression_passed_additional_checks_pending
+SET-02 reproduced_device_fix_or_regression_pending
+SET-03 reproduced_host_component_device_or_fixed_regression_pending
+SHUI-01 reproduced_device_fix_or_regression_pending
+SHUI-02 reproduced_device_fix_or_regression_pending
+SHUI-03 fixed_host_component_regression_passed_device_regression_pending
+SHUI-04 reproduced_device_fix_or_regression_pending
+SV-01 reproduced_device_fix_or_regression_pending
+SV-02 reproduced_device_fix_or_regression_pending
+SV-03 reproduced_device_fix_or_regression_pending
+SV-04 reproduced_device_fix_or_regression_pending
+
+DEVICE device-round6-baseline-hls-rewind-buffering-03 {'selectedCount': 5, 'reportedCount': 5, 'completeRun': True, 'processCrashed': False, 'runnerFooter': {'tests': 5, 'failureEvents': 5}}
+False PlaybackHlsRebuildRegressionDeviceTest pb02HttpRebuiltItemRetainsSourceHeadersOnAnActualHlsPlayer
+False PlaybackHlsRebuildRegressionDeviceTest pb02ExpiredHlsUrlRefreshKeepsHeadersAndPositionThroughTheRealVoicePlayer
+False PlaybackPauseRewindRegressionDeviceTest pb05LatePauseRewindCannotSeekTheNextBookInARealSession
+False PlaybackPauseRewindRegressionDeviceTest pb05SameBookPauseStillRewindsInARealSession
+False SlowStreamingPlayerUiDeviceTest pui02ResolvedRealNetworkBufferingKeepsPauseAndShowsTheWaitingRing
+
+DEVICE device-round6-baseline-migration-extension-02 {'selectedCount': 7, 'reportedCount': 7, 'completeRun': True, 'processCrashed': False, 'runnerFooter': {'tests': 7, 'failureEvents': 4}}
+False BookshelfRemoteMigrationDeviceTest bsh02AddressChangeKeepsFolderMembership
+True BookshelfRemoteMigrationDeviceTest bsh02DestinationConflictKeepsRoomServerAndBothFolderMemberships
+True BookshelfRemoteMigrationDeviceTest bsh02SavingUnchangedAddressPreservesRoomFolderAndBackup
+False BookshelfRemoteMigrationDeviceTest bsh02AddressChangeBackupKeepsFolderDefinitionAndMembership
+False SharedExtensionRegressionDeviceTest SHUI02_englishConfirmationWarnsThatRetainedShelfDoesNotGuaranteeOnlineResolution
+False SharedExtensionRegressionDeviceTest SHUI02_chineseConfirmationWarnsThatRetainedShelfDoesNotGuaranteeOnlineResolution
+True SharedExtensionRegressionDeviceTest SHUI02_installedSourceResolvesAudioOnAndroidQuickJs
+
+DEVICE device-round6-baseline-real-provider-scanner-delete-01 {'selectedCount': 8, 'reportedCount': 8, 'completeRun': True, 'processCrashed': False, 'runnerFooter': {'tests': 8, 'failureEvents': 5}}
+True ScannerRegressionDeviceTest fixtureExposesOpaqueIdsAndRealReadableAudio
+True ScannerRegressionDeviceTest fixtureCanGrantAndRevokeOnlyTheValidationTree
+False ScannerRegressionDeviceTest SCN03_metadataRecoveryRetriesTheSameAdapter
+False ScannerRegressionDeviceTest SCN03_providerMetadataFailureRemainsObservable
+False ScannerRegressionDeviceTest SCN03_providerChildFailureRemainsObservable
+False ScannerRegressionDeviceTest SCN05_nestedProviderFailureCannotLookLikeACompleteWalk
+True BookshelfDeletionRegressionDeviceTest BSH06_healthySafDeletionDeactivatesRoomAndKeepsMainResponsive
+False BookshelfDeletionRegressionDeviceTest BSH06_slowSafDeletionKeepsRealMainHeartbeatRunning
+
+DEVICE device-round6-baseline-system-options-hls-rewind-05 {'selectedCount': 6, 'reportedCount': 6, 'completeRun': True, 'processCrashed': False, 'runnerFooter': {'tests': 6, 'failureEvents': 4}}
+True WidgetRegressionDeviceTest control_systemOptionsBroadcastEventuallyRenders
+False WidgetRegressionDeviceTest pui05_optionsBroadcastOwnsRenderingUntilSubmitted
+False PlaybackHlsRebuildRegressionDeviceTest pb02HttpRebuiltItemRetainsSourceHeadersOnAnActualHlsPlayer
+False PlaybackHlsRebuildRegressionDeviceTest pb02ExpiredHlsUrlRefreshKeepsHeadersAndPositionThroughTheRealVoicePlayer
+False PlaybackPauseRewindRegressionDeviceTest pb05LatePauseRewindCannotSeekTheNextBookInARealSession
+True PlaybackPauseRewindRegressionDeviceTest pb05SameBookPauseStillRewindsInARealSession
+
+DEVICE device-round6-integrated-configured-dav-13 {'selectedCount': 2, 'reportedCount': 2, 'completeRun': True, 'processCrashed': False, 'runnerFooter': None}
+True PrefetchDavCancellationDeviceTest pb08ConfiguredDavCancellationStopsBlockedBody
+True PrefetchDavCancellationDeviceTest pb08ConfiguredDavCancellationStopsBlockedHeaders
+
+DEVICE device-round6-integrated-data-online-context-18 {'selectedCount': 28, 'reportedCount': 28, 'completeRun': True, 'processCrashed': False, 'runnerFooter': None}
+True DataRepositoryRegressionDeviceTest data03_unknownThemeRecoversAndRemainsWritableOnAndroidDisk
+True DataRepositoryRegressionDeviceTest data05_explicitEmptySuccessMappingCannotRestoreAnUnrestoredBooksMarkers
+True DataRepositoryRegressionDeviceTest data05_successfulMappingResolvesIdenticalNasPathsWithoutCrossWriting
+True DataRepositoryRegressionDeviceTest data02_activityReconciliationPreservesAConcurrentPersistedPosition
+True DataRepositoryRegressionDeviceTest data07_sharedChapterCannotSuppressAnotherBooksRestoreOrSelectedBackup
+True DataRepositoryRegressionDeviceTest data07_sharedChapterBookmarksRemainOwnedByTheirBook
+True DataRepositoryRegressionDeviceTest data03_truncatedBooleanRecoversAndRemainsWritableOnAndroidDisk
+True DataRepositoryRegressionDeviceTest data06_aContinuousLibraryCollectorReceivesChapterOnlyUpdates
+True DataRepositoryRegressionDeviceTest data03_validThemeOnAndroidDiskIsNotReset
+True DataRepositoryObservationDeviceTest data06_chapterOnlyChangeReachesAnEstablishedCollectorOnTheRealClock
+True DataLegacyStateRegressionDeviceTest data01_ambiguousLegacyRootIsNotClaimed
+True DataLegacyStateRegressionDeviceTest data01_realWaveStateSurvivesUpgradeAndReopenAndPlaysFromItsSavedPosition
+True DataLegacyStateRegressionDeviceTest data01_existingSafTargetIsReturnedUnchangedAndTheLegacyRecordIsKept
+True DataLegacyStateRegressionDeviceTest data01_failedClaimRollsBackDatabaseAndDoesNotPublishCaches
+True DataLegacyStateRegressionDeviceTest data01_completeSafIdentityClaimsContentChaptersAndBookmarksAndSurvivesReopen
+True DataLegacyStateRegressionDeviceTest data01_partialWrongOrUnknownProviderIdentitiesKeepTheFileState
+True AuditCacheIsolationDeviceTest OL02_sameSourceSiblingSurvivesDotDotBookDeletion
+True AuditCacheIsolationDeviceTest OL02_cacheRootIsNotAnAddressableBookDirectory
+True AuditCacheIsolationDeviceTest OL02_restoredDotSegmentsCannotResolveOutsideCacheRoot
+True AuditNetworkDeviceTest OL01_streamingDoesNotAuthorizeAUserInfoPrefixMatch
+True AuditNetworkDeviceTest WDT01_foreignDigestChallengeDoesNotReceiveServerCredentials
+True AuditNetworkDeviceTest OL03_ignoredRangeReadsRequestedPosition
+True AuditNetworkDeviceTest OL01_sameOriginStreamingRetainsAuthorization
+True AuditNetworkDeviceTest OL03_validPartialResponseRetainsRequestedPosition
+True CoverCropRegressionDeviceTest SET01_sameImageDifferentCropReturnsSelectedPixels
+True OnlineHlsContextRegressionDeviceTest missingContextAndLegacyAmbiguityDoNotBorrowTheLatestSession
+True OnlineHlsContextRegressionDeviceTest alternatingChaptersOnOneCdnKeepTheirOwnCredentials
+True OnlineHlsContextRegressionDeviceTest explicitSecondChapterRetainsItsCrossDomainSegmentAndKeyHeaders
+
+DEVICE device-round6-integrated-playback-ui-hls-rewind-14 {'selectedCount': 18, 'reportedCount': 18, 'completeRun': True, 'processCrashed': False, 'runnerFooter': {'tests': 18, 'failureEvents': 1}}
+True PlaybackRegressionDeviceTest pb01ServiceDestructionKeepsRealAndroidMainResponsive
+True PlaybackRegressionDeviceTest pb06SameControllerRecoversAfterOneRealBindFailure
+True PlaybackRegressionDeviceTest pb08SwitchingBooksStartsNextPrefetchWithoutWaitingForOldDownload
+True PlaybackRegressionDeviceTest pb09UnknownOnlineChapterCanPlayBeyondThirtyMinutes
+True PlaybackRegressionDeviceTest pb03EqualLengthOnlineDirectoryReplacementUpdatesActualSessionQueue
+False PlaybackRegressionDeviceTest pb07PausedChoiceOfChapter37DoesNotResolveSavedChapter1
+True PlaybackRegressionDeviceTest pb08DisablingPrefetchStopsActualBackgroundCacheWrites
+True PlaybackRegressionDeviceTest pb04PlayableBrowserChapterActuallySelectsTargetChapter
+True PlayerUiRegressionDeviceTest pui01HeldSliderGestureDoesNotSeekTheNextChapter
+True PlayerUiRegressionDeviceTest pui06ConfirmationButtonIsTheHealthyDismissControl
+True PlayerUiRegressionDeviceTest pui06ImeDoneThenVisibleConfirmationDoesNotSaveTwice
+True PlayerUiRegressionDeviceTest pui07QuickBookmarkMatchesThePositionShownOnTheProductionScreen
+True PlayerUiRegressionDeviceTest pui06ImeDoneSavesAndDismissesTheActualAddDialog
+True PlaybackHlsRebuildRegressionDeviceTest pb02HttpRebuiltItemRetainsSourceHeadersOnAnActualHlsPlayer
+True PlaybackHlsRebuildRegressionDeviceTest pb02ExpiredHlsUrlRefreshKeepsHeadersAndPositionThroughTheRealVoicePlayer
+True PlaybackPauseRewindRegressionDeviceTest pb05LatePauseRewindCannotSeekTheNextBookInARealSession
+True PlaybackPauseRewindRegressionDeviceTest pb05SameBookPauseStillRewindsInARealSession
+True SlowStreamingPlayerUiDeviceTest pui02ResolvedRealNetworkBufferingKeepsPauseAndShowsTheWaitingRing
+
+DEVICE device-round6-integrated-provider-migration-15 {'selectedCount': 16, 'reportedCount': 16, 'completeRun': True, 'processCrashed': False, 'runnerFooter': None}
+True ScannerRegressionDeviceTest fixtureExposesOpaqueIdsAndRealReadableAudio
+True ScannerRegressionDeviceTest fixtureCanGrantAndRevokeOnlyTheValidationTree
+True ScannerRegressionDeviceTest SCN03_metadataRecoveryRetriesTheSameAdapter
+True ScannerRegressionDeviceTest SCN03_providerMetadataFailureRemainsObservable
+True ScannerRegressionDeviceTest SCN03_providerChildFailureRemainsObservable
+True ScannerRegressionDeviceTest SCN05_nestedProviderFailureCannotLookLikeACompleteWalk
+True BookshelfDeletionRegressionDeviceTest BSH06_healthySafDeletionDeactivatesRoomAndKeepsMainResponsive
+True BookshelfDeletionRegressionDeviceTest BSH06_slowSafDeletionKeepsRealMainHeartbeatRunning
+True BookshelfRemoteMigrationDeviceTest bsh02AddressChangeKeepsFolderMembership
+True BookshelfRemoteMigrationDeviceTest bsh02DestinationConflictKeepsRoomServerAndBothFolderMemberships
+True BookshelfRemoteMigrationDeviceTest bsh02SavingUnchangedAddressPreservesRoomFolderAndBackup
+True BookshelfRemoteMigrationDeviceTest bsh02AddressChangeBackupKeepsFolderDefinitionAndMembership
+True BookshelfRemoteMigrationBoundaryDeviceTest bsh02OverlappingRootsRejectBeforeChangingRoomShelfOrServer
+True SharedExtensionRegressionDeviceTest SHUI02_englishConfirmationWarnsThatRetainedShelfDoesNotGuaranteeOnlineResolution
+True SharedExtensionRegressionDeviceTest SHUI02_chineseConfirmationWarnsThatRetainedShelfDoesNotGuaranteeOnlineResolution
+True SharedExtensionRegressionDeviceTest SHUI02_installedSourceResolvesAudioOnAndroidQuickJs
+
+DEVICE device-round6-integrated-shelf-webdav-cloud-19 {'selectedCount': 41, 'reportedCount': 41, 'completeRun': True, 'processCrashed': False, 'runnerFooter': {'tests': 41, 'failureEvents': 4}}
+True BookshelfStateRegressionDeviceTest BSH03_defaultFolderOrderAndMembershipSurviveDiskBackup
+True BookshelfStateRegressionDeviceTest BSH03_manualTileOrderSurvivesDiskBackup
+True BookshelfStateRegressionDeviceTest BSH01_knownDurationsKeepThreeCategoriesAfterRoomRoundTrip
+True BookshelfStateRegressionDeviceTest BSH01_unknownLaterChaptersDoNotMarkTheBookFinished
+True BookshelfStateRegressionDeviceTest BSH01_laterUnknownDurationChapterCountsAsStarted
+True BookshelfSearchRegressionDeviceTest bsh05RepeatedIdentityWithUpdatedMetadataStillRendersOnlyOneBook
+False BookshelfSearchRegressionDeviceTest bsh07ChoosingChapterTwoInDetailsMovesTheAlreadyReadySession
+False BookshelfSearchRegressionDeviceTest bsh04AddingTheBookAgainAfterDetailsRemovalReturnsItToTheMainShelf
+True BookshelfSearchRegressionDeviceTest bsh07AnOldChapterPositionTickCannotEraseTheDetailsChapterChoice
+False BookshelfSearchRegressionDeviceTest bsh04TheRealDetailsRemoveButtonForgetsFolderMembership
+True BookshelfSearchRegressionDeviceTest controlDifferentBookIdsWithTheSameTitleBothRender
+True BookshelfSearchRegressionDeviceTest bsh05ExactDuplicateResultsRenderOneBookWithoutDuplicateLazyKeys
+True BookshelfSearchRegressionDeviceTest bsh05DistinctIdentitiesWhoseOldConcatenatedKeysCollideBothRemainVisible
+True BookshelfSearchRemovalRegressionDeviceTest actualDetailsRemovalForgetsOnlyTheSelectedBooksMembership
+True BookshelfSearchRemovalRegressionDeviceTest addingAgainAfterTheSameDetailsRemovalReturnsTheBookToTheMainShelf
+True WebDavRegressionDeviceTest wdT05WrongRangeCannotEnterTheAndroidDiskCache
+True WebDavRegressionDeviceTest wdT04Dav503CannotEraseThePersistedExpansion
+True WebDavRegressionDeviceTest wdT02DisabledCacheDoesNotAcceptNewNetworkSpans
+True WebDavRegressionDeviceTest wdT06ColdClearDeletesPersistedAndroidSpans
+True WebDavRegressionDeviceTest wdT07ServerMigrationKeepsRemovedBooksExcluded
+True WebDavRegressionDeviceTest wdT06ColdUsageReadsPersistedAndroidSpans
+True WebDavRegressionDeviceTest wdT03ActualKeystoreFailureDoesNotPublishAnEmptyLibrary
+True WebDavUiRegressionDeviceTest control_explicitPasswordConnectionSucceeds
+True WebDavUiRegressionDeviceTest ui04_editWithBlankPasswordTestsTheSavedCredentials
+True WebDavUiRegressionDeviceTest ui01_passwordHasSensitiveSemantics
+True WebDavUiRegressionDeviceTest ui01_passwordIsMaskedByDefault
+False CloudRegressionDeviceTest CLOUD02_shortPageCompletesOrExplicitlyRejectsAdvertisedTotal
+True CloudRegressionDeviceTest CLOUD05_failedRefreshRemainsImmediatelyRetryable
+True CloudRegressionDeviceTest CLOUD02_badFolderArrayPreservesCachedIndex
+True CloudRegressionDeviceTest CLOUD01_downloadFallbackUsesFreshIdentityPath
+True CloudRegressionDeviceTest CLOUD05_audioOnlyFolderRefreshHonorsThrottle
+True CloudRegressionDeviceTest CLOUD01_missingFileCannotDownloadCachedPathReplacement
+True CloudRegressionDeviceTest CLOUD03_family429PreservesMappedRootTree
+True CloudRegressionDeviceTest CLOUD02_badFileArrayPreservesCachedIndex
+True CloudRegressionDeviceTest CLOUD03_family503PreservesMappedRootTree
+True CloudRegressionDeviceTest CLOUD05_emptyFolderRefreshHonorsThrottle
+True CloudRegressionDeviceTest CLOUD01_reusedPathCannotChangeFolderIdentity
+True CloudRegressionDeviceTest CLOUD04_acceptedLogoutSurvivesDisposalDuringRealResolution
+True CloudRegressionDeviceTest CLOUD04_acceptedLogoutSurvivesBackDuringRealResolution
+True AddContentRegressionDeviceTest SET02_backSuppressesLateOnboardingCompletionNavigation
+True AddContentRegressionDeviceTest SET02_backSuppressesLateDefaultImportRootReplacement
+
+DEVICE device-round6-integrated-widget-sensor-preflight-17 {'selectedCount': 24, 'reportedCount': 24, 'completeRun': True, 'processCrashed': False, 'runnerFooter': None}
+True WidgetRegressionDeviceTest control_pausedChapterChangeRefreshesRenderedProgress
+True WidgetRegressionDeviceTest control_presentRegularFirstApplyShowsPlaybackControls
+True WidgetRegressionDeviceTest control_presentCompactFirstApplyShowsPlaybackControls
+True WidgetRegressionDeviceTest pui04_pausedSameChapterSeekRefreshesRenderedProgress
+True WidgetRegressionDeviceTest pui03_regularReapplyRestoresPlaybackControls
+True WidgetRegressionDeviceTest control_systemOptionsBroadcastEventuallyRenders
+True WidgetRegressionDeviceTest pui03_compactReapplyRestoresPlaybackControls
+True WidgetRegressionDeviceTest pui05_optionsBroadcastOwnsRenderingUntilSubmitted
+True WidgetRegressionDeviceTest pui05_updateBroadcastOwnsRenderingUntilSubmitted
+True WidgetRegressionDeviceTest control_updateBroadcastEventuallyRenders
+True WidgetRegressionDeviceTest control_playStateChangeRefreshesRenderedProgress
+True SharedServicesStateDeviceTest SV01_successfulControlledShakeUnregistersTheRealSensorListener
+True SharedServicesStateDeviceTest controlSV01_timeoutUnregistersTheRealSensorListener
+True SharedServicesStateDeviceTest SV02_sameInitializerEnablesAfterProcessZoneChangesFromDayToNight
+True SharedServicesStateDeviceTest controlSV02_disabledAutoPreferenceDoesNotEnableActualTimerAtNight
+True SharedServicesStateDeviceTest controlSHUI01_noOverrideKeepsActualExoPlayerOffloadDisabled
+True SharedServicesStateDeviceTest controlSV01_repeatedCancellationUnregistersTheRealSensorListener
+True SharedServicesStateDeviceTest SV01_threeSuccessfulDetectionsDoNotAccumulateRealSensorRegistrations
+True SharedServicesStateDeviceTest SHUI01_delayedPersistedFalseRevokesRemoteTrueOnTheSameActualExoPlayer
+True SharedServicesStateDeviceTest controlSV02_sameDayZoneDoesNotEnableActualTimer
+True SharedServicesStateDeviceTest controlSHUI01_loadedPersistedTrueConfiguresActualExoPlayer
+True SharedServicesStateDeviceTest controlSV02_sameNightZoneEnablesActualTimerAfterLifecycleAndPlay
+True SharedServicesStateDeviceTest SHUI01_delayedPersistedTrueReconfiguresTheSameActualExoPlayer
+True SharedServicesStateDeviceTest SV02_sameInitializerDoesNotEnableAfterProcessZoneChangesFromNightToDay
+
+DEVICE device-round6-integrated-widget-services-search-16 {'selectedCount': 34, 'reportedCount': 34, 'completeRun': True, 'processCrashed': False, 'runnerFooter': {'tests': 34, 'failureEvents': 6}}
+True WidgetRegressionDeviceTest control_pausedChapterChangeRefreshesRenderedProgress
+True WidgetRegressionDeviceTest control_presentRegularFirstApplyShowsPlaybackControls
+True WidgetRegressionDeviceTest control_presentCompactFirstApplyShowsPlaybackControls
+True WidgetRegressionDeviceTest pui04_pausedSameChapterSeekRefreshesRenderedProgress
+True WidgetRegressionDeviceTest pui03_regularReapplyRestoresPlaybackControls
+False WidgetRegressionDeviceTest control_systemOptionsBroadcastEventuallyRenders
+True WidgetRegressionDeviceTest pui03_compactReapplyRestoresPlaybackControls
+False WidgetRegressionDeviceTest pui05_optionsBroadcastOwnsRenderingUntilSubmitted
+True WidgetRegressionDeviceTest pui05_updateBroadcastOwnsRenderingUntilSubmitted
+True WidgetRegressionDeviceTest control_updateBroadcastEventuallyRenders
+True WidgetRegressionDeviceTest control_playStateChangeRefreshesRenderedProgress
+False SharedServicesStateDeviceTest SV01_successfulControlledShakeUnregistersTheRealSensorListener
+False SharedServicesStateDeviceTest controlSV01_timeoutUnregistersTheRealSensorListener
+True SharedServicesStateDeviceTest SV02_sameInitializerEnablesAfterProcessZoneChangesFromDayToNight
+True SharedServicesStateDeviceTest controlSV02_disabledAutoPreferenceDoesNotEnableActualTimerAtNight
+True SharedServicesStateDeviceTest controlSHUI01_noOverrideKeepsActualExoPlayerOffloadDisabled
+False SharedServicesStateDeviceTest controlSV01_repeatedCancellationUnregistersTheRealSensorListener
+False SharedServicesStateDeviceTest SV01_threeSuccessfulDetectionsDoNotAccumulateRealSensorRegistrations
+True SharedServicesStateDeviceTest SHUI01_delayedPersistedFalseRevokesRemoteTrueOnTheSameActualExoPlayer
+True SharedServicesStateDeviceTest controlSV02_sameDayZoneDoesNotEnableActualTimer
+True SharedServicesStateDeviceTest controlSHUI01_loadedPersistedTrueConfiguresActualExoPlayer
+True SharedServicesStateDeviceTest controlSV02_sameNightZoneEnablesActualTimerAfterLifecycleAndPlay
+True SharedServicesStateDeviceTest SHUI01_delayedPersistedTrueReconfiguresTheSameActualExoPlayer
+True SharedServicesStateDeviceTest SV02_sameInitializerDoesNotEnableAfterProcessZoneChangesFromNightToDay
+True SharedServicesHttpDeviceTest SV04_sameDayReinstantiationRetainsTheAlreadyFoundUpdate
+True SharedServicesHttpDeviceTest controlSV03_failedPrimaryUsesAvailableMirror
+True SharedServicesHttpDeviceTest controlSV04_dismissedReleaseStillHasASettingsEntry
+True SharedServicesHttpDeviceTest SHUI04_actualPublicComparatorDistinguishesTheTwoTitles
+True SharedServicesHttpDeviceTest SV03_successfulEmptyPrimaryDoesNotResurrectMirrorAnnouncement
+True SharedServicesHttpDeviceTest SHUI04_unparseableCounterRunPreservesFollowingTitleCharacters
+True BookshelfSearchPlaybackRegressionDeviceTest sameChapterRestartSurvivesAnOldTickUntilTheRealControllerHandoffCompletes
+True BookshelfSearchPlaybackRegressionDeviceTest olderCanceledControllerAttemptCannotClearTheNewerClickToken
+True BookshelfSearchPlaybackRegressionDeviceTest realDetailsChapterTwoSelectionReplacesTheSameBooksReadyChapterOneQueue
+True BookshelfSearchPlaybackRegressionDeviceTest failedRealControllerHandoffWithdrawsOnlyItsPendingChoiceAndAllowsRetry
+
+DEVICE device-round6-recovery-playback-full-27 {'selectedCount': 8, 'reportedCount': 8, 'completeRun': True, 'processCrashed': False, 'runnerFooter': None}
+True PlaybackRegressionDeviceTest pb01ServiceDestructionKeepsRealAndroidMainResponsive
+True PlaybackRegressionDeviceTest pb06SameControllerRecoversAfterOneRealBindFailure
+True PlaybackRegressionDeviceTest pb08SwitchingBooksStartsNextPrefetchWithoutWaitingForOldDownload
+True PlaybackRegressionDeviceTest pb09UnknownOnlineChapterCanPlayBeyondThirtyMinutes
+True PlaybackRegressionDeviceTest pb03EqualLengthOnlineDirectoryReplacementUpdatesActualSessionQueue
+True PlaybackRegressionDeviceTest pb07PausedChoiceOfChapter37DoesNotResolveSavedChapter1
+True PlaybackRegressionDeviceTest pb08DisablingPrefetchStopsActualBackgroundCacheWrites
+True PlaybackRegressionDeviceTest pb04PlayableBrowserChapterActuallySelectsTargetChapter
+
+JVM round6-cloud-session-focused-30-junit {'tests': 5, 'failures': 0, 'errors': 0}
+voice.features.cloudDrive.CloudDriveSessionViewModelTest {'tests': '5', 'failures': '0', 'errors': '0'}
+
+JVM round6-ext02-cleanup-fixture-24-junit {'tests': 1, 'failures': 0, 'errors': 0}
+voice.core.extension.ExtensionStartupRecoveryTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  EXT02_cleanupFailureAfterRegistryCommitNeverRollsBackTheCommittedFiles FAILURE=
+
+JVM round6-extension-full-25-junit {'tests': 88, 'failures': 0, 'errors': 0}
+voice.core.extension.ExtensionInstallCommitRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  EXT02_failedRegistryCommitPreservesTheRegisteredScript FAILURE=
+voice.core.extension.ExtensionManagerTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.extension.ExtensionSourceBackendTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.extension.ExtensionStartupRecoveryTest {'tests': '17', 'failures': '0', 'errors': '0'}
+  EXT02_recoveryCanResumeAfterBackupRenameBeforeJournalRemoval FAILURE=
+  EXT02_firstRegistrySubscriptionRestoresLastCommittedPackage FAILURE=
+  EXT02_firstRenameInterruptionRestoresTheBackupBeforePublishingRegistry FAILURE=
+  EXT02_ambiguousLegacySameManifestKeepsBothCopiesInsteadOfGuessing FAILURE=
+  EXT02_mismatchedBackupKeepsAllFilesAndFailsFirstSubscription FAILURE=
+  EXT02_partialTransactionPublicationCannotSwitchOrReplaceOriginalFiles FAILURE=
+  EXT02_cleanupFailureAfterRegistryCommitNeverRollsBackTheCommittedFiles FAILURE=
+  EXT02_recoveryCanResumeAfterRemovingCandidateBeforeRestoringBackup FAILURE=
+  EXT02_committedRegistryKeepsNewFilesAndCleansItsRemainingBackup FAILURE=
+  EXT02_installGenerationsIncreaseEvenWhenTheStoredTimestampIsInTheFuture FAILURE=
+  EXT02_identicalManifestAndScriptPathStillRollBackUncommittedContent FAILURE=
+  EXT02_mutationRecoversPendingFilesBeforeChangingSourceSettings FAILURE=
+  EXT02_legacyInterruptedVersionChangeRestoresTheRegisteredBackup FAILURE=
+  EXT02_corruptJournalDoesNotDiscardTheOnlyRegisteredBackup FAILURE=
+  EXT02_publishedTransactionBeforeAnyRenameKeepsTheOriginalFiles FAILURE=
+  EXT02_firstInstallWithoutARegistryCommitRemovesOnlyItsUnregisteredCandidate FAILURE=
+  EXT02_identicalManifestKeepsReplacementAfterItsGenerationWasCommitted FAILURE=
+voice.core.extension.engine.crypto.CryptoOpsTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.extension.engine.crypto.Sm4Test {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.extension.engine.crypto.XChaCha20Test {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.extension.engine.JdrArchiveTest {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.core.extension.engine.JdrDirectoryBudgetRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  EXT01_oversizedDirectoryPayloadMustBeRejectedLikeRegularPayload FAILURE=
+  EXT01_cumulativeDirectoryPayloadMustCountTowardTotalBudget FAILURE=
+voice.core.extension.engine.JsSourceEngineTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.core.extension.engine.QuickJsSpikeTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.extension.engine.SampleSourcesTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.extension.engine.SandboxHttpWireRegressionTest {'tests': '10', 'failures': '0', 'errors': '0'}
+  EXT03_explicitTextContentTypeReachesTheReceiver FAILURE=
+  EXT04_secondSetCookieCanAuthenticateTheLegacyConsumer FAILURE=
+  EXT03_mixedCaseCustomContentTypeReachesTheReceiver FAILURE=
+  EXT04_expiresCommaDoesNotHideTheSecondSessionCookie FAILURE=
+
+JVM round6-main-fixed-contracts-playback-02-junit {'tests': 48, 'failures': 0, 'errors': 0}
+voice.core.scanner.MediaScannerTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.data.folders.AudiobookFolderSnapshotTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.data.folders.LegacyFolderMigrationReadFailureTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.RemoteUrlMigrationShelfRegressionTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.sleeptimer.AutoEnableSleepTimerZoneRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+  SV02_sameInitializerDoesNotEnableAtNewDayTimeZone FAILURE=
+  controlSV02_disabledPreferenceDoesNotEnableAtNight FAILURE=
+  controlSV02_sameNightZoneEnablesOnlyAfterLifecycleAndPlay FAILURE=
+  SV02_sameInitializerUsesNewNightTimeZoneOnTheNextPlay FAILURE=
+voice.core.playback.BookmarkPositionSnapshotRegressionTest {'tests': '6', 'failures': '0', 'errors': '0'}
+  PUI07 another book cannot supply a bookmark position FAILURE=
+  PUI07 metadata loading cannot move the position captured for a bookmark FAILURE=
+  PUI07 a removed chapter cannot enter the bookmark snapshot FAILURE=
+  PUI07 no live session falls back to the persisted book FAILURE=
+  PUI07 an unavailable live position cannot enter the bookmark snapshot FAILURE=
+  PUI07 explicit bookmark snapshot overlays live position with persistence experiment disabled FAILURE=
+voice.core.playback.CurrentBookResolverTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.playback.player.PlaybackVoicePlayerRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  PB04 a playable chapter mark installs its book and target position FAILURE=
+  PB05 delayed pause rewind does not seek a newly selected book FAILURE=
+  PB07 choosing chapter 37 while paused does not spend a resolve on saved chapter 1 FAILURE=
+voice.core.playback.playstate.OnlinePositionFlushRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  OL12 forced position update waits for the single book durable flush FAILURE=
+  OL12 failed forced persistence remains visible to its caller FAILURE=
+  OL12 ordinary ticks do not force catalog persistence FAILURE=
+voice.core.playback.prefetch.PlaybackPrefetchRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  PB08 switching books closes the old writer before starting the next book FAILURE=
+  PB08 disabling prefetch closes the active blocking cache writer FAILURE=
+voice.core.playback.session.OnlineHlsFactoryContextRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  PB02 a rebuilt HTTP playlist retains canonical chapter factory context FAILURE=
+  OL10 each real HLS factory keeps its canonical chapter on a shared CDN FAILURE=
+voice.core.playback.session.PlaybackSessionRegressionTest {'tests': '6', 'failures': '0', 'errors': '0'}
+  PB03 appending chapters is a healthy synchronization control FAILURE=
+  PB03 equal size chapter reorder updates the queue FAILURE=
+  PB02 a rebuilt online HLS item keeps its dedicated data source FAILURE=
+  PB03 equal size chapter replacement updates the queue FAILURE=
+  PB09 unknown online duration is not a thirty minute hard clip FAILURE=
+  PB03 unchanged chapters do not rebuild the queue FAILURE=
+
+JVM round6-main-fixed-playback-core-10-junit {'tests': 11, 'failures': 0, 'errors': 0}
+voice.core.playback.PlaybackControllerRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  PB06 an exceptionally completed connection is replaced by a new build FAILURE=
+  PB06 a cancelled connection is replaced by a new build FAILURE=
+  PB06 a disconnected successful connection remains a healthy recovery control FAILURE=
+voice.core.playback.session.PlaybackServiceReleaseMechanismTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  PB01 background persistence completion lets the release main queue continue FAILURE=
+  PB01 inline persistence is a healthy release control FAILURE=
+voice.core.playback.session.PlaybackServiceTeardownRegressionTest {'tests': '6', 'failures': '0', 'errors': '0'}
+  PB01 cleanup failures do not skip later resources or playback scope cancellation FAILURE=
+  PB01 release returns before persistence and frees resources after it finishes FAILURE=
+  PB01 persistence failure still releases every resource FAILURE=
+  PB01 cancelling the playback scope does not abandon the final save FAILURE=
+  PB01 repeated release cannot duplicate a pending or completed teardown FAILURE=
+  PB01 a cancelled persistence operation still releases every resource FAILURE=
+
+JVM round6-main-fixed-playback-cover-focused-07-junit {'tests': 2, 'failures': 0, 'errors': 0}
+voice.core.scanner.CoverSaverTest {'tests': '2', 'failures': '0', 'errors': '0'}
+
+JVM round6-main-fixed-playback-focused-09-junit {'tests': 28, 'failures': 0, 'errors': 0}
+voice.features.playbackScreen.BookPlayViewModelTest {'tests': '23', 'failures': '0', 'errors': '0'}
+voice.features.playbackScreen.PlayerUiViewModelRegressionTest {'tests': '5', 'failures': '0', 'errors': '0'}
+  PUI02 a paused online book remains a healthy no loading control FAILURE=
+  PUI02 resolved online buffering shows the waiting ring after its grace period FAILURE=
+  PUI02 buffering with a nonempty live snapshot keeps the pause action available FAILURE=
+  PUI07 quick bookmark uses the position already shown by the real view model FAILURE=
+  PUI07 experimental live overlay is a healthy bookmark position control FAILURE=
+
+JVM round6-main-fixed-scanner-data-full-06-junit {'tests': 231, 'failures': 2, 'errors': 0}
+voice.core.scanner.AnalysisPermitsTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.scanner.BookParserTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ChapterParserRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ChapterParserTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.scanner.CloudFilenameImportTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.scanner.CoverFailureRegressionTest {'tests': '6', 'failures': '0', 'errors': '0'}
+  SET03_failedDatabaseCommitKeepsOldCoverAndCleansStaging FAILURE=
+  SET03_successfulSaveCommitsTheImageBeforeRemovingTheOldCover FAILURE=
+  SCN12_transientEmbeddedCoverIoFailureIsRetriedWithoutChangingFileMetadata FAILURE=
+  SET03_outputIoFailureKeepsTheOldCoverAndItsMarkers FAILURE=
+  SET03_encoderReturningFalseCannotPublishAnEmptyCover FAILURE=
+  SCN12_legacyNoArtMarkerDoesNotSuppressRecoveredEmbeddedCover FAILURE=
+voice.core.scanner.CoverSaverTest {'tests': '2', 'failures': '2', 'errors': '0'}
+  anAutomaticallySavedCoverIsNotMarkedAsUserChosen FAILURE=java.io.IOException: Book does not exist: BookId(value=content://books/one)
+  aUserSavedCoverIsMarkedAsUserChosen FAILURE=java.io.IOException: Book does not exist: BookId(value=content://books/one)
+voice.core.scanner.CoverScannerTest {'tests': '12', 'failures': '0', 'errors': '0'}
+voice.core.scanner.FilenameOnlyMetadataTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MatroskaChapterTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MatroskaCoverExtractorTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MatroskaRemoteRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  SCN11_authenticatedRemoteMatroskaRetainsLocalChaptersAndTags FAILURE=
+  SCN11_authenticatedRemoteMatroskaRetainsLocalEmbeddedCover FAILURE=
+voice.core.scanner.MediaAnalyzerTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MediaScannerConcurrencyRegressionTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  DATA02_scanCannotOverwriteANewerPersistedPlaybackPosition FAILURE=
+voice.core.scanner.MediaScannerTest {'tests': '24', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MediaScanTriggerTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.scanner.mp4.Mp4ChpaterExtractorOutputTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.scanner.mp4.Mp4RegressionTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.scanner.mp4.visitor.IlstVisitorTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.scanner.mp4.visitor.SttsVisitorTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ParseVorbisDurationTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.core.scanner.RemoteCoverFinderTest {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ScannerIoCancellationRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ScannerRegistrationRegressionTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  SCN04_partialLostPermissionCannotDeactivateAStillRegisteredBook FAILURE=
+voice.core.scanner.ScanProgressReporterTest {'tests': '8', 'failures': '0', 'errors': '0'}
+vocie.core.data.store.DataMigrationTests {'tests': '2', 'failures': '0', 'errors': '0'}
+vocie.core.data.store.MigrationTests {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.core.data.backup.BookmarkBackupContributorTest {'tests': '22', 'failures': '0', 'errors': '0'}
+voice.core.data.folders.AudiobookFolderSnapshotTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.data.folders.CombinedRemoteBookSourcesTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.data.folders.LegacyFolderMigrationReadFailureTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.data.regression.BookContentConcurrencyRegressionTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  data02_activityReconciliationCannotOverwriteAConcurrentPersistedPosition FAILURE=
+voice.core.data.regression.BookmarkIdentityRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+  data07_sharedChapterDoesNotMakeAnotherBooksBookmarkVisible FAILURE=
+  data05_anExplicitEmptySuccessMappingCannotWriteBookmarksForAnUnrestoredBook FAILURE=
+  data05_restoreUsesTheSuccessfulBookMappingWhenBothNasPathsAreIdentical FAILURE=
+  data07_anotherBooksBookmarkCannotSuppressRestorationOrSelectedBackup FAILURE=
+voice.core.data.regression.BookRepositoryObservationRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  data06_aContinuousLibraryCollectorObservesChapterOnlyChanges FAILURE=
+  data06_livePositionsStillDoNotReemitTheWholeLibrary FAILURE=
+voice.core.data.regression.DataStoreCorruptionRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+  data03_ioFailureIsNotSilentlyReplacedWithADefaultValue FAILURE=
+  data03_unknownThemeRecoversAndDoesNotBlockFutureSettingsChanges FAILURE=
+  data03_truncatedBooleanRecoversAndCanBePersistedAgain FAILURE=
+  data03_validStoredThemeIsNotReset FAILURE=
+voice.core.data.regression.HistoricalMigrationPathRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  data04_version34OpensThroughTheRealProductionRoomMigrationChain FAILURE=
+  data04_version32MigrationIsActuallyContributedToTheProductionSet FAILURE=
+  data04_version32OpensThroughTheRealProductionRoomMigrationChain FAILURE=
+voice.core.data.regression.LegacyStateUpgradeRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  data01_populatedVersion51StateSurvivesTheRealRoomUpgradeAndReopen FAILURE=
+  data01_version56PreservesBothLegacyStateAndAlreadyMigratedBooks FAILURE=
+voice.core.data.repo.BookRepositoryImplTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.internals.ConvertersTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.internals.internals.DataBaseMigratorTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.internals.internals.migrations.Migration32to34Test {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.internals.internals.migrations.Migration39to40Test {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.internals.internals.migrations.Migration40to41Test {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.internals.internals.migrations.Migration60CollisionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.internals.RecentBookSearchTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.RemoteUrlMigrationShelfRegressionTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.data.repo.RemoteUrlMigrationTest {'tests': '1', 'failures': '0', 'errors': '0'}
+
+JVM round6-main-fixed-scanner-full-08-junit {'tests': 133, 'failures': 0, 'errors': 0}
+voice.core.scanner.AnalysisPermitsTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.scanner.BookParserTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ChapterParserRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ChapterParserTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.scanner.CloudFilenameImportTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.scanner.CoverFailureRegressionTest {'tests': '6', 'failures': '0', 'errors': '0'}
+  SET03_failedDatabaseCommitKeepsOldCoverAndCleansStaging FAILURE=
+  SET03_successfulSaveCommitsTheImageBeforeRemovingTheOldCover FAILURE=
+  SCN12_transientEmbeddedCoverIoFailureIsRetriedWithoutChangingFileMetadata FAILURE=
+  SET03_outputIoFailureKeepsTheOldCoverAndItsMarkers FAILURE=
+  SET03_encoderReturningFalseCannotPublishAnEmptyCover FAILURE=
+  SCN12_legacyNoArtMarkerDoesNotSuppressRecoveredEmbeddedCover FAILURE=
+voice.core.scanner.CoverSaverTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.scanner.CoverScannerTest {'tests': '12', 'failures': '0', 'errors': '0'}
+voice.core.scanner.FilenameOnlyMetadataTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MatroskaChapterTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MatroskaCoverExtractorTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MatroskaRemoteRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  SCN11_authenticatedRemoteMatroskaRetainsLocalChaptersAndTags FAILURE=
+  SCN11_authenticatedRemoteMatroskaRetainsLocalEmbeddedCover FAILURE=
+voice.core.scanner.MediaAnalyzerTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MediaScannerConcurrencyRegressionTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  DATA02_scanCannotOverwriteANewerPersistedPlaybackPosition FAILURE=
+voice.core.scanner.MediaScannerTest {'tests': '24', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MediaScanTriggerTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.scanner.mp4.Mp4ChpaterExtractorOutputTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.scanner.mp4.Mp4RegressionTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.scanner.mp4.visitor.IlstVisitorTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.scanner.mp4.visitor.SttsVisitorTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ParseVorbisDurationTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.core.scanner.RemoteCoverFinderTest {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ScannerIoCancellationRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ScannerRegistrationRegressionTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  SCN04_partialLostPermissionCannotDeactivateAStillRegisteredBook FAILURE=
+voice.core.scanner.ScanProgressReporterTest {'tests': '8', 'failures': '0', 'errors': '0'}
+
+JVM round6-main-fixed-scanner-webdav-data-01-junit {'tests': 71, 'failures': 1, 'errors': 0}
+voice.core.scanner.ChapterParserRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.scanner.CoverFailureRegressionTest {'tests': '6', 'failures': '0', 'errors': '0'}
+  SET03_failedDatabaseCommitKeepsOldCoverAndCleansStaging FAILURE=
+  SET03_successfulSaveCommitsTheImageBeforeRemovingTheOldCover FAILURE=
+  SCN12_transientEmbeddedCoverIoFailureIsRetriedWithoutChangingFileMetadata FAILURE=
+  SET03_outputIoFailureKeepsTheOldCoverAndItsMarkers FAILURE=
+  SET03_encoderReturningFalseCannotPublishAnEmptyCover FAILURE=
+  SCN12_legacyNoArtMarkerDoesNotSuppressRecoveredEmbeddedCover FAILURE=
+voice.core.scanner.MatroskaRemoteRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  SCN11_authenticatedRemoteMatroskaRetainsLocalChaptersAndTags FAILURE=
+  SCN11_authenticatedRemoteMatroskaRetainsLocalEmbeddedCover FAILURE=
+voice.core.scanner.MediaAnalyzerTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.core.scanner.MediaScannerConcurrencyRegressionTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  DATA02_scanCannotOverwriteANewerPersistedPlaybackPosition FAILURE=
+voice.core.scanner.MediaScannerTest {'tests': '24', 'failures': '1', 'errors': '0'}
+  storesChaptersWhileScanning FAILURE=java.lang.AssertionError: 
+assertTrue(after.chapters.size > before.chapters.size)
+           |     |        |    | |      |        |
+           |     |        20   | |      |        20
+           |     |             | |      [ChapterId(value=file:///
+voice.core.scanner.mp4.Mp4RegressionTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ScannerIoCancellationRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.scanner.ScannerRegistrationRegressionTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  SCN04_partialLostPermissionCannotDeactivateAStillRegisteredBook FAILURE=
+voice.core.documentfile.SafFailureRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.data.regression.BookContentConcurrencyRegressionTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  data02_activityReconciliationCannotOverwriteAConcurrentPersistedPosition FAILURE=
+voice.core.data.regression.BookmarkIdentityRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+  data07_sharedChapterDoesNotMakeAnotherBooksBookmarkVisible FAILURE=
+  data05_anExplicitEmptySuccessMappingCannotWriteBookmarksForAnUnrestoredBook FAILURE=
+  data05_restoreUsesTheSuccessfulBookMappingWhenBothNasPathsAreIdentical FAILURE=
+  data07_anotherBooksBookmarkCannotSuppressRestorationOrSelectedBackup FAILURE=
+voice.core.data.regression.BookRepositoryObservationRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  data06_aContinuousLibraryCollectorObservesChapterOnlyChanges FAILURE=
+  data06_livePositionsStillDoNotReemitTheWholeLibrary FAILURE=
+voice.core.data.regression.DataStoreCorruptionRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+  data03_ioFailureIsNotSilentlyReplacedWithADefaultValue FAILURE=
+  data03_unknownThemeRecoversAndDoesNotBlockFutureSettingsChanges FAILURE=
+  data03_truncatedBooleanRecoversAndCanBePersistedAgain FAILURE=
+  data03_validStoredThemeIsNotReset FAILURE=
+voice.core.data.regression.HistoricalMigrationPathRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  data04_version34OpensThroughTheRealProductionRoomMigrationChain FAILURE=
+  data04_version32MigrationIsActuallyContributedToTheProductionSet FAILURE=
+  data04_version32OpensThroughTheRealProductionRoomMigrationChain FAILURE=
+voice.core.data.regression.LegacyStateUpgradeRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  data01_populatedVersion51StateSurvivesTheRealRoomUpgradeAndReopen FAILURE=
+  data01_version56PreservesBothLegacyStateAndAlreadyMigratedBooks FAILURE=
+
+JVM round6-main-fixed-webdav-full-module-04-junit {'tests': 195, 'failures': 0, 'errors': 0}
+voice.core.webdav.BackupImportGuardTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.webdav.MultiStatusParserTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavAtomicBackupTest {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavAutoBackupRunnerTest {'tests': '24', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavBackupDeleteTest {'tests': '29', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavBackupServiceTest {'tests': '55', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavCacheEvictorTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavCancellationRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavClientTest {'tests': '17', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavDocumentFileTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavDocumentFileTransportTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavMultiStatusRegressionTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavPlaybackCacheRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavPlaybackCacheTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavRemoteBookSourcesTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavServerTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavSourceRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavStoreRecoveryTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.webdav.WebDavTransportRegressionTest {'tests': '9', 'failures': '0', 'errors': '0'}
+
+JVM round6-main-fixed-webdav-ui-update-03-junit {'tests': 23, 'failures': 0, 'errors': 0}
+voice.features.webdav.WebDavBackupFolderRegressionTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavBrowseNavigationRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavCacheUsageRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavServersRegressionTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.update.UpdateNotifierCacheTest {'tests': '3', 'failures': '0', 'errors': '0'}
+
+JVM round6-pb07-ext02-fixed-focused-21-junit {'tests': 22, 'failures': 1, 'errors': 0}
+voice.core.playback.player.PlaybackPausedOnlineRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  PB07 prepared ExoPlayer loads a paused replacement without another prepare as a control FAILURE=
+  PB07 a playback request still prepares the selected online book after reuse FAILURE=
+  PB07 paused online chapter choice cannot inherit preparation from the previous book FAILURE=
+voice.core.extension.ExtensionInstallCommitRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  EXT02_failedRegistryCommitPreservesTheRegisteredScript FAILURE=
+voice.core.extension.ExtensionStartupRecoveryTest {'tests': '17', 'failures': '1', 'errors': '0'}
+  EXT02_recoveryCanResumeAfterBackupRenameBeforeJournalRemoval FAILURE=
+  EXT02_firstRegistrySubscriptionRestoresLastCommittedPackage FAILURE=
+  EXT02_firstRenameInterruptionRestoresTheBackupBeforePublishingRegistry FAILURE=
+  EXT02_ambiguousLegacySameManifestKeepsBothCopiesInsteadOfGuessing FAILURE=
+  EXT02_mismatchedBackupKeepsAllFilesAndFailsFirstSubscription FAILURE=
+  EXT02_partialTransactionPublicationCannotSwitchOrReplaceOriginalFiles FAILURE=
+  EXT02_cleanupFailureAfterRegistryCommitNeverRollsBackTheCommittedFiles FAILURE=kotlin.reflect.jvm.internal.KotlinReflectionInternalError: Function 'deleteRecursively' (JVM signature: deleteRecursively(Ljava/io/File;)Z) not resolved in file class kotlin.io.FilesKt: no members found
+  EXT02_recoveryCanResumeAfterRemovingCandidateBeforeRestoringBackup FAILURE=
+  EXT02_committedRegistryKeepsNewFilesAndCleansItsRemainingBackup FAILURE=
+  EXT02_installGenerationsIncreaseEvenWhenTheStoredTimestampIsInTheFuture FAILURE=
+  EXT02_identicalManifestAndScriptPathStillRollBackUncommittedContent FAILURE=
+  EXT02_mutationRecoversPendingFilesBeforeChangingSourceSettings FAILURE=
+  EXT02_legacyInterruptedVersionChangeRestoresTheRegisteredBackup FAILURE=
+  EXT02_corruptJournalDoesNotDiscardTheOnlyRegisteredBackup FAILURE=
+  EXT02_publishedTransactionBeforeAnyRenameKeepsTheOriginalFiles FAILURE=
+  EXT02_firstInstallWithoutARegistryCommitRemovesOnlyItsUnregisteredCandidate FAILURE=
+  EXT02_identicalManifestKeepsReplacementAfterItsGenerationWasCommitted FAILURE=
+
+JVM round6-pb07-real-exo-before-20-junit {'tests': 3, 'failures': 1, 'errors': 0}
+voice.core.playback.player.PlaybackPausedOnlineRegressionTest {'tests': '3', 'failures': '1', 'errors': '0'}
+  PB07 prepared ExoPlayer loads a paused replacement without another prepare as a control FAILURE=
+  PB07 a playback request still prepares the selected online book after reuse FAILURE=
+  PB07 paused online chapter choice cannot inherit preparation from the previous book FAILURE=java.lang.AssertionError: PB07 saved c1 must never enter the real loading pipeline while selecting c37: [ChapterId(value=file:///pb07-prepared/local/one.wav), ChapterId(value=online://play?s=PBPrepared&b=saved&c=c1), ChapterId(value=online://play?s=P
+
+JVM round6-playback-documentfile-full-22-junit {'tests': 172, 'failures': 0, 'errors': 0}
+voice.core.playback.BookmarkPositionSnapshotRegressionTest {'tests': '6', 'failures': '0', 'errors': '0'}
+  PUI07 another book cannot supply a bookmark position FAILURE=
+  PUI07 metadata loading cannot move the position captured for a bookmark FAILURE=
+  PUI07 a removed chapter cannot enter the bookmark snapshot FAILURE=
+  PUI07 no live session falls back to the persisted book FAILURE=
+  PUI07 an unavailable live position cannot enter the bookmark snapshot FAILURE=
+  PUI07 explicit bookmark snapshot overlays live position with persistence experiment disabled FAILURE=
+voice.core.playback.CurrentBookResolverTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.playback.PlaybackControllerRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  PB06 an exceptionally completed connection is replaced by a new build FAILURE=
+  PB06 a cancelled connection is replaced by a new build FAILURE=
+  PB06 a disconnected successful connection remains a healthy recovery control FAILURE=
+voice.core.playback.player.ChapterDurationHealTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.playback.player.DurationInconsistenciesUpdaterTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.playback.player.OnlineChapterRefOfTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.playback.player.OnlinePlaybackChainTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.playback.player.PlaybackPausedOnlineRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  PB07 prepared ExoPlayer loads a paused replacement without another prepare as a control FAILURE=
+  PB07 a playback request still prepares the selected online book after reuse FAILURE=
+  PB07 paused online chapter choice cannot inherit preparation from the previous book FAILURE=
+voice.core.playback.player.PlaybackVoicePlayerRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  PB04 a playable chapter mark installs its book and target position FAILURE=
+  PB05 delayed pause rewind does not seek a newly selected book FAILURE=
+  PB07 choosing chapter 37 while paused does not spend a resolve on saved chapter 1 FAILURE=
+voice.core.playback.player.PreloadFailurePolicyTest {'tests': '15', 'failures': '0', 'errors': '0'}
+voice.core.playback.player.PreloadPolicyTest {'tests': '12', 'failures': '0', 'errors': '0'}
+voice.core.playback.player.SkipIntroOutroTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.playback.player.VoicePlayerTest {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.core.playback.PlayerControllerPlayPauseTest {'tests': '12', 'failures': '0', 'errors': '0'}
+voice.core.playback.PlayerControllerTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.playback.playstate.MeasuredStreamDurationTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.playback.playstate.OnlinePositionFlushRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+  OL12 forced position update waits for the single book durable flush FAILURE=
+  OL12 failed forced persistence remains visible to its caller FAILURE=
+  OL12 ordinary ticks do not force catalog persistence FAILURE=
+voice.core.playback.playstate.PlayStateDelegatingListenerTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.playback.prefetch.PlaybackPrefetchRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  PB08 switching books closes the old writer before starting the next book FAILURE=
+  PB08 disabling prefetch closes the active blocking cache writer FAILURE=
+voice.core.playback.prefetch.PrefetchSchedulerTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.core.playback.session.OnlineHlsFactoryContextRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  PB02 a rebuilt HTTP playlist retains canonical chapter factory context FAILURE=
+  OL10 each real HLS factory keeps its canonical chapter on a shared CDN FAILURE=
+voice.core.playback.session.OnlineHlsMediaSourceFactoryTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.core.playback.session.OnlineSourceLoadErrorHandlingPolicyTest {'tests': '10', 'failures': '0', 'errors': '0'}
+voice.core.playback.session.PlaybackItemsTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.playback.session.PlaybackServiceReleaseMechanismTest {'tests': '2', 'failures': '0', 'errors': '0'}
+  PB01 background persistence completion lets the release main queue continue FAILURE=
+  PB01 inline persistence is a healthy release control FAILURE=
+voice.core.playback.session.PlaybackServiceTeardownRegressionTest {'tests': '6', 'failures': '0', 'errors': '0'}
+  PB01 cleanup failures do not skip later resources or playback scope cancellation FAILURE=
+  PB01 release returns before persistence and frees resources after it finishes FAILURE=
+  PB01 persistence failure still releases every resource FAILURE=
+  PB01 cancelling the playback scope does not abandon the final save FAILURE=
+  PB01 repeated release cannot duplicate a pending or completed teardown FAILURE=
+  PB01 a cancelled persistence operation still releases every resource FAILURE=
+voice.core.playback.session.PlaybackSessionRegressionTest {'tests': '6', 'failures': '0', 'errors': '0'}
+  PB03 appending chapters is a healthy synchronization control FAILURE=
+  PB03 equal size chapter reorder updates the queue FAILURE=
+  PB02 a rebuilt online HLS item keeps its dedicated data source FAILURE=
+  PB03 equal size chapter replacement updates the queue FAILURE=
+  PB09 unknown online duration is not a thirty minute hard clip FAILURE=
+  PB03 unchanged chapters do not rebuild the queue FAILURE=
+voice.core.playback.session.PlaylistIdentityTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.playback.session.search.BookSearchHandlerTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.documentfile.NameWithoutExtensionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.documentfile.SafFailureRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+
+JVM round6-shelf-store-focused-23-junit {'tests': 11, 'failures': 0, 'errors': 0}
+voice.features.bookOverview.collections.model.ShelfCollectionsStoreTest {'tests': '11', 'failures': '0', 'errors': '0'}
+
+JVM round6-voice-unit-continue-29-junit {'tests': 480, 'failures': 5, 'errors': 0, 'skipped': 0}
+voice.core.data.backup.SettingsBackupContributorTest {'tests': '10', 'failures': '0', 'errors': '0'}
+voice.core.data.BookComparatorTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.data.BookIdTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.data.BookTest {'tests': '16', 'failures': '0', 'errors': '0'}
+voice.core.data.ChapterTest {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.core.data.folders.LegacyFolderExpanderTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.data.SqlStatementSplitterTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.sleeptimer.AutoEnableSleepTimerMinimalTest {'tests': '2', 'failures': '1', 'errors': '0'}
+  enables when playing and in time window FAILURE=java.lang.AssertionError: Verification failed: call 1 of 1: SleepTimer(#6).enable(eq(TimedWithDefault))) was not called.
+
+Calls to same mock:
+1) SleepTimer(#6).getState()
+
+
+Stack traces:
+1)                                                   io.mockk.i
+voice.core.sleeptimer.AutoEnableSleepTimerZoneRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+  SV02_sameInitializerDoesNotEnableAtNewDayTimeZone FAILURE=
+  controlSV02_disabledPreferenceDoesNotEnableAtNight FAILURE=
+  controlSV02_sameNightZoneEnablesOnlyAfterLifecycleAndPlay FAILURE=
+  SV02_sameInitializerUsesNewNightTimeZoneOnTheNextPlay FAILURE=
+voice.core.sleeptimer.impl.SleepTimerImplTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.sleeptimer.IsTimeInRangeTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.tianyi.TianyiDriveListingRegressionTest {'tests': '5', 'failures': '1', 'errors': '0'}
+  shortPageCannotSilentlyCompleteAnAdvertisedLargerListing FAILURE=java.lang.AssertionError: The supplied total requires completion or explicit rejection, not one successful entry
+assertEquals(101, listing.entries.size, "The supplied total requires completion or explicit rejection, not one successful entry")
+       
+voice.core.tianyi.TianyiDriveProviderTest {'tests': '10', 'failures': '0', 'errors': '0'}
+voice.core.update.AnnouncementCheckerTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.update.ReleaseNotesFormatterTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.update.UpdateCheckerParseTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.update.UpdateNotifierCacheTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.BookOverviewCategoryTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfCollectionBooksTest {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfCollectionCoversTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfCollectionNamesTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfCollectionsBackupTest {'tests': '11', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfCollectionsBatchDeleteTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfCollectionsOrganizeTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfCollectionsStoreTest {'tests': '11', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfFolderImportTest {'tests': '10', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfFolderMembershipTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfRemoteUrlMigrationTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfSectionFillTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfTileOrderBackupRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.model.ShelfTilesTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.ui.ShelfAddBooksDialogRestorationTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.ui.ShelfAddBooksPendingTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.ui.ShelfCollectionsUiTest {'tests': '25', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.ui.ShelfFolderDialogStateTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.ui.ShelfFolderDragStateTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.ui.ShelfFolderNavigationTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.collections.ui.ShelfLibraryWorkflowTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.deleteBook.SlowSafDeletionRegressionTest {'tests': '2', 'failures': '2', 'errors': '0'}
+  healthySafDeletionQueriesDeletesAndDeactivatesTheBook FAILURE=java.lang.AssertionError: Healthy prerequisite: the actual SAF adapter must resolve the controlled document
+assertTrue(document.exists(), "Healthy prerequisite: the actual SAF adapter must resolve the controlled document")
+           |        |
+     
+  slowSafDeletionDoesNotRunOnTheInjectedMainThread FAILURE=java.lang.AssertionError: Healthy prerequisite: the actual SAF adapter must resolve the controlled document
+assertTrue(document.exists(), "Healthy prerequisite: the actual SAF adapter must resolve the controlled document")
+           |        |
+     
+voice.features.bookOverview.onlineActions.CacheFailureTitleTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.overview.BookOverviewBooksLoadedTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.overview.BookOverviewUnknownDurationRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.overview.BookOverviewViewModelTest {'tests': '16', 'failures': '1', 'errors': '0'}
+  online books render immediately and merge their chapter durations FAILURE=org.junit.ComparisonFailure: 
+assertEquals("30:00", initialItemState.value.remainingTime)
+                      |                |     |
+                      |                |     "--"
+                      |                BookOverviewItemViewStat
+voice.features.bookOverview.overview.BookProgressTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.paging.PagedListTest {'tests': '10', 'failures': '0', 'errors': '0'}
+voice.features.bookOverview.search.OnlineSearchRegressionTest {'tests': '11', 'failures': '0', 'errors': '0'}
+  bsh05AnIdentityRepeatedWithNewMetadataStillRendersOneBook FAILURE=
+  bsh05ExactDuplicateSearchIdentitiesRenderOnceWithoutALazyKeyCrash FAILURE=
+  bsh07DetailsChoiceReachesTheControllerThroughTheRealViewModelCallback FAILURE=
+  bsh07AControllerFailureWithdrawsOnlyItsOwnChoiceAndDoesNotNavigate FAILURE=
+  bsh04ReAddingAfterDetailsRemovalKeepsTheBookOnTheMainShelf FAILURE=
+  bsh07SelectingTheCurrentChapterStartsAtZeroDespiteItsOldTick FAILURE=
+  bsh07APreviousChapterTickDoesNotEraseTheExplicitDetailsChoice FAILURE=
+  bsh07ANewerClickCancelsTheOlderPreparationWithoutClearingTheNewChoice FAILURE=
+  bsh05DifferentBookIdsWithCollidingConcatenatedKeysBothRender FAILURE=
+  bsh04RemovingInTheActualDetailsDialogDropsFolderMembership FAILURE=
+voice.features.bookOverview.views.ShelfActionVisibilityTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.features.cover.api.CoverApiTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.features.folderPicker.addcontent.AddContentImportRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.features.folderPicker.folderPicker.FolderPickerViewModelTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.features.playbackScreen.batteryOptimization.BatteryOptimizationTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.features.playbackScreen.BookPlayViewModelTest {'tests': '23', 'failures': '0', 'errors': '0'}
+voice.features.playbackScreen.ChapterRangesTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.features.playbackScreen.PlaybackBarDurationTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.playbackScreen.PlayerUiViewModelRegressionTest {'tests': '5', 'failures': '0', 'errors': '0'}
+  PUI02 a paused online book remains a healthy no loading control FAILURE=
+  PUI02 resolved online buffering shows the waiting ring after its grace period FAILURE=
+  PUI02 buffering with a nonempty live snapshot keeps the pause action available FAILURE=
+  PUI07 quick bookmark uses the position already shown by the real view model FAILURE=
+  PUI07 experimental live overlay is a healthy bookmark position control FAILURE=
+voice.features.playbackScreen.SourceErrorDialogTextTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.review.AskForReviewDialogSemanticsTest {'tests': '4', 'failures': '0', 'errors': '0'}
+  SHUI03_eachRatingHasAnAccessibleNameRoleAndSelection FAILURE=
+  controlSHUI03_existingVisualInputsAlreadySubmitTheChosenRating FAILURE=
+  controlSHUI03_denyDoesNotSubmitDefaultRating FAILURE=
+  SHUI03_accessibleSelectionUpdatesStateAndSubmitsThatRating FAILURE=
+voice.features.review.ShouldShowReviewDialogTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.features.settings.SettingsViewModelTest {'tests': '10', 'failures': '0', 'errors': '0'}
+voice.features.settings.views.sleeptimer.LocalTimeFormatterTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.features.support.SupportViewModelTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.features.support.KoFiSupportBackendTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.features.support.PlayUnavailableSupportBackendTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.features.webdav.AutoBackupBookSelectionTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.features.webdav.RestoreBackupTimeTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavBackupCleanupTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavBackupFolderRegressionTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavBackupMessageTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavBackupSafetyTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavBackupViewModelTest {'tests': '40', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavBrowseNavigationRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavBrowseViewModelTest {'tests': '12', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavCacheUsageRegressionTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.features.webdav.WebDavServersRegressionTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.features.widget.WidgetRegressionTest {'tests': '10', 'failures': '0', 'errors': '0'}
+  pui04_pausedSameChapterSeekRefreshesRenderedProgress FAILURE=
+  pui03_regularReapplyRestoresPlaybackControls FAILURE=
+  pui03_compactReapplyRestoresPlaybackControls FAILURE=
+  pui05_optionsBroadcastOwnsRenderingUntilSubmitted FAILURE=
+  pui05_updateBroadcastOwnsRenderingUntilSubmitted FAILURE=
+
+JVM round6-voice-unit-full-28-junit {'tests': 346, 'failures': 1, 'errors': 0, 'skipped': 0}
+voice.app.features.NavEntryResolverTest {'tests': '1', 'failures': '0', 'errors': '0'}
+voice.app.misc.FormatTimeKtTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.app.navigation.StartDestinationProviderTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.autobackup.AutoBackupPolicyTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.core.autobackup.AutoBackupWorkSchedulerTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.baidu.BaiduDriveIdentityRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.baidu.BaiduDriveProviderTest {'tests': '11', 'failures': '0', 'errors': '0'}
+voice.core.cloudDrive.CloudDriveDataSourceTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.cloudDrive.CloudDriveLibraryTest {'tests': '11', 'failures': '0', 'errors': '0'}
+voice.core.cloudDrive.CloudDrivePlaybackTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.cloudDrive.CloudDriveRefreshRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.common.comparator.NaturalOrderComparatorTest {'tests': '12', 'failures': '0', 'errors': '0'}
+voice.core.common.PlaybackIoGateTest {'tests': '2', 'failures': '0', 'errors': '0'}
+voice.core.online.AutoCacheBudgetTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.online.BookRunGateTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.online.CaptchaExtractorTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineAutoCacheIndexTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineAutoPrefetcherTest {'tests': '12', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineBookCacheManagerTest {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineCacheLifecycleRegressionTest {'tests': '5', 'failures': '0', 'errors': '0'}
+  ol09WifiOnlyIsRecheckedAfterTheFirstChapterAndItsInterval FAILURE=
+  ol06AppStartResumesAnExtensionJobWhenTheServerSwitchIsOff FAILURE=
+  ol09DisablingPrefetchDuringTheIntervalStopsTheRemainingChapter FAILURE=
+  ol07RemovingTheShelfEntryDoesNotLeaveItsCachedAudioBehind FAILURE=
+  ol08ManualCachingPromotesAnExistingPrefetchedChapterBeforeAutoCleanup FAILURE=
+voice.core.online.OnlineCachePathRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineCachePublicationRegressionTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineCatalogRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+  ol05RestoredPositionWinsOverThisCatalogsPreviousSession FAILURE=
+  ol12BackupIncludesTheLatestPositionInsideThePersistenceThrottleWindow FAILURE=
+  ol04RefreshRetainsAPositionCommittedWhileTheSourceWasLoading FAILURE=
+  ol04RemovingTheOldChapterDoesNotClearANewerSurvivingPosition FAILURE=
+voice.core.online.OnlineChapterFileCacheTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineChapterStoreTest {'tests': '8', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineCoverStoreTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineHlsContextRegressionTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineHlsSessionRegressionTest {'tests': '1', 'failures': '0', 'errors': '0'}
+  ol10ASecondPlaylistKeepsItsOwnHeadersOnItsCrossDomainSegments FAILURE=
+voice.core.online.OnlineHlsStreamsTest {'tests': '5', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineNetworkBoundaryRegressionTest {'tests': '7', 'failures': '0', 'errors': '0'}
+  ol01AnEmptyConfiguredBaseNeverAuthorizesAProgressiveRequest FAILURE=
+  ol01ExplicitSourceAuthorizationStillOverridesTheServerBearer FAILURE=
+  ol01ChangingTheSchemeDoesNotAuthorizeTheSameHostAndPort FAILURE=
+  ol03AnIgnoredRangeClampsTheRequestedWindowAtEof FAILURE=
+  ol03AnIgnoredRangeAtEofIsEmptyAndPastEofFailsBeforeReadingAudio FAILURE=
+  ol01ASameOriginDownloadRetainsBearerAndSourceHeaders FAILURE=
+  ol03AnIgnoredOpenEndedRangeReportsOnlyTheRemainingBytes FAILURE=
+voice.core.online.OnlineNetworkRegressionTest {'tests': '7', 'failures': '0', 'errors': '0'}
+  ol03IgnoredRangeReadsTheRequestedBytesRatherThanTheFileHead FAILURE=
+  ol01SameOriginProgressiveStillAuthenticates FAILURE=
+  ol01DownloaderDoesNotSendBearerToAUserInfoLookalike FAILURE=
+  ol03CorrectPartialResponseDoesNotSkipTheOffsetTwice FAILURE=
+  ol01ProgressiveDoesNotSendBearerToAnotherPortOnTheSameHost FAILURE=
+  ol11CancellingABodyReadFinishesBeforeTheServerSendsTheRest FAILURE=
+  ol11CancellingARequestWaitingForHeadersFinishesBeforeItsReadTimeout FAILURE=
+voice.core.online.OnlinePendingStartRegressionTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlinePlaybackCatalogTest {'tests': '33', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlinePreloadBudgetTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineShelfBackupContributorTest {'tests': '12', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineSourceClientTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineSourceServiceTest {'tests': '9', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineStreamAuthProviderTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineStreamDurationProbeTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineStreamingDataSourceTest {'tests': '6', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineStreamUrlPolicyTest {'tests': '7', 'failures': '0', 'errors': '0'}
+voice.core.online.OnlineUriTest {'tests': '4', 'failures': '0', 'errors': '0'}
+voice.core.online.SplitOnlineChaptersMigrationTest {'tests': '3', 'failures': '0', 'errors': '0'}
+voice.core.quark.QuarkDriveProviderTest {'tests': '13', 'failures': '0', 'errors': '0'}
+voice.core.search.BookSearchTest {'tests': '10', 'failures': '0', 'errors': '0'}
+voice.core.tianyi.TianyiDriveListingRegressionTest {'tests': '5', 'failures': '1', 'errors': '0'}
+  shortPageCannotSilentlyCompleteAnAdvertisedLargerListing FAILURE=java.lang.AssertionError: The supplied total requires completion or explicit rejection, not one successful entry
+assertEquals(101, listing.entries.size, "The supplied total requires completion or explicit rejection, not one successful entry")
+       
+voice.core.tianyi.TianyiDriveProviderTest {'tests': '10', 'failures': '0', 'errors': '0'}
+voice.navigation.DestinationTest {'tests': '27', 'failures': '0', 'errors': '0'}

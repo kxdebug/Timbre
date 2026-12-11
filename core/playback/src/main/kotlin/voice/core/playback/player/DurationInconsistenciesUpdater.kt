@@ -79,7 +79,7 @@ class DurationInconsistenciesUpdater(
             |but the player reported $playerDuration. Updating the chapter now
           """.trimMargin(),
         )
-        chapterRepo.put(chapter.copy(duration = healedDuration))
+        if (!chapterRepo.updateDurationIfPresent(chapter.id, chapter.duration, healedDuration)) return@launch
       } finally {
         endHeal(chapterId)
       }

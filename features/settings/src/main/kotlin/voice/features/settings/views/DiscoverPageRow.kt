@@ -12,7 +12,7 @@ import voice.core.ui.icons.VoiceIcons
 import voice.core.strings.R as StringsR
 
 /**
- * Row directly below "use grid layout": turning it off removes the discover
+ * Switch row inside Discover Settings: turning it off removes the discover
  * page from the shelf swipe, leaving only the library page.
  */
 @Composable

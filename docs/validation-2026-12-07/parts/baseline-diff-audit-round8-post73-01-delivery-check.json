@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-07T08:57:27.023880+00:00",
+  "reportLinksChecked": 30,
+  "brokenLinks": [],
+  "reviewedNonTestFiles": 137,
+  "reviewedHunks": 376,
+  "unreadNonTestFiles": [],
+  "files": [
+    {
+      "path": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73.md",
+      "sha256": "463ba65c236c97f81bab4b48d33dffe67d62db7ee95e01b845dc18897dbe949a",
+      "bytes": 14578
+    },
+    {
+      "path": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73-01-review-ledger.json",
+      "sha256": "147d1f0f7e27825b8f46c8ce9eda265c1fc93dca676795b8b5986750f0941591",
+      "bytes": 190073
+    },
+    {
+      "path": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73-flow-window.md",
+      "sha256": "0150d1f78e8e343e3e69f2d29e507c16b7281ebb6f15f98bec03cce281078064",
+      "bytes": 4088
+    },
+    {
+      "path": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73-01-final-verification.json",
+      "sha256": "bcf4a68a0f881647ea45519e25dcd187f978259b31f22caaebbab1e8ee0fb3ad",
+      "bytes": 4578
+    }
+  ]
+}

@@ -58,7 +58,7 @@ internal constructor(
     val chapters = book.chapters
     return appDb.transaction {
       chapters.runForMaxSqlVariableNumber {
-        dao.allForChapters(it)
+        dao.allForChapters(book.id, it)
       }
     }
   }

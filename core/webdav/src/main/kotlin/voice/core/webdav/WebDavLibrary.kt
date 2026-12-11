@@ -2,13 +2,22 @@ package voice.core.webdav
 
 import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import voice.core.common.RemoteLibraryMutationGate
 import voice.core.data.BookId
 import voice.core.data.normalizeRemoteUrl
+import voice.core.data.repo.RemoteLibraryMutationCoordinator
 import voice.core.data.repo.RemoteUrlMigration
+import voice.core.data.repo.RemoteUrlMigrationIntent
 import voice.core.data.store.CurrentBookStore
 import java.util.UUID
 
@@ -17,34 +26,49 @@ import java.util.UUID
  */
 @SingleIn(AppScope::class)
 @Inject
+@ContributesBinding(AppScope::class)
 public class WebDavLibrary internal constructor(
   @WebDavServersStore private val serversStore: DataStore<List<WebDavServer>>,
   @WebDavBookSourcesStore private val sourcesStore: DataStore<List<WebDavBookSource>>,
   private val secrets: WebDavSecrets,
   private val client: WebDavClient,
   private val resolver: WebDavCredentialResolver,
-  private val playbackCache: WebDavPlaybackCache,
   private val remoteUrlMigration: RemoteUrlMigration,
   @CurrentBookStore private val currentBookStore: DataStore<BookId?>,
-) {
+  private val mutationGate: RemoteLibraryMutationGate,
+) : RemoteLibraryMutationCoordinator {
+
+  /**
+   * Directory listings kept in memory for the life of the process.
+   *
+   * Walking a folder with thousands of entries costs a round trip per visit,
+   * and going back into the same folder is the common case. Nothing is written
+   * to disk: closing the app drops the whole cache.
+   */
+  private val listedFolders = object : LinkedHashMap<String, List<WebDavResource>>(16, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<WebDavResource>>): Boolean {
+      return size > LISTED_FOLDER_LIMIT
+    }
+  }
+  private val listedFolderGate = Mutex()
+
+  public suspend fun recoverPendingMigrations() {
+    mutationGate.withLock { drainPendingMigrationsLocked() }
+  }
+
+  /** Runs local writes against one address snapshot after forward recovery. */
+  public override suspend fun <T> withStableLibrary(block: suspend () -> T): T = mutationGate.withLock {
+    drainPendingMigrationsLocked()
+    block()
+  }
 
   public fun servers(): Flow<List<WebDavServer>> {
     return serversStore.data
   }
 
+  /** Persisted mappings, including legacy SingleBook directories and audio-file entries. */
   public fun bookSources(): Flow<List<WebDavBookSource>> {
     return sourcesStore.data
-  }
-
-  /** Total size of the playback cache in bytes. */
-  public fun cachedBytes(): Long {
-    return playbackCache.cachedBytes()
-  }
-
-  public suspend fun clearCache() {
-    // a failing cache must never take the settings screen down with it
-    runCatching { playbackCache.clear() }
-      .onFailure { voice.core.logging.api.Logger.w(it, "Could not clear the webdav cache") }
   }
 
   public suspend fun server(serverId: String): WebDavServer? {
@@ -63,57 +87,110 @@ public class WebDavLibrary internal constructor(
     trustAllCertificates: Boolean,
     existingId: String? = null,
   ) {
-    val normalized = normalizeBaseUrl(baseUrl)
-    val id = existingId ?: UUID.randomUUID().toString()
-    val existing = serversStore.data.first().firstOrNull { it.id == id }
-    val encryptedPassword = if (password.isNullOrBlank()) {
-      existing?.encryptedPassword
-        ?: throw IllegalArgumentException("A password is required for a new server")
-    } else {
-      secrets.encrypt(password)
-    }
-    val server = WebDavServer(
-      id = id,
-      name = name.ifBlank { normalized },
-      baseUrl = normalized,
-      username = username,
-      encryptedPassword = encryptedPassword,
-      trustAllCertificates = trustAllCertificates,
-    )
-
-    val oldPrefix = existing?.baseUrl
-    if (oldPrefix != null && oldPrefix != normalized) {
-      // The Room rewrite is deliberately completed before the new server
-      // address is published. A failed migration therefore leaves both the
-      // server config and all progress pointing at the old, working prefix.
-      remoteUrlMigration.migrate(oldPrefix, normalized)
-      playbackCache.removeByPrefix(oldPrefix)
-      rewriteRegisteredSources(id, oldPrefix, normalized)
-      currentBookStore.updateData { current ->
-        current?.let { BookId(rewriteUrlPrefix(it.value, oldPrefix, normalized)) }
+    mutationGate.withLock {
+      val normalized = normalizeBaseUrl(baseUrl)
+      val id = existingId ?: UUID.randomUUID().toString()
+      drainPendingMigrationsLocked(id)
+      val existing = server(id)
+      val oldPrefix = existing?.baseUrl
+      val addressChanged = oldPrefix?.trim()?.trimEnd('/') != normalized
+      if (addressChanged) {
+        requireUnsharedPrefixesLocked(id, listOfNotNull(oldPrefix, normalized))
+      }
+      val encryptedPassword = if (password.isNullOrBlank()) {
+        existing?.encryptedPassword
+          ?: throw IllegalArgumentException("A password is required for a new server")
+      } else {
+        secrets.encrypt(password)
+      }
+      val target = WebDavServer(
+        id = id,
+        name = name.ifBlank { normalized },
+        baseUrl = normalized,
+        username = username,
+        encryptedPassword = encryptedPassword,
+        trustAllCertificates = trustAllCertificates,
+      )
+      if (oldPrefix != null && addressChanged) {
+        val intent = RemoteUrlMigrationIntent(
+          opId = UUID.randomUUID().toString(),
+          ownerId = id,
+          oldPrefix = oldPrefix,
+          newPrefix = normalized,
+          opaqueTargetConfig = Json.encodeToString(WebDavServer.serializer(), target),
+        )
+        remoteUrlMigration.commit(intent)
+        completeMigrationLocked(intent)
+      } else {
+        publishServerLocked(target)
       }
     }
-
-    serversStore.updateData { servers ->
-      servers.filterNot { it.id == id } + server
-    }
-    resolver.invalidate()
-    // Listings are keyed per server: credentials or the url may have changed,
-    // so entries cached under this server must not be served anymore.
-    client.invalidateListingsForServer(id)
   }
 
   /** Removes the server and all book registrations that point into it. */
   public suspend fun deleteServer(id: String) {
-    val server = server(id)
-    serversStore.updateData { servers -> servers.filterNot { it.id == id } }
-    sourcesStore.updateData { sources -> sources.filterNot { it.serverId == id } }
-    resolver.invalidate()
-    client.invalidateListingsForServer(id)
-    server?.let {
-      runCatching { playbackCache.removeByPrefix(it.baseUrl) }
-        .onFailure { e -> voice.core.logging.api.Logger.w(e, "Could not clear the webdav cache prefix") }
+    mutationGate.withLock<Unit> {
+      drainPendingMigrationsLocked(id)
+      val removed = server(id)
+      serversStore.updateData { servers -> servers.filterNot { it.id == id } }
+      sourcesStore.updateData { sources -> sources.filterNot { it.serverId == id } }
+      resolver.invalidate()
+      if (removed != null) {
+        client.invalidateListingsForServer(removed)
+      } else {
+        client.invalidateListingsForServer(id)
+      }
     }
+  }
+
+  private suspend fun drainPendingMigrationsLocked(ownerId: String? = null) {
+    for (intent in remoteUrlMigration.pending(ownerId)) {
+      completeMigrationLocked(intent)
+    }
+  }
+
+  private suspend fun requireUnsharedPrefixesLocked(
+    ownerId: String,
+    prefixes: List<String>,
+  ) {
+    val otherRoots = serversStore.data.first().filterNot { it.id == ownerId }.map { it.baseUrl }
+    val otherPendingRoots = remoteUrlMigration.pending().filterNot { it.ownerId == ownerId }
+      .flatMap { listOf(it.oldPrefix, it.newPrefix) }
+    val protectedRoots = (otherRoots + otherPendingRoots).map { it.trim().trimEnd('/') }
+    require(
+      prefixes.none { prefix ->
+        val normalized = prefix.trim().trimEnd('/')
+        protectedRoots.any { other -> normalized.belongsToPrefix(other) || other.belongsToPrefix(normalized) }
+      },
+    ) { "WebDAV address overlaps another server or a pending migration" }
+  }
+
+  private suspend fun completeMigrationLocked(intent: RemoteUrlMigrationIntent) {
+    val target = runCatching {
+      Json.decodeFromString(WebDavServer.serializer(), intent.opaqueTargetConfig)
+    }.getOrElse { throw IllegalStateException("Saved WebDAV migration target is invalid") }
+    check(target.id == intent.ownerId && target.baseUrl == intent.newPrefix) {
+      "Saved WebDAV migration target does not match its owner and prefix"
+    }
+    val existing = checkNotNull(server(intent.ownerId)) {
+      "Cannot recover WebDAV migration because its server no longer exists"
+    }
+    check(existing.baseUrl == intent.oldPrefix || existing == target) {
+      "Cannot recover WebDAV migration over a different server configuration"
+    }
+    remoteUrlMigration.resume(intent)
+    rewriteRegisteredSources(intent.ownerId, intent.oldPrefix, intent.newPrefix)
+    currentBookStore.updateData { current ->
+      current?.let { BookId(rewriteUrlPrefix(it.value, intent.oldPrefix, intent.newPrefix)) }
+    }
+    publishServerLocked(target)
+    remoteUrlMigration.acknowledge(intent)
+  }
+
+  private suspend fun publishServerLocked(server: WebDavServer) {
+    serversStore.updateData { servers -> servers.filterNot { it.id == server.id } + server }
+    resolver.invalidate()
+    client.invalidateListingsForServer(server)
   }
 
   public suspend fun testConnection(
@@ -134,49 +211,79 @@ public class WebDavLibrary internal constructor(
     return client.probe(probeServer, password, normalized)
   }
 
+  public suspend fun testConnectionWithSavedPassword(
+    serverId: String,
+    baseUrl: String,
+    username: String,
+    trustAllCertificates: Boolean,
+  ): WebDavProbeResult {
+    val password = withContext(Dispatchers.IO) {
+      server(serverId)?.let { secrets.decrypt(it.encryptedPassword) }
+    } ?: return WebDavProbeResult.AuthError
+    return testConnection(baseUrl, username, password, trustAllCertificates)
+  }
+
   /** Servers whose password needs to be re-entered (see [WebDavCredentialResolver.undecryptableServerIds]). */
   public fun undecryptableServerIds(): Set<String> = resolver.undecryptableServerIds()
 
+  /**
+   * Lists [url], reusing a listing taken earlier in this process.
+   *
+   * Pass [refresh] when the user asked to try again: the cached copy is dropped
+   * so the next visit sees whatever changed on the server.
+   */
   public suspend fun list(
     serverId: String,
     url: String,
+    refresh: Boolean = false,
   ): List<WebDavResource> {
+    val key = "$serverId|${normalizeRemoteUrl(url)}"
+    if (refresh) listedFolderGate.withLock { listedFolders.remove(key) }
+    listedFolderGate.withLock { listedFolders[key] }?.let { return it }
     val resolved = resolver.byId(serverId) ?: throw WebDavException.Auth(url)
-    return client.list(resolved.server, resolved.password, url)
+    val listed = client.list(resolved.server, resolved.password, url)
+    listedFolderGate.withLock { listedFolders[key] = listed }
+    return listed
   }
 
-  public suspend fun addBook(
+  /** Stores a directory mapping without listing children or registering scanner books. */
+  public suspend fun mapFolder(
     serverId: String,
     url: String,
     displayName: String,
-    mode: WebDavBookSource.Mode,
   ) {
-    val normalizedUrl = normalizeRemoteUrl(url)
-    sourcesStore.updateData { sources ->
-      val updatedSources = sources.map { existing ->
-        if (existing.serverId == serverId && existing.mode == WebDavBookSource.Mode.LibraryRoot) {
-          val newExcluded = existing.excludedUrls.filterNot { normalizeRemoteUrl(it) == normalizedUrl }
-          if (existing.url == normalizedUrl && mode == WebDavBookSource.Mode.LibraryRoot) {
-            existing.copy(excludedUrls = emptyList())
-          } else {
-            existing.copy(excludedUrls = newExcluded)
-          }
-        } else {
-          existing
+    mutationGate.withLock<Unit> {
+      drainPendingMigrationsLocked(serverId)
+      val normalizedUrl = requireCurrentServerUrlLocked(serverId, url)
+      sourcesStore.updateData { sources ->
+        val existing = sources.firstOrNull {
+          it.serverId == serverId && normalizeRemoteUrl(it.url) == normalizedUrl
         }
+        val mapping = existing?.copy(url = normalizedUrl, displayName = displayName, isDirectory = true)
+          ?: WebDavBookSource(serverId, normalizedUrl, displayName, WebDavBookSource.Mode.LibraryRoot, isDirectory = true)
+        sources.filterNot { it.serverId == serverId && normalizeRemoteUrl(it.url) == normalizedUrl } + mapping
       }
-      val source = WebDavBookSource(
-        serverId = serverId,
-        url = normalizedUrl,
-        displayName = displayName,
-        mode = mode,
-      )
-      updatedSources.filterNot { it.url == source.url && it.serverId == source.serverId } + source
     }
   }
 
   public suspend fun removeBookSource(source: WebDavBookSource) {
-    sourcesStore.updateData { sources -> sources - source }
+    mutationGate.withLock<Unit> {
+      drainPendingMigrationsLocked(source.serverId)
+      val url = requireCurrentServerUrlLocked(source.serverId, source.url)
+      sourcesStore.updateData { sources ->
+        sources.filterNot { it.serverId == source.serverId && normalizeRemoteUrl(it.url) == url && it.mode == source.mode }
+      }
+    }
+  }
+
+  private suspend fun requireCurrentServerUrlLocked(
+    serverId: String,
+    url: String,
+  ): String {
+    val current = requireNotNull(server(serverId)) { "WebDAV server no longer exists" }
+    val normalized = normalizeRemoteUrl(url)
+    require(normalized.belongsToPrefix(current.baseUrl)) { "WebDAV source does not belong to the current server address" }
+    return normalized
   }
 
   private suspend fun rewriteRegisteredSources(
@@ -192,6 +299,7 @@ public class WebDavLibrary internal constructor(
           source.copy(
             url = rewriteUrlPrefix(source.url, oldPrefix, newPrefix),
             lastExpandedUrls = source.lastExpandedUrls.map { rewriteUrlPrefix(it, oldPrefix, newPrefix) },
+            excludedUrls = source.excludedUrls.map { rewriteUrlPrefix(it, oldPrefix, newPrefix) },
           )
         }
       }
@@ -199,6 +307,9 @@ public class WebDavLibrary internal constructor(
   }
 
   public companion object {
+
+    /** Folders kept in memory; the oldest visit is dropped past this. */
+    private const val LISTED_FOLDER_LIMIT = 64
 
     public fun normalizeBaseUrl(baseUrl: String): String {
       val trimmed = baseUrl.trim().trimEnd('/')

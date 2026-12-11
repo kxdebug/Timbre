@@ -1,0 +1,472 @@
+[
+  {
+    "path": "AGENTS.md",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/build.gradle.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/proguard.pro",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/androidTest/kotlin/voice/app/SleepTimerIntegrationTest.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/androidTest/kotlin/voice/app/TestApp.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/androidTest/kotlin/voice/app/TestGraph.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/androidTest/kotlin/voice/app/VoiceJUnitRunner.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/AndroidManifest.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/MainActivity.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/Transitions.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/cache/OnlineCacheMeteredPrompt.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/di/AndroidModule.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/di/App.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/di/AppGraph.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/di/ProductionAppGraph.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/misc/AppInfoProviderImpl.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/misc/MainActivityIntentProviderImpl.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/navigation/BottomSheetSceneStrategy.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/navigation/NavEntryResolver.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/kotlin/voice/app/navigation/StartDestinationProvider.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/drawable/ic_launcher.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/drawable/ic_launcher_monochrome.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/drawable/ic_shortcut_play.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/values/colors.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/values/styles.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/xml/automotive_app_desc.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/xml/cover_paths.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/xml/locales_config.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/xml/shortcuts.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/main/res/xml/widget_info.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/test/kotlin/voice/app/features/NavEntryResolverTest.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/test/kotlin/voice/app/misc/FormatTimeKtTest.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "app/src/test/kotlin/voice/app/navigation/StartDestinationProviderTest.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/package.json",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/render/locales.ts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/render/render-icon.ts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/render/render.ts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/render/strings.ts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/styles/feature-graphic.css",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/styles/screenshot.css",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/styles/tokens.css",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/templates/feature-graphic.html",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/templates/phone-screenshot.html",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/templates/tablet-10-screenshot.html",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/templates/tablet-7-screenshot.html",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/src/templates/template.ts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/tsconfig.json",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "artwork/vite.config.ts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "build.gradle.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "compose_stability.conf",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "docs/architecture.md",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "gradle.properties",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "gradle/libs.versions.toml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "gradle/wrapper/gradle-wrapper.properties",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "lint.xml",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "navigation/build.gradle.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "navigation/src/main/kotlin/voice/navigation/BottomSheetNav.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "navigation/src/main/kotlin/voice/navigation/Destination.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "navigation/src/main/kotlin/voice/navigation/NavEntryProvider.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "navigation/src/main/kotlin/voice/navigation/NavigationCommand.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "navigation/src/main/kotlin/voice/navigation/Navigator.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "navigation/src/main/kotlin/voice/navigation/Origin.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "navigation/src/test/kotlin/voice/navigation/DestinationTest.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "plugins/build.gradle.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "plugins/settings.gradle.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "plugins/src/main/kotlin/AppPlugin.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "plugins/src/main/kotlin/ComposePlugin.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "plugins/src/main/kotlin/KtlintPlugin.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "plugins/src/main/kotlin/LibraryPlugin.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "plugins/src/main/kotlin/baseSetup.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "plugins/src/main/kotlin/configureRobolectricSdk.kt",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "samples/_template-rank.js",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "samples/_template.js",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "samples/abts-bili/abts.js",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "samples/abts-bili/manifest.json",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "samples/demo-source/demo.js",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "samples/demo-source/demo_rank.js",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "samples/demo-source/demo_rank.json",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "samples/demo-source/manifest.json",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/check_locale_config.main.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/ci_setup_play_access.sh",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/ci_signing_setup.sh",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/collect_compose_reports.sh",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/determine_release_tag.main.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/generate_artworks.sh",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/generate_material_symbols.sh",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/gradle_bootstrap.sh",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/import_weblate.sh",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/new_module.main.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/pack_jdr.main.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/pack_jdr.py",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/populate_test_files.main.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "scripts/test-backup-restore.sh",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  },
+  {
+    "path": "settings.gradle.kts",
+    "status": "full",
+    "note": "主代理在本次会话通过read完整读取，结合集成调用和构建验证审查；full不等于无缺陷。"
+  }
+]

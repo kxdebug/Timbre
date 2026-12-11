@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import voice.core.data.Book
 import voice.core.data.BookId
+import voice.core.data.PlaybackPosition
 import voice.core.data.repo.BookRepository
 import voice.core.data.store.CurrentBookStore
 import voice.core.initializer.AppInitializer
@@ -44,6 +45,7 @@ class TriggerWidgetOnChange(
     return merge(
       currentBookChanged(),
       bookIdChanged(),
+      pausedPositionChanged(),
       // Every play/pause transition must trigger one refresh, otherwise the
       // button would keep the icon of the previous state after pausing.
       playStateChanged(),
@@ -68,6 +70,18 @@ class TriggerWidgetOnChange(
 
   private fun playStateChanged(): Flow<PlayStateManager.PlayState> {
     return playStateManager.playStateFlow
+  }
+
+  private fun pausedPositionChanged(): Flow<PlaybackPosition> {
+    return playStateChanged().flatMapLatest { state ->
+      if (state == PlayStateManager.PlayState.Paused) {
+        currentBookStore.data.flatMapLatest { id ->
+          if (id == null) emptyFlow() else repo.positionFlow(id)
+        }.filterNotNull().distinctUntilChanged()
+      } else {
+        emptyFlow()
+      }
+    }
   }
 
   private fun currentBookChanged(): Flow<Book> {

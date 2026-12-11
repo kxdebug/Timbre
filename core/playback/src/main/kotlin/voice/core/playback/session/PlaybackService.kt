@@ -6,17 +6,16 @@ import androidx.media3.session.MediaSession
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import voice.core.common.rootGraphAs
 import voice.core.logging.api.Logger
 import voice.core.playback.di.PlaybackGraph
 import voice.core.playback.player.VoicePlayer
 import voice.core.playback.playstate.PositionUpdater
-import voice.core.playback.prefetch.PrefetchScheduler
 
 class PlaybackService : MediaLibraryService() {
 
@@ -38,9 +37,6 @@ class PlaybackService : MediaLibraryService() {
   @Inject
   lateinit var notificationButtonsUpdater: NotificationButtonsUpdater
 
-  @Inject
-  lateinit var prefetchScheduler: PrefetchScheduler
-
   override fun onCreate() {
     super.onCreate()
     rootGraphAs<PlaybackGraph.Provider>()
@@ -49,23 +45,31 @@ class PlaybackService : MediaLibraryService() {
       .inject(this)
     setMediaNotificationProvider(voiceNotificationProvider)
     notificationButtonsUpdater.start()
-    prefetchScheduler.start()
   }
 
+  private var teardownStarted = false
+
   private fun release() {
-    // Must finish the flush before the player is torn down. NonCancellable keeps
-    // a cancelled PlaybackScope from aborting the write; failures are logged so
-    // a stuck Room write cannot skip the rest of the teardown.
-    runBlocking {
-      withContext(NonCancellable) {
+    if (teardownStarted) return
+    teardownStarted = true
+    // Keep the playback dispatcher, but own a fresh parent Job so cancellation
+    // of PlaybackScope cannot abandon the final position write.
+    val releaseScope = CoroutineScope(scope.coroutineContext.minusKey(Job))
+    releaseScope.launch(start = CoroutineStart.UNDISPATCHED) {
+      try {
         runCatching { positionUpdater.flushPositionNow() }
           .onFailure { Logger.w(it, "Could not flush the position on release") }
+      } finally {
+        runCatching { positionUpdater.release() }
+          .onFailure { Logger.w(it, "Could not release the position updater") }
+        runCatching { player.release() }
+          .onFailure { Logger.w(it, "Could not release the player") }
+        runCatching { session.release() }
+          .onFailure { Logger.w(it, "Could not release the media session") }
+        scope.cancel()
+        releaseScope.cancel()
       }
     }
-    positionUpdater.release()
-    player.release()
-    session.release()
-    scope.cancel()
   }
 
   override fun onDestroy() {
@@ -80,9 +84,8 @@ class PlaybackService : MediaLibraryService() {
    */
   override fun onTaskRemoved(rootIntent: Intent?) {
     super.onTaskRemoved(rootIntent)
-    // UNDISPATCHED + NonCancellable: the service is destroyed right after a
-    // swipe-away (cancelling the scope), and the flush would otherwise never
-    // run. The save is a single fast DataStore write on the main thread.
+    // Capture the active item before returning, then let the asynchronous
+    // catalog/Room writes finish even if the playback scope is cancelled.
     scope.launch(start = CoroutineStart.UNDISPATCHED) {
       withContext(NonCancellable) {
         runCatching { positionUpdater.flushPositionNow() }

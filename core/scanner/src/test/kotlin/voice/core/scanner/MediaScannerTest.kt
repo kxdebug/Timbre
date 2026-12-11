@@ -26,8 +26,6 @@ import voice.core.data.toUri
 import voice.core.documentfile.CachedDocumentFile
 import voice.core.documentfile.FileBasedDocumentFactory
 import voice.core.documentfile.FileBasedDocumentFile
-import voice.core.webdav.MemoryDataStore
-import voice.core.webdav.WebDavCredentialResolver
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -38,6 +36,39 @@ import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class MediaScannerTest {
+
+  @Test
+  fun cloudPlaylistsSurviveEmptyScannerRegistrations() = test {
+    val folder = folder("local")
+    audioFile(folder, "1.mp3")
+    scan(FolderType.Root, folder)
+    val cloudId = BookId("cloud://quark/account/folder")
+    val original = bookContentRepo.get(BookId(folder.toUri()))!!
+    bookContentRepo.put(original.copy(id = cloudId, positionInChapter = 123L))
+    scanRaw(emptyMap(), hasRegisteredFolders = false)
+    assertTrue(bookContentRepo.get(cloudId)!!.isActive)
+    assertEquals(123L, bookContentRepo.get(cloudId)!!.positionInChapter)
+    assertEquals(false, bookContentRepo.get(original.id)!!.isActive)
+  }
+
+  @Test
+  fun webDavPlaylistsSurviveIncompleteAndCompleteLocalScans() = test {
+    val folder = folder("local")
+    audioFile(folder, "1.mp3")
+    scan(FolderType.Root, folder)
+    val original = bookContentRepo.get(BookId(folder.toUri()))!!
+    val webDavId = BookId("https://example.com/book")
+    val remote = original.copy(id = webDavId, positionInChapter = 123L)
+    bookContentRepo.put(remote)
+
+    scanRaw(emptyMap(), hasRegisteredFolders = true, deactivateMissingBooks = false)
+    assertEquals(remote, bookContentRepo.get(webDavId))
+    assertTrue(bookContentRepo.get(original.id)!!.isActive)
+
+    scanRaw(emptyMap(), hasRegisteredFolders = false)
+    assertEquals(remote, bookContentRepo.get(webDavId))
+    assertEquals(false, bookContentRepo.get(original.id)!!.isActive)
+  }
 
   @Test
   fun singleFileDeletion() = test {
@@ -332,11 +363,29 @@ class MediaScannerTest {
     // last chapter was analyzed
     val folder = folder("bigBook")
     val files = (1..45).map { audioFile(parent = folder, name = "$it.mp3") }
+    observeCommittedContentUpdates()
 
     scan(FolderType.SingleFolder, folder)
 
-    val stored = storedContents
+    val commits = committedContentUpdates
+    val raw = commits.map { it.content }
+    commits.forEach { commit ->
+      assertEquals(commit.content, commit.cached, "successful update must agree with the repository")
+      assertEquals(commit.content, commit.persisted, "successful update must already be committed in Room")
+    }
+    raw.zipWithNext().forEach { (before, after) ->
+      assertTrue(after.chapters.size >= before.chapters.size, "all committed states must be nondecreasing")
+    }
+    val stored = raw.filterIndexed { index, content -> index == 0 || content != raw[index - 1] }
     assertTrue(stored.size >= 2)
+    listOf(20, 40).forEach { checkpoint ->
+      val commit = kotlin.test.assertNotNull(
+        commits.firstOrNull { it.content.chapters.size == checkpoint },
+        "Room must receive the $checkpoint-chapter batch before the import completes",
+      )
+      assertEquals(checkpoint, commit.persisted?.chapters?.size)
+      assertTrue(commit.analyzedChapters <= checkpoint, "the next batch must not precede the $checkpoint-chapter commit")
+    }
     val importedChapters = stored.last().chapters
     assertEquals(expected = files.size, actual = importedChapters.size)
     stored.forEach { content ->
@@ -471,11 +520,106 @@ class MediaScannerTest {
     )
   }
 
+  @Test
+  fun legacyStateIsClaimedOnceWithTheCompleteListingBeforeAnalysis() = test {
+    val bookFolder = folder("legacy-claim")
+    val files = (1..45).map { audioFile(bookFolder, "$it.mp3") }
+
+    scan(FolderType.SingleFolder, bookFolder)
+
+    val (bookId, chapterIds) = legacyClaims.single()
+    assertEquals(BookId(bookFolder.toUri()), bookId)
+    assertEquals(files.size, chapterIds.size)
+    assertEquals(files.map { ChapterId(it.toUri()) }.toSet(), chapterIds.toSet())
+    assertEquals(files.size, legacyClaimCountsAtAnalysis.size)
+    assertTrue(legacyClaimCountsAtAnalysis.all { it == 1 })
+  }
+
+  @Test
+  fun failedSubtreeListingDoesNotClaimLegacyState() = test {
+    val bookFolder = folder("incomplete-legacy-claim")
+    val cd1 = File(bookFolder, "CD1")
+    val cd2 = File(bookFolder, "CD2")
+    audioFile(cd1, "1.mp3")
+    audioFile(cd2, "2.mp3")
+
+    scanDocuments(FailingSubtreeDocumentFile(FileBasedDocumentFile(bookFolder), cd2.toUri()))
+
+    assertTrue(legacyClaims.isEmpty())
+    assertTrue(analyzeCalls > 0)
+  }
+
+  @Test
+  fun failedChapterIsKeptWhenSuccessfulFilesOutnumberTheOldBook() = test {
+    val bookFolder = folder("partial-growth")
+    val a = audioFile(bookFolder, "A.mp3")
+    val b = audioFile(bookFolder, "B.mp3")
+    val c = audioFile(bookFolder, "C.mp3")
+    scan(FolderType.SingleFolder, bookFolder)
+    val id = BookId(bookFolder.toUri())
+    val original = bookContentRepo.get(id)!!.copy(currentChapter = ChapterId(a.toUri()), positionInChapter = 321L)
+    bookContentRepo.put(original)
+    val previousWrites = storedContents.size
+    b.appendBytes(byteArrayOf(1))
+    val d = audioFile(bookFolder, "D.mp3")
+    val e = audioFile(bookFolder, "E.mp3")
+    failSingleChapter("B.mp3")
+
+    scan(FolderType.SingleFolder, bookFolder)
+
+    val updated = bookContentRepo.get(id)!!
+    assertEquals(listOf(a, b, c, d, e).map { ChapterId(it.toUri()) }, updated.chapters, "SCN-06")
+    assertEquals(original.currentChapter, updated.currentChapter)
+    assertEquals(original.positionInChapter, updated.positionInChapter)
+    assertTrue(storedContents.drop(previousWrites).all { it.chapters.containsAll(original.chapters) })
+    assertEquals(BookScanError.Kind.AnalysisFailed, bookScanErrors[id]?.kind)
+  }
+
+  @Test
+  fun failedNestedDirectoryDoesNotReplaceTheBookWithItsReadableSibling() = test {
+    val bookFolder = folder("partial-directory")
+    val cd1 = File(bookFolder, "CD1")
+    val cd2 = File(bookFolder, "CD2")
+    val a = audioFile(cd1, "1.mp3")
+    val b = audioFile(cd2, "2.mp3")
+    scan(FolderType.SingleFolder, bookFolder)
+    val id = BookId(bookFolder.toUri())
+    val original = bookContentRepo.get(id)!!.copy(currentChapter = ChapterId(b.toUri()), positionInChapter = 456L)
+    bookContentRepo.put(original)
+
+    scanDocuments(FailingSubtreeDocumentFile(FileBasedDocumentFile(bookFolder), cd2.toUri()))
+
+    val updated = bookContentRepo.get(id)!!
+    assertEquals(listOf(a, b).map { ChapterId(it.toUri()) }, updated.chapters, "SCN-05")
+    assertEquals(original.currentChapter, updated.currentChapter)
+    assertEquals(original.positionInChapter, updated.positionInChapter)
+    assertEquals(BookScanError.Kind.Unreachable, bookScanErrors[id]?.kind)
+  }
+
+  private class FailingSubtreeDocumentFile(
+    private val delegate: CachedDocumentFile,
+    private val failedUri: android.net.Uri,
+  ) : CachedDocumentFile by delegate {
+    override val error: Throwable?
+      get() = if (uri == failedUri) IOException("CD2 listing failed") else delegate.error
+
+    override suspend fun children(): List<CachedDocumentFile> {
+      return if (uri == failedUri) emptyList() else delegate.children().map { FailingSubtreeDocumentFile(it, failedUri) }
+    }
+  }
+
   private fun test(test: suspend TestEnvironment.() -> Unit) {
     runTest {
       TestEnvironment().use { test(it) }
     }
   }
+
+  private data class CommittedContentUpdate(
+    val content: BookContent,
+    val cached: BookContent?,
+    val persisted: BookContent?,
+    val analyzedChapters: Int,
+  )
 
   private class TestEnvironment : Closeable {
 
@@ -490,8 +634,21 @@ class MediaScannerTest {
     val analyzeSnapshots: MutableList<Map<BookId, BookScanProgress>> =
       java.util.Collections.synchronizedList(mutableListOf())
     private val scannedRepo = ScannedBooksRecordingRepo(bookContentRepo)
+    val committedContentUpdates = mutableListOf<CommittedContentUpdate>()
+
+    fun observeCommittedContentUpdates() {
+      scannedRepo.onCommittedUpdate = { content ->
+        val analyzed = analyzeCalls
+        val cached = bookContentRepo.get(content.id)
+        val persisted = db.bookContentDao().all().singleOrNull { it.id == content.id }
+        committedContentUpdates += CommittedContentUpdate(content, cached, persisted, analyzed)
+      }
+    }
+
     val scannedBooks: List<BookId> get() = scannedRepo.scannedBooks
     val storedContents: List<BookContent> get() = scannedRepo.storedContents
+    val legacyClaims: List<Pair<BookId, List<ChapterId>>> get() = scannedRepo.legacyClaims
+    val legacyClaimCountsAtAnalysis: MutableList<Int> = java.util.Collections.synchronizedList(mutableListOf())
     private val scanProgressReporter = ScanProgressReporter()
     val bookScanProgress: Map<BookId, BookScanProgress> get() = scanProgressReporter.bookProgress.value
     val bookScanErrors: Map<BookId, BookScanError> get() = scanProgressReporter.bookErrors.value
@@ -502,10 +659,6 @@ class MediaScannerTest {
         mediaAnalyzer = mediaAnalyzer,
         scanProgressReporter = scanProgressReporter,
         playbackIoGate = PlaybackIoGate(),
-        filenameOnlyImportStore = MemoryDataStore(false),
-        webDavCredentialResolver = mockk<WebDavCredentialResolver> {
-          every { byUri(any()) } returns null
-        },
       ),
       bookParser = BookParser(
         contentRepo = bookContentRepo,
@@ -535,8 +688,9 @@ class MediaScannerTest {
     suspend fun scanRaw(
       folders: Map<FolderType, List<CachedDocumentFile>>,
       hasRegisteredFolders: Boolean,
+      deactivateMissingBooks: Boolean = true,
     ) {
-      scanner.scan(folders, hasRegisteredFolders)
+      scanner.scan(folders, hasRegisteredFolders, deactivateMissingBooks = deactivateMissingBooks)
     }
 
     @IgnorableReturnValue
@@ -591,6 +745,7 @@ class MediaScannerTest {
     /** The analysis works again (the file is readable). */
     fun succeedAnalysis() {
       coEvery { mediaAnalyzer.analyze(any()) } coAnswers {
+        legacyClaimCountsAtAnalysis += legacyClaims.size
         analyzeSnapshots += scanProgressReporter.bookProgress.value
         analyzeCounter.incrementAndGet()
         testMetadata()
@@ -645,10 +800,32 @@ class MediaScannerTest {
 
     val scannedBooks = mutableListOf<BookId>()
     val storedContents = mutableListOf<BookContent>()
+    var onCommittedUpdate: (suspend (BookContent) -> Unit)? = null
+    val legacyClaims: MutableList<Pair<BookId, List<ChapterId>>> = java.util.Collections.synchronizedList(mutableListOf())
+
+    override suspend fun claimLegacyState(
+      id: BookId,
+      chapters: List<ChapterId>,
+    ): BookContent? {
+      legacyClaims += id to chapters.toList()
+      return delegate.claimLegacyState(id, chapters)
+    }
 
     override suspend fun setAllInactiveExcept(ids: List<BookId>) {
       scannedBooks += ids
       delegate.setAllInactiveExcept(ids)
+    }
+
+    override suspend fun update(
+      id: BookId,
+      persist: Boolean,
+      transform: (BookContent) -> BookContent,
+    ): BookContent? {
+      val updated = delegate.update(id, persist) { content ->
+        transform(content).also { storedContents += it }
+      }
+      if (persist && updated != null) onCommittedUpdate?.invoke(updated)
+      return updated
     }
 
     override suspend fun put(

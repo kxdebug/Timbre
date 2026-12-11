@@ -19,7 +19,6 @@ import voice.core.data.ThemeMode
 import voice.core.data.sleeptimer.SleepTimerPreference
 import voice.core.data.store.AnalyticsConsentStore
 import voice.core.data.store.DeveloperMenuUnlockedStore
-import voice.core.data.store.DiscoverPageStore
 import voice.core.data.store.GridModeStore
 import voice.core.data.store.SleepTimerPreferenceStore
 import voice.core.data.store.ThemeModeStore
@@ -28,7 +27,6 @@ import voice.core.featureflag.KioskModeFeatureFlagQualifier
 import voice.core.online.OnlineSourceBaseUrlStore
 import voice.core.online.OnlineSourceCredentialStore
 import voice.core.online.OnlineSourceEnabledStore
-import voice.core.online.OnlineSourceException
 import voice.core.online.OnlineSourceService
 import voice.core.ui.GridCount
 import voice.core.update.UpdateNotifier
@@ -46,8 +44,6 @@ class SettingsViewModel(
   private val appInfoProvider: AppInfoProvider,
   @GridModeStore
   private val gridModeStore: DataStore<GridMode>,
-  @DiscoverPageStore
-  private val discoverPageStore: DataStore<Boolean>,
   @SleepTimerPreferenceStore
   private val sleepTimerPreferenceStore: DataStore<SleepTimerPreference>,
   @AnalyticsConsentStore
@@ -81,7 +77,6 @@ class SettingsViewModel(
   fun viewState(): SettingsViewState {
     val themeMode by remember { themeModeStore.data }.collectAsState(initial = ThemeMode.FollowSystem)
     val gridMode by remember { gridModeStore.data }.collectAsState(initial = GridMode.GRID)
-    val discoverPageEnabled by remember { discoverPageStore.data }.collectAsState(initial = true)
     val autoSleepTimer by remember { sleepTimerPreferenceStore.data }.collectAsState(
       initial = SleepTimerPreference.Default,
     )
@@ -106,7 +101,6 @@ class SettingsViewModel(
         GridMode.GRID -> true
         GridMode.FOLLOW_DEVICE -> gridCount.useGridAsDefault()
       },
-      discoverPageEnabled = discoverPageEnabled,
       autoSleepTimer = SettingsViewState.AutoSleepTimerViewState(
         enabled = autoSleepTimer.autoSleepTimerEnabled,
         startTime = autoSleepTimer.autoSleepStartTime,
@@ -143,12 +137,6 @@ class SettingsViewModel(
     dialog.value = null
   }
 
-  override fun toggleDiscoverPage() {
-    mainScope.launch {
-      discoverPageStore.updateData { enabled -> !enabled }
-    }
-  }
-
   override fun toggleGrid() {
     mainScope.launch {
       gridModeStore.updateData { currentMode ->
@@ -181,6 +169,10 @@ class SettingsViewModel(
     navigator.goTo(Destination.WebDavSettings(Origin.Default))
   }
 
+  override fun openCloudDrives() {
+    navigator.goTo(Destination.CloudDrives(Origin.Default))
+  }
+
   override fun openExtensions() {
     navigator.goTo(Destination.ExtensionSources)
   }
@@ -211,6 +203,7 @@ class SettingsViewModel(
         // nothing to validate yet: accept and let the key dialog verify both
         onlineSourceBaseUrlStore.updateData { base }
         onlineSourceService.invalidateToken()
+        onlineSourceService.invalidateAllChapters()
         dialog.value = null
       } else {
         saveVerified(base = base, credential = credential, keepCredential = true)
@@ -242,9 +235,8 @@ class SettingsViewModel(
       if (!keepCredential) {
         onlineSourceCredentialStore.updateData { credential }
       }
+      onlineSourceService.invalidateAllChapters()
       dialog.value = null
-    } catch (e: OnlineSourceException) {
-      onlineSourceVerifyError.value = verifyErrorText(needBaseUrl = false, invalidUrl = false)
     } catch (e: Exception) {
       onlineSourceVerifyError.value = verifyErrorText(needBaseUrl = false, invalidUrl = false)
     } finally {
@@ -263,6 +255,10 @@ class SettingsViewModel(
 
   override fun openPlayerSettings() {
     navigator.goTo(Destination.PlayerSettings)
+  }
+
+  override fun openDiscoverSettings() {
+    navigator.goTo(Destination.DiscoverSettings)
   }
 
   override fun setAutoSleepTimer(checked: Boolean) {

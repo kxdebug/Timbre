@@ -76,14 +76,10 @@ class PlayerController(
     get() {
       val existing = _controller
       if (existing != null) {
-        if (existing.isCompleted) {
-          val completedController = existing.getCompleted()
-          if (!completedController.isConnected) {
-            completedController.release()
-            return newControllerAsync().also { _controller = it }
-          }
-        }
-        return existing
+        if (!existing.isCompleted) return existing
+        val completedController = runCatching { existing.getCompleted() }.getOrNull()
+        if (completedController?.isConnected == true) return existing
+        completedController?.release()
       }
       return newControllerAsync().also { _controller = it }
     }
@@ -172,6 +168,30 @@ class PlayerController(
     }
   }
 
+  /**
+   * Stops and drops the session when [bookId] is the book the player holds.
+   *
+   * A book that left the shelf must not keep playing, keep its notification,
+   * or overwrite the row with positions of a playback that no longer has a
+   * book. The selected book is cleared as well, so the next start does not
+   * resume it from the notification or the widget.
+   */
+  suspend fun stopIfCurrent(bookId: BookId) {
+    if (currentBookStoreId.data.first() != bookId) return
+    val controller = awaitConnect()
+    if (currentBookStoreId.data.first() != bookId) return
+    if (controller != null && controller.isConnected) {
+      runCatching {
+        controller.pause()
+        controller.clearMediaItems()
+        controller.stop()
+      }.onFailure {
+        Logger.w(it, "Could not stop the deleted book $bookId")
+      }
+    }
+    currentBookStoreId.updateData { current -> current.takeUnless { it == bookId } }
+  }
+
   fun skipSilence(skip: Boolean) = executeAfterPrepare { controller ->
     controller.sendCustomCommand(CustomCommand.SetSkipSilence(skip))
   }
@@ -192,15 +212,66 @@ class PlayerController(
     controller.sendCustomCommand(CustomCommand.ForceSeekToNext)
   }
 
+  suspend fun playBook(
+    book: Book,
+    autoPlay: Boolean = true,
+  ) {
+    val position = book.playbackPositionFor(book.content.currentChapter, book.content.positionInChapter)
+      ?: error("Selected chapter is unavailable")
+    val mediaItem = mediaItemProvider.mediaItem(book.content)
+    val controller = awaitConnect() ?: error("Player connection failed")
+    suspend fun ensureSelected() {
+      currentCoroutineContext().ensureActive()
+      if (currentBookStoreId.data.first() != book.id) throw CancellationException("Selected book changed")
+    }
+    currentCoroutineContext().ensureActive()
+    controller.pause()
+    controller.clearMediaItems()
+    val _ = currentBookStoreId.updateData { book.id }
+    ensureSelected()
+    controller.setMediaItem(mediaItem)
+    controller.prepare()
+    val assembled = awaitAssembledPlaylist(controller, book.id, position.index)
+    ensureSelected()
+    check(assembled && playlistAssembled(controller.currentMediaItem?.mediaId, controller.mediaItemCount, book.id, position.index)) {
+      "Selected chapter playlist is unavailable"
+    }
+    controller.seekTo(position.index, position.positionInMediaItemMs)
+    if (autoPlay) {
+      controller.play()
+    }
+  }
+
   fun play() = executeAfterPrepare { controller ->
     controller.play()
   }
 
-  fun playPause() = executeAfterPrepare { controller ->
-    if (controller.isPlaying) {
-      controller.pause()
-    } else {
-      controller.play()
+  fun playPause() {
+    // Pausing an already connected controller must not wait for a coroutine
+    // dispatch or a session round trip: this is the path a tap takes, and any
+    // hop here reads as the button lagging behind the finger.
+    val connected = _controller?.takeIf { it.isCompleted }?.let { runCatching { it.getCompleted() }.getOrNull() }
+    if (connected != null && connected.isConnected) {
+      // 出错后 playWhenReady 仍是 true，只按它判断会把第一下点播放变成
+      // "暂停"，用户看到的是按钮没反应（真机复现：要连点两次才继续）。
+      // playerError 只在出错后非空，播放列表还在组装时它仍为空，暂停语义
+      // 因此不受影响。
+      if (connected.playWhenReady && connected.playerError == null) {
+        connected.pause()
+        return
+      }
+      scope.launch {
+        if (maybePrepare(connected)) connected.play()
+      }
+      return
+    }
+    scope.launch {
+      val controller = awaitConnect() ?: return@launch
+      if (controller.playWhenReady && controller.playerError == null) {
+        controller.pause()
+      } else if (maybePrepare(controller)) {
+        controller.play()
+      }
     }
   }
 

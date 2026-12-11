@@ -52,12 +52,14 @@ internal class MediaAnalyzerTest {
         hdlrVisitor = HdlrVisitor(),
         ilstVisitor = IlstVisitor(),
         keysVisitor = KeysVisitor(),
+        tkhdVisitor = voice.core.scanner.mp4.visitor.TkhdVisitor(),
       ),
       chapterTrackProcessor = ChapterTrackProcessor(),
       dataSourceFactory = testWebDavDataSourceFactory(ApplicationProvider.getApplicationContext()),
     ),
     matroskaExtractorFactory = MatroskaMetaDataExtractor.Factory(
       context = ApplicationProvider.getApplicationContext(),
+      dataSourceFactory = testWebDavDataSourceFactory(ApplicationProvider.getApplicationContext()),
     ),
     dataSourceFactory = testWebDavDataSourceFactory(ApplicationProvider.getApplicationContext()),
   )

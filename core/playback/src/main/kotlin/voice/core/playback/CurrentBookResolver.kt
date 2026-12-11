@@ -30,6 +30,19 @@ class CurrentBookResolver(
     return book(bookId)
   }
 
+  suspend fun bookAtPlaybackPosition(bookId: BookId): Book? {
+    val snapshot = playerController.livePlaybackState(bookId)
+    val book = bookRepository.get(bookId) ?: onlinePlaybackCatalog.book(bookId) ?: return null
+    if (snapshot == null || snapshot.bookId != bookId || snapshot.positionMs < 0L ||
+      book.chapters.none { it.id == snapshot.chapterId }
+    ) {
+      return book
+    }
+    return book.update {
+      it.copy(currentChapter = snapshot.chapterId, positionInChapter = snapshot.positionMs)
+    }
+  }
+
   suspend fun book(bookId: BookId): Book? {
     val persisted = bookRepository.get(bookId)
     // books of the online source live in their own store: the room lookup

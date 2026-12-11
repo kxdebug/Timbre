@@ -14,6 +14,29 @@ public interface BookContentRepo {
 
   public suspend fun get(id: BookId): BookContent?
 
+  /** Creates a missing record while holding the same lock as [update]. */
+  public suspend fun getOrPut(
+    id: BookId,
+    defaultValue: () -> BookContent,
+  ): BookContent
+
+  /** Reads the latest record and commits its transformation without changing its id. */
+  public suspend fun update(
+    id: BookId,
+    persist: Boolean = true,
+    transform: (BookContent) -> BookContent,
+  ): BookContent?
+
+  /**
+   * Returns the current target, claiming an unambiguous legacy file record only
+   * when [chapters] is the complete, successfully enumerated chapter list.
+   * An existing target is never overwritten; an unmatched legacy record is kept.
+   */
+  public suspend fun claimLegacyState(
+    id: BookId,
+    chapters: List<ChapterId>,
+  ): BookContent?
+
   public suspend fun setAllInactiveExcept(ids: List<BookId>)
 
   /**
@@ -54,11 +77,4 @@ public interface BookContentRepo {
 
   /** Refreshes the in-memory view after an operation that rewrote database ids. */
   public suspend fun refreshFromDatabase()
-}
-
-public suspend inline fun BookContentRepo.getOrPut(
-  id: BookId,
-  defaultValue: () -> BookContent,
-): BookContent {
-  return get(id) ?: defaultValue().also { put(it) }
 }

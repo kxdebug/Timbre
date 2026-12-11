@@ -30,7 +30,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.time.Instant
 
 @Suppress("SUSPICIOUS_UNUSED_MULTIBINDING")
 @SingleIn(AppScope::class)
@@ -66,7 +65,6 @@ interface MigrationTestGraph {
       override val versionName: String get() = "1.2.3"
       override val analyticsIncluded: Boolean get() = false
       override val supportDevelopmentIncluded: Boolean get() = false
-      override val installTime: Instant get() = Instant.parse("2026-06-01T00:00:00Z")
     }
 
   val sharedPreferences: SharedPreferences

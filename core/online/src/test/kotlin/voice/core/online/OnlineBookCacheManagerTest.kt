@@ -350,6 +350,7 @@ class OnlineBookCacheManagerTest {
   }
 
   private fun TestScope.createManager(jobs: List<OnlineCacheJob> = emptyList()): OnlineBookCacheManager {
+    coEvery { service.isSourceAvailable(any()) } returns true
     jobsStore = FakeStore(jobs)
     return OnlineBookCacheManager(
       catalog = catalog,

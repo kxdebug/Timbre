@@ -1,0 +1,22 @@
+{
+  "App02PathProbe.java": {
+    "sha256": "eb403988a588bf28cf54c0831b5809299ba5e98475130cf772aa7e4fd6aef9f8",
+    "bytes": 489
+  },
+  "build.gradle.kts": {
+    "sha256": "5b3a2b03248fa6aa1fb26e9c1ec6211821ce2466184abeeab876f505e343058a",
+    "bytes": 161
+  },
+  "features/settings/build.gradle.kts": {
+    "sha256": "39137165c6ce7a35e31060dd034faae2495e173be6250203e06fbece219f96b6",
+    "bytes": 62
+  },
+  "scripts/new_module.main.kts": {
+    "sha256": "703ff58eeed7e79e8d8cb01f2261baee8c6726c8fda4f6bb65381b95aa3accb5",
+    "bytes": 2188
+  },
+  "settings.gradle.kts": {
+    "sha256": "2c5c5e51e25ac87eeb52d84bdca56b6967c586aaff8f91e68b36fac27810c597",
+    "bytes": 2999
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "auditLabel": "baseline-diff-audit-round6-post-build26-test-observations-01",
+  "status": "partial_read_only_review_no_complete_post_build26_snapshot",
+  "comparisonBase": {
+    "artifactMetadata": ".device-validation/review-fixes-20261207/round6-recovery-integrated-artifacts.json",
+    "artifactMetadataSha256": "a548b5aafd7d0b9356f958d4d33e70319075e67e793d35ebf59866934c13c481",
+    "sourceArchive": ".device-validation/review-fixes-20261207/round6-recovery-integrated-source.zip",
+    "sourceArchiveSha256": "774e1770f1a391fbfb3500c342ffd759e90f4932508783fea042b792d347063e",
+    "sourceArchiveEntriesVerified": 1088,
+    "bindingEvidence": "docs/validation-2026-12-07/parts/baseline-diff-audit-round6-final-increment-01-artifact-binding.json",
+    "bindingEvidenceSha256": "62077156efe35c28adab2b69247104814f01edc7f1a7bdf1200d1f10cca9308e",
+    "bindingVerifiedAt": "2026-12-07T04:06:13.703890+00:00",
+    "appSha256": "6f2d78f65e36fa1f9fcc2d6adc72e74af73eb7a3753b3b4e64928406d7c5bf5d",
+    "androidTestSha256": "01ea6933136488da0a3d91af718633a9740618fab479e0b3081098e8cf568e3e"
+  },
+  "observations": [
+    {
+      "path": "features/cloudDrive/src/test/kotlin/voice/features/cloudDrive/CloudDriveSessionViewModelTest.kt",
+      "readCoverage": "Complete rendered source, 107 lines, before the round7 transition instruction",
+      "observedAdjustment": "MockK verify/coVerify bodies explicitly discard library.accounts and library.login return values with val _.",
+      "oracleReview": "Observed exactly=0 browsing/accounts, exactly=0 login and exactly=1 login expectations remain explicit. Navigation and logout expectations are still present. The return-value discard itself does not change arguments or verification counts.",
+      "limits": "No complete post-build26 byte snapshot was taken; no test execution or all-file equivalence claim."
+    },
+    {
+      "path": "core/sleeptimer/impl/src/test/kotlin/voice/core/sleeptimer/AutoEnableSleepTimerTest.kt",
+      "readCoverage": "Complete rendered source, 91 lines, before the round7 transition instruction",
+      "observedAdjustment": "Clock.fixed uses LocalDateTime 2020-01-01 23:00 converted through ZoneId.systemDefault, matching the local 22:00-06:00 fixture window.",
+      "oracleReview": "The enabled case still requires TimedWithDefault; the disabled case still verifies exactly=0 enable calls. This local-time fixture is separate from the dedicated time-zone-change regression and does not prove that regression passed.",
+      "limits": "No complete post-build26 byte snapshot was taken; no test execution or all-file equivalence claim."
+    },
+    {
+      "path": "features/bookOverview/src/test/kotlin/voice/features/bookOverview/deleteBook/SlowSafDeletionRegressionTest.kt",
+      "readCoverage": "Complete rendered source, 274 lines, and preserved diagnosis tests.patch",
+      "referencePatch": ".device-validation/review-fixes-20261207/logs/round6-bookshelf-host-fixture-diagnosis-01/tests.patch",
+      "observedAdjustment": "A class-local Robolectric DocumentsProvider query shadow bridges the legacy query overload to the actual Bundle query. A direct Bundle metadata query is added as a healthy prerequisite; the adapter query count is measured relative to that prerequisite.",
+      "oracleReview": "The real DocumentFile deletion path remains. Final assertions still require one deleteDocument call, deleted=true, inactive book, registration and membership cleanup, no expired gate, and deletedOnMain=false for the slow scenario. The shadow does not replace deleteDocument or force the thread result.",
+      "limits": "A Robolectric query bridge is test infrastructure, not Android provider evidence. No complete post-build26 byte snapshot or test execution was collected by this audit."
+    },
+    {
+      "path": "features/bookOverview/src/test/kotlin/voice/features/bookOverview/overview/BookOverviewViewModelTest.kt",
+      "readCoverage": "Rendered source lines 1-240 of 876 and preserved diagnosis tests.patch",
+      "referencePatch": ".device-validation/review-fixes-20261207/logs/round6-bookshelf-host-fixture-diagnosis-01/tests.patch",
+      "observedAdjustment": "The initial unknown-duration expectation and wait predicate use UNKNOWN_TIME_LABEL instead of the removed 30:00 placeholder.",
+      "oracleReview": "This is an intentional expectation change for the revised unknown-duration contract, not an unchanged oracle. The later two-hour duration and updated cover assertions remain explicit; the test still waits for both metadata results. The rest of the 876-line file was not read in this small follow-up.",
+      "limits": "No complete post-build26 byte snapshot or test execution was collected by this audit."
+    }
+  ],
+  "notEstablished": [
+    "A complete 1088-file post-build26 hash comparison was not captured at the time of these four reads.",
+    "Therefore this follow-up does not prove that the whole workspace had exactly four test-only changes or zero production changes at that time.",
+    "The parent reported round7 production/new-file activity after the reads. Current dynamic files were not rescanned or attributed to the earlier four-test interval.",
+    "No Gradle, ADB, tests, formatter, production edit, matrix edit or README edit was performed by this follow-up."
+  ],
+  "productionReviewHandoff": {
+    "scope": "Initial943 ZIP through build26 only, excludes subsequent round7 source changes",
+    "fullProductionDiff": "docs/validation-2026-12-07/parts/baseline-diff-audit-round6-final-increment-01-production.diff",
+    "fullProductionDiffSha256": "5cf425261142a2d08dcfbc7e16e500827fc4380c49aa296fa677d171a75295bf",
+    "sinceSnapshot03Diff": "docs/validation-2026-12-07/parts/baseline-diff-audit-round6-final-increment-01-since-snapshot03.diff",
+    "sinceSnapshot03DiffSha256": "75c68d97ed7df8d5230d40c8ec6b9cd1cb6cb0bd7f546d7fd97b485937fb306d"
+  },
+  "retainedLimits": [
+    "Original943 snapshot excludes CI directories, Fastlane, signing/Google Services credentials and wrapper launch scripts; no byte-preservation inference is made for those paths.",
+    "The earlier complete audit preserved the initial dirty boundary: 202 initial dirty files, 165 byte-identical and 37 changed at build26. These counts are not freshly assigned to round7.",
+    "Scope/retention review does not establish absence of introduced business bugs, dead code or redundancy. The parent requested a separate round7 behavioral and reference/dependency review."
+  ]
+}

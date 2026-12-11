@@ -192,19 +192,27 @@ public class OnlineAutoPrefetcher internal constructor(
     stillWanted: () -> Boolean,
   ): OnlinePrefetchRun {
     if (count <= 0) return OnlinePrefetchRun(skip = OnlinePrefetchSkip.ALREADY_CACHED)
-    val settings = readSettings()
+    var settings = readSettings()
     if (!settings.enabled) return OnlinePrefetchRun(skip = OnlinePrefetchSkip.DISABLED)
     if (settings.wifiOnly && meteredNetworkChecker.isMetered()) {
       return OnlinePrefetchRun(skip = OnlinePrefetchSkip.METERED)
     }
+    val epoch = fileCache.clearEpoch(startRef.source, startRef.bookId)
     val chapters = chaptersOf(startRef) ?: return OnlinePrefetchRun(skip = OnlinePrefetchSkip.NO_CHAPTER_LIST)
     val index = chapters.indexOfFirst { it.id == startRef.chapterId }
     if (index < 0) return OnlinePrefetchRun(skip = OnlinePrefetchSkip.NO_CHAPTER_LIST)
-    val budgetBytes = effectiveBudgetBytes(settings)
 
     var stored = 0
     for (offset in 1..count) {
-      if (!stillWanted()) return OnlinePrefetchRun(stored = stored)
+      if (!stillWanted() || epoch != fileCache.clearEpoch(startRef.source, startRef.bookId)) return OnlinePrefetchRun(stored = stored)
+      settings = readSettings()
+      if (!settings.enabled) return OnlinePrefetchRun(stored = stored, skip = OnlinePrefetchSkip.DISABLED)
+      if (settings.wifiOnly &&
+        meteredNetworkChecker.isMetered()
+      ) {
+        return OnlinePrefetchRun(stored = stored, skip = OnlinePrefetchSkip.METERED)
+      }
+      val budgetBytes = effectiveBudgetBytes(settings)
       val chapter = chapters.getOrNull(index + offset) ?: break
       val ref = chapterRef(startRef, chapter.id)
       if (fileCache.isCached(ref)) continue
@@ -241,11 +249,18 @@ public class OnlineAutoPrefetcher internal constructor(
       val _ = withTimeoutOrNull(PLAYBACK_GATE_WAIT_MS) {
         playbackIoGate.whilePlaybackLoads { }
       }
+      settings = readSettings()
+      if (!settings.enabled) return OnlinePrefetchRun(stored = stored, skip = OnlinePrefetchSkip.DISABLED)
+      if (settings.wifiOnly &&
+        meteredNetworkChecker.isMetered()
+      ) {
+        return OnlinePrefetchRun(stored = stored, skip = OnlinePrefetchSkip.METERED)
+      }
+      if (!stillWanted() || epoch != fileCache.clearEpoch(ref.source, ref.bookId)) return OnlinePrefetchRun(stored = stored)
       // a cache job the user started may already be writing this chapter
       if (!writeGuard.tryAcquire(ref)) {
         return OnlinePrefetchRun(stored = stored, skip = OnlinePrefetchSkip.BUSY)
       }
-      val epoch = fileCache.clearEpoch(ref.source, ref.bookId)
       val outcome = try {
         downloader.download(
           ref = ref,

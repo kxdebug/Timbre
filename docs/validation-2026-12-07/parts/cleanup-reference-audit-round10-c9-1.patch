@@ -1,0 +1,24 @@
+--- a/core/webdav/src/main/kotlin/voice/core/webdav/WebDavBackupService.kt
++++ b/core/webdav/src/main/kotlin/voice/core/webdav/WebDavBackupService.kt
+@@ -456,7 +456,7 @@
+       Target.NoServer -> return@withContext WebDavBackupReadResult.NoServer
+       Target.NoFolder -> return@withContext WebDavBackupReadResult.NoFolder
+     }
+-    val fileName = backupFileName(label, existing = true)
++    val fileName = backupFileName(label)
+     readFromTarget(target, fileName, label?.trim()?.ifEmpty { null }, target.location)
+   }
+ 
+@@ -1077,11 +1077,10 @@
+ 
+   private fun backupFileName(
+     label: String?,
+-    existing: Boolean = false,
+   ): String {
+     // Older builds allowed punctuation that new names normalize. Preserve those names when reading.
+     val legacyLabel = label?.trim()?.replace('/', '_')?.replace('\\', '_')?.take(64)?.takeIf { it.isNotEmpty() }
+-    return if (existing && legacyLabel != null) {
++    return if (legacyLabel != null) {
+       "${WebDavBackup.FILE_PREFIX}$legacyLabel${WebDavBackup.FILE_SUFFIX}"
+     } else {
+       WebDavBackup.fileName(label)

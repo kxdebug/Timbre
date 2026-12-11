@@ -1,0 +1,134 @@
+{
+  "verifiedAt": "2026-12-07T08:52:47.648301+00:00",
+  "sourceAudit": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73-01.json",
+  "sourceAuditSha256": "cae751d01a457bfa1b97659dd79ba6df4beb1232955980c13ef87682737c460b",
+  "productionDiff": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73-01-production.diff",
+  "productionDiffSha256": "3ecc8ed543ad26d09e574ebd4ae0f101dcd1613bfbde746f462b053e16401016",
+  "hunkIndex": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73-01-hunk-index.json",
+  "hunkIndexSha256": "2bbb6abd70cc5f411e43164705e978cda22610927ef12437d2fc0d87b8d116e3",
+  "captureFileCount": 1117,
+  "currentSelectedFileCount": 1120,
+  "checkedCapturedNonTestFiles": 760,
+  "changesSinceCapture": [
+    {
+      "path": "app/src/androidTest/kotlin/voice/app/ScannerIoCancellationRegressionDeviceTest.kt",
+      "category": "test",
+      "captured": null,
+      "now": {
+        "sha256": "aecaade7aa202e77eb094d6508a04731478afc949665acff7e8ae92069c0a8df",
+        "bytes": 7825
+      }
+    },
+    {
+      "path": "app/src/androidTest/kotlin/voice/app/ScannerParsingRegressionDeviceTest.kt",
+      "category": "test",
+      "captured": {
+        "sha256": "1283f63a7f001edc5f3272293f8db2290cb7ea0b6ab934eb009bb9859c0a93e1",
+        "bytes": 15454,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 342,
+        "utf8Bom": false
+      },
+      "now": {
+        "sha256": "994ad42da8c9c7c5f4379f8f9133d00af513659eb542397e6faa83956332b0a5",
+        "bytes": 15739
+      }
+    },
+    {
+      "path": "app/src/androidTest/kotlin/voice/app/WebDavUiTimingDeviceFixtures.kt",
+      "category": "test",
+      "captured": null,
+      "now": {
+        "sha256": "24db9d8c48681c7925013d1c06e81bdbdca863b67f8eff474fa970a969342298",
+        "bytes": 19810
+      }
+    },
+    {
+      "path": "app/src/androidTest/kotlin/voice/app/WebDavUiTimingRegressionDeviceTest.kt",
+      "category": "test",
+      "captured": null,
+      "now": {
+        "sha256": "aff1b814f106db4f2e2e39a3a84d0a21c6513d88055a246c57572783584c9519",
+        "bytes": 14012
+      }
+    }
+  ],
+  "nonTestChangesSinceCapture": [],
+  "currentDeltaCategories": {
+    "test": 4
+  },
+  "schemaComparison": {
+    "baselineVersion": 61,
+    "currentVersion": 62,
+    "oldEntityObjectsByteIndependentEqual": {
+      "chapters2": true,
+      "content2": true,
+      "bookmark2": true,
+      "bookSearchFts": true,
+      "recentBookSearch": true
+    },
+    "addedTables": [
+      "remote_url_migration_intents"
+    ],
+    "deletedTables": [],
+    "newEntity": {
+      "tableName": "remote_url_migration_intents",
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ownerId` TEXT NOT NULL, `opId` TEXT NOT NULL, `oldPrefix` TEXT NOT NULL, `newPrefix` TEXT NOT NULL, `opaqueTargetConfig` TEXT NOT NULL, PRIMARY KEY(`ownerId`))",
+      "fields": [
+        {
+          "fieldPath": "ownerId",
+          "columnName": "ownerId",
+          "affinity": "TEXT",
+          "notNull": true
+        },
+        {
+          "fieldPath": "opId",
+          "columnName": "opId",
+          "affinity": "TEXT",
+          "notNull": true
+        },
+        {
+          "fieldPath": "oldPrefix",
+          "columnName": "oldPrefix",
+          "affinity": "TEXT",
+          "notNull": true
+        },
+        {
+          "fieldPath": "newPrefix",
+          "columnName": "newPrefix",
+          "affinity": "TEXT",
+          "notNull": true
+        },
+        {
+          "fieldPath": "opaqueTargetConfig",
+          "columnName": "opaqueTargetConfig",
+          "affinity": "TEXT",
+          "notNull": true
+        }
+      ],
+      "primaryKey": {
+        "autoGenerate": false,
+        "columnNames": [
+          "ownerId"
+        ]
+      },
+      "indices": [
+        {
+          "name": "index_remote_url_migration_intents_opId",
+          "unique": true,
+          "columnNames": [
+            "opId"
+          ],
+          "orders": [],
+          "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_remote_url_migration_intents_opId` ON `${TABLE_NAME}` (`opId`)"
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Only source inventory and file bytes are compared; no build, Gradle dependency evaluation or ADB.",
+    "Test deltas after capture are preserved separately; they do not change the fixed hunk audit.",
+    "This verification is not a statement that the whole application is free of introduced bugs."
+  ]
+}

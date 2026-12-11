@@ -3,6 +3,7 @@ package voice.core.update
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -12,9 +13,8 @@ import java.net.URL
  * dialog shows, no parsing, no format to keep in sync with the app.
  *
  * The endpoints mirror [UpdateChecker]: raw.githubusercontent reflects main
- * within a minute, jsDelivr is reachable from mainland China where github is
- * not, and caching is harmless here because a cached announcement is still the
- * announcement the user was supposed to see.
+ * within a minute; mirrors are used only when an endpoint fails. A successful
+ * empty response is authoritative because it can withdraw an announcement.
  */
 @Inject
 class AnnouncementChecker {
@@ -24,18 +24,21 @@ class AnnouncementChecker {
    * endpoint answered. Null is the normal case offline and shows no dialog.
    */
   suspend fun current(): String? = withContext(Dispatchers.IO) {
-    endpoints.firstNotNullOfOrNull { endpoint ->
-      runCatching { fetch(endpoint) }.getOrNull()
+    for (endpoint in endpoints) {
+      val text = runCatching { fetch(endpoint) }.getOrNull() ?: continue
+      return@withContext normalize(text)
     }
+    null
   }
 
-  private fun fetch(endpoint: String): String? {
+  private fun fetch(endpoint: String): String {
     val connection = URL(endpoint).openConnection() as HttpURLConnection
     connection.connectTimeout = CONNECT_TIMEOUT_MS
     connection.readTimeout = READ_TIMEOUT_MS
     connection.instanceFollowRedirects = true
     return try {
-      if (connection.responseCode != HTTP_OK) return null
+      val status = connection.responseCode
+      if (status != HTTP_OK) throw IOException("Announcement request failed: HTTP $status")
       val text = connection.inputStream.bufferedReader().use { reader ->
         // a maintainer pasting a whole changelog must not produce a dialog
         // the app cannot lay out: read a bounded prefix, the rest is cut
@@ -48,7 +51,7 @@ class AnnouncementChecker {
         }
         String(buffer, 0, read)
       }
-      normalize(text)
+      text
     } finally {
       connection.disconnect()
     }

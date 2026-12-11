@@ -1,0 +1,329 @@
+{
+  "sourceFiles": 814,
+  "sourceLines": 97941,
+  "counts": {
+    "full": 814
+  },
+  "modules": {
+    "app": {
+      "full": 20,
+      "lines": 1436
+    },
+    "build.gradle.kts": {
+      "full": 1,
+      "lines": 8
+    },
+    "core/analytics": {
+      "full": 8,
+      "lines": 134
+    },
+    "core/autobackup": {
+      "full": 8,
+      "lines": 630
+    },
+    "core/baidu": {
+      "full": 3,
+      "lines": 791
+    },
+    "core/cloudDrive": {
+      "full": 12,
+      "lines": 1431
+    },
+    "core/common": {
+      "full": 12,
+      "lines": 830
+    },
+    "core/data": {
+      "full": 116,
+      "lines": 9188
+    },
+    "core/documentfile": {
+      "full": 12,
+      "lines": 380
+    },
+    "core/extension": {
+      "full": 8,
+      "lines": 1155
+    },
+    "core/extension-engine": {
+      "full": 15,
+      "lines": 2261
+    },
+    "core/featureflag": {
+      "full": 6,
+      "lines": 348
+    },
+    "core/initializer": {
+      "full": 2,
+      "lines": 11
+    },
+    "core/logging": {
+      "full": 8,
+      "lines": 254
+    },
+    "core/online": {
+      "full": 59,
+      "lines": 10001
+    },
+    "core/playback": {
+      "full": 68,
+      "lines": 8183
+    },
+    "core/quark": {
+      "full": 3,
+      "lines": 537
+    },
+    "core/remoteconfig": {
+      "full": 10,
+      "lines": 178
+    },
+    "core/scanner": {
+      "full": 61,
+      "lines": 6967
+    },
+    "core/search": {
+      "full": 4,
+      "lines": 361
+    },
+    "core/sleeptimer": {
+      "full": 15,
+      "lines": 748
+    },
+    "core/strings": {
+      "full": 1,
+      "lines": 9
+    },
+    "core/tianyi": {
+      "full": 3,
+      "lines": 1011
+    },
+    "core/ui": {
+      "full": 17,
+      "lines": 3972
+    },
+    "core/update": {
+      "full": 11,
+      "lines": 607
+    },
+    "core/webdav": {
+      "full": 38,
+      "lines": 8095
+    },
+    "features/bookOverview": {
+      "full": 85,
+      "lines": 15380
+    },
+    "features/bookmark": {
+      "full": 6,
+      "lines": 735
+    },
+    "features/cloudDrive": {
+      "full": 14,
+      "lines": 1295
+    },
+    "features/cover": {
+      "full": 17,
+      "lines": 1327
+    },
+    "features/extensions": {
+      "full": 3,
+      "lines": 689
+    },
+    "features/folderPicker": {
+      "full": 12,
+      "lines": 915
+    },
+    "features/onboarding": {
+      "full": 10,
+      "lines": 610
+    },
+    "features/playbackScreen": {
+      "full": 33,
+      "lines": 3379
+    },
+    "features/review": {
+      "full": 11,
+      "lines": 521
+    },
+    "features/settings": {
+      "full": 31,
+      "lines": 3188
+    },
+    "features/sleepTimer": {
+      "full": 3,
+      "lines": 181
+    },
+    "features/support": {
+      "full": 14,
+      "lines": 539
+    },
+    "features/webdav": {
+      "full": 27,
+      "lines": 7749
+    },
+    "features/widget": {
+      "full": 5,
+      "lines": 507
+    },
+    "navigation": {
+      "full": 8,
+      "lines": 308
+    },
+    "plugins": {
+      "full": 8,
+      "lines": 315
+    },
+    "scripts": {
+      "full": 5,
+      "lines": 666
+    },
+    "settings.gradle.kts": {
+      "full": 1,
+      "lines": 111
+    }
+  },
+  "remaining": [],
+  "additionalCoveredFiles": [
+    "AGENTS.md",
+    "app/proguard.pro",
+    "app/src/main/AndroidManifest.xml",
+    "app/src/main/res/drawable/ic_launcher.xml",
+    "app/src/main/res/drawable/ic_launcher_monochrome.xml",
+    "app/src/main/res/drawable/ic_shortcut_play.xml",
+    "app/src/main/res/values/colors.xml",
+    "app/src/main/res/values/styles.xml",
+    "app/src/main/res/xml/automotive_app_desc.xml",
+    "app/src/main/res/xml/cover_paths.xml",
+    "app/src/main/res/xml/locales_config.xml",
+    "app/src/main/res/xml/shortcuts.xml",
+    "app/src/main/res/xml/widget_info.xml",
+    "artwork/package.json",
+    "artwork/src/render/locales.ts",
+    "artwork/src/render/render-icon.ts",
+    "artwork/src/render/render.ts",
+    "artwork/src/render/strings.ts",
+    "artwork/src/styles/feature-graphic.css",
+    "artwork/src/styles/screenshot.css",
+    "artwork/src/styles/tokens.css",
+    "artwork/src/templates/feature-graphic.html",
+    "artwork/src/templates/phone-screenshot.html",
+    "artwork/src/templates/tablet-10-screenshot.html",
+    "artwork/src/templates/tablet-7-screenshot.html",
+    "artwork/src/templates/template.ts",
+    "artwork/tsconfig.json",
+    "artwork/vite.config.ts",
+    "compose_stability.conf",
+    "core/analytics/firebase/src/main/AndroidManifest.xml",
+    "core/common/src/debug/res/values/donottranslate.xml",
+    "core/data/.gitignore",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/43.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/44.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/45.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/46.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/47.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/48.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/49.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/50.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/51.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/52.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/53.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/54.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/55.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/56.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/57.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/58.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/59.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/60.json",
+    "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/61.json",
+    "core/extension-engine/src/main/resources/voice/core/extension/engine/prelude.js",
+    "core/extension-engine/src/test/resources/voicesamples/itingshu.js",
+    "core/extension-engine/src/test/resources/voicesamples/tingyoufm.js",
+    "core/playback/.gitignore",
+    "core/playback/src/main/AndroidManifest.xml",
+    "core/playback/src/main/res/drawable-hdpi/ic_notification.webp",
+    "core/playback/src/main/res/drawable-mdpi/ic_notification.webp",
+    "core/playback/src/main/res/drawable-xhdpi/ic_notification.webp",
+    "core/playback/src/main/res/drawable-xxhdpi/ic_notification.webp",
+    "core/playback/src/main/res/drawable-xxxhdpi/ic_notification.webp",
+    "core/playback/src/main/res/drawable/ic_fast_forward.xml",
+    "core/playback/src/main/res/drawable/ic_fast_rewind.xml",
+    "core/playback/src/main/res/drawable/ic_pause.xml",
+    "core/playback/src/main/res/drawable/ic_play_arrow.xml",
+    "core/playback/src/main/res/values/drawables.xml",
+    "core/scanner/.gitignore",
+    "core/scanner/src/test/resources/auphonic_chapters_demo.m4a",
+    "core/scanner/src/test/resources/auphonic_chapters_demo.mp3",
+    "core/scanner/src/test/resources/auphonic_chapters_demo.ogg",
+    "core/scanner/src/test/resources/auphonic_chapters_demo.opus",
+    "core/scanner/src/test/resources/chapter_track_id.m4b",
+    "core/scanner/src/test/resources/chapters.txt",
+    "core/scanner/src/test/resources/chpl.m4a",
+    "core/scanner/src/test/resources/create_chpl_m4a.sh",
+    "core/scanner/src/test/resources/create_mka_nested_chapters.sh",
+    "core/scanner/src/test/resources/create_mka_simple_chapters.sh",
+    "core/scanner/src/test/resources/create_mka_with_cover.sh",
+    "core/scanner/src/test/resources/mka_nested_chapters.mka",
+    "core/scanner/src/test/resources/mka_nested_chapters.xml",
+    "core/scanner/src/test/resources/mka_simple_chapters.mka",
+    "core/scanner/src/test/resources/mka_simple_chapters.txt",
+    "core/scanner/src/test/resources/mka_with_cover.mka",
+    "core/strings/src/main/res/.editorconfig",
+    "core/strings/src/main/res/values-zh-rCN/strings.xml",
+    "core/strings/src/main/res/values/strings.xml",
+    "core/ui/src/debug/res/values/donottranslate.xml",
+    "core/ui/src/main/res/color/gradient_launcher_finish.xml",
+    "core/ui/src/main/res/color/gradient_launcher_shadow.xml",
+    "core/ui/src/main/res/drawable/album_art.xml",
+    "core/ui/src/main/res/drawable/ic_launcher_background.xml",
+    "core/ui/src/main/res/drawable/ic_launcher_foreground.xml",
+    "core/ui/src/main/res/drawable/online_cover.xml",
+    "core/ui/src/main/res/values-v31/colors.xml",
+    "core/ui/src/main/res/values/colors.xml",
+    "core/ui/src/main/res/values/donottranslate.xml",
+    "docs/architecture.md",
+    "docs/code-review-2026-12-07/validation.md",
+    "features/bookOverview/src/main/res/values-zh-rCN/shelf_collection_dialogs.xml",
+    "features/bookOverview/src/main/res/values-zh-rCN/shelf_collections.xml",
+    "features/bookOverview/src/main/res/values/shelf_collection_dialogs.xml",
+    "features/bookOverview/src/main/res/values/shelf_collections.xml",
+    "features/cover/src/main/res/drawable/circle.xml",
+    "features/cover/src/main/res/layout/circle.xml",
+    "features/folderPicker/src/main/res/drawable/folder_type_artwork.xml",
+    "features/onboarding/src/main/res/drawable/bookshelf_artwork.xml",
+    "features/onboarding/src/main/res/drawable/completion_artwork.xml",
+    "features/onboarding/src/main/res/drawable/welcome.xml",
+    "features/review/play/src/main/res/raw/star.json",
+    "features/widget/src/main/res/drawable/widget_fast_forward.xml",
+    "features/widget/src/main/res/drawable/widget_pause.xml",
+    "features/widget/src/main/res/drawable/widget_play.xml",
+    "features/widget/src/main/res/drawable/widget_progress.xml",
+    "features/widget/src/main/res/drawable/widget_rewind.xml",
+    "features/widget/src/main/res/layout/widget.xml",
+    "features/widget/src/main/res/layout/widget_compact.xml",
+    "features/widget/src/main/res/values-night/colors.xml",
+    "features/widget/src/main/res/values/colors.xml",
+    "gradle.properties",
+    "gradle/libs.versions.toml",
+    "gradle/wrapper/gradle-wrapper.properties",
+    "lint.xml",
+    "samples/_template-rank.js",
+    "samples/_template.js",
+    "samples/abts-bili/abts.js",
+    "samples/abts-bili/manifest.json",
+    "samples/demo-source/demo.js",
+    "samples/demo-source/demo_rank.js",
+    "samples/demo-source/demo_rank.json",
+    "samples/demo-source/manifest.json",
+    "scripts/ci_setup_play_access.sh",
+    "scripts/ci_signing_setup.sh",
+    "scripts/collect_compose_reports.sh",
+    "scripts/generate_artworks.sh",
+    "scripts/generate_material_symbols.sh",
+    "scripts/gradle_bootstrap.sh",
+    "scripts/import_weblate.sh",
+    "scripts/pack_jdr.py",
+    "scripts/test-backup-restore.sh",
+    "update.json"
+  ],
+  "coverageNote": "full means a named reviewer reported reading the complete file; it is not a proof of defect absence."
+}

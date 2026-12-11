@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -34,6 +35,8 @@ import voice.core.data.BookId
 import voice.core.online.OnlineUri
 import voice.core.scanner.BookScanError
 import voice.core.scanner.BookScanProgress
+import voice.features.bookOverview.collections.ui.ShelfFolderDragState
+import voice.features.bookOverview.collections.ui.shelfBookDrag
 import voice.core.strings.R as StringsR
 
 @Composable
@@ -42,15 +45,19 @@ internal fun BookCard(
   onBookClick: (BookId) -> Unit,
   onBookLongClick: (BookId) -> Unit,
   modifier: Modifier = Modifier,
+  drag: ShelfFolderDragState? = null,
   content: @Composable () -> Unit,
 ) {
+  val gesture = if (drag == null) Modifier else Modifier.shelfBookDrag(bookId, drag) { onBookLongClick(bookId) }
   ElevatedCard(
     shape = MaterialTheme.shapes.extraLarge,
     modifier = modifier
       .fillMaxWidth()
+      .graphicsLayer { alpha = if (drag?.isDragging(bookId) == true) 0.45f else 1f }
+      .then(gesture)
       .combinedClickable(
         onClick = { onBookClick(bookId) },
-        onLongClick = { onBookLongClick(bookId) },
+        onLongClick = if (drag == null) ({ onBookLongClick(bookId) }) else null,
       ),
   ) {
     Box {

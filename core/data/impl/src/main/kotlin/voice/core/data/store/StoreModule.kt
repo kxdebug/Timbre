@@ -121,16 +121,6 @@ public interface StoreModule {
 
   @Provides
   @SingleIn(AppScope::class)
-  @FilenameOnlyImportStore
-  private fun filenameOnlyImport(factory: VoiceDataStoreFactory): DataStore<Boolean> {
-    return factory.boolean(
-      fileName = "filenameOnlyImport",
-      defaultValue = true,
-    )
-  }
-
-  @Provides
-  @SingleIn(AppScope::class)
   @SeekTimeStore
   private fun seekTime(
     factory: VoiceDataStoreFactory,
@@ -197,6 +187,17 @@ public interface StoreModule {
 
   @Provides
   @SingleIn(AppScope::class)
+  @PlayButtonLongPressHintStore
+  private fun playButtonLongPressHint(factory: VoiceDataStoreFactory): DataStore<String> {
+    return factory.create(
+      serializer = String.serializer(),
+      fileName = "playButtonLongPressHintVersion",
+      defaultValue = "",
+    )
+  }
+
+  @Provides
+  @SingleIn(AppScope::class)
   @OnboardingCompletedStore
   private fun onboardingCompleted(factory: VoiceDataStoreFactory): DataStore<Boolean> {
     return factory.boolean("onboardingCompleted", defaultValue = false)
@@ -229,13 +230,6 @@ public interface StoreModule {
 
   @Provides
   @SingleIn(AppScope::class)
-  @FolderPickerMovedDialogShownStore
-  private fun folderPickerMovedDialogShown(factory: VoiceDataStoreFactory): DataStore<Boolean> {
-    return factory.boolean("folderPickerMovedDialogShow2n", defaultValue = false)
-  }
-
-  @Provides
-  @SingleIn(AppScope::class)
   @AnalyticsConsentStore
   private fun analyticsConsent(factory: VoiceDataStoreFactory): DataStore<Boolean> {
     return factory.boolean("analyticsConsent", defaultValue = false)
@@ -246,13 +240,6 @@ public interface StoreModule {
   @DeveloperMenuUnlockedStore
   private fun developerMenuUnlocked(factory: VoiceDataStoreFactory): DataStore<Boolean> {
     return factory.boolean("developerMenuUnlocked", defaultValue = false)
-  }
-
-  @Provides
-  @SingleIn(AppScope::class)
-  @WebDavAutoRefreshWifiStore
-  private fun webDavAutoRefreshWifi(factory: VoiceDataStoreFactory): DataStore<Boolean> {
-    return factory.boolean("webDavAutoRefreshWifi", defaultValue = true)
   }
 
   @Provides

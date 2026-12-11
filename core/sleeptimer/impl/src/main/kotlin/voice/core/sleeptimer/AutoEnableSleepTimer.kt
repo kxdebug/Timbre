@@ -15,6 +15,7 @@ import voice.core.initializer.AppInitializer
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.playback.playstate.PlayStateManager.PlayState.Playing
 import java.time.Clock
+import java.time.ZoneId
 
 @ContributesIntoSet(AppScope::class)
 class AutoEnableSleepTimer(
@@ -55,7 +56,7 @@ class AutoEnableSleepTimer(
     return autoSleepTimer.autoSleepTimerEnabled &&
       !sleepTimerActive &&
       isTimeInRange(
-        currentTime = clock.instant().atZone(clock.zone).toLocalTime(),
+        currentTime = clock.instant().atZone(ZoneId.systemDefault()).toLocalTime(),
         startTime = autoSleepTimer.autoSleepStartTime,
         endTime = autoSleepTimer.autoSleepEndTime,
       )

@@ -32,6 +32,14 @@ internal fun AddBookmarkDialog(
   onBookmarkNameChoose: (String) -> Unit,
 ) {
   var bookmarkName by remember { mutableStateOf("") }
+  var submitted by remember { mutableStateOf(false) }
+  val submit = {
+    if (!submitted) {
+      submitted = true
+      onBookmarkNameChoose(bookmarkName)
+      onDismissRequest()
+    }
+  }
   val focusRequester = remember { FocusRequester() }
   AlertDialog(
     onDismissRequest = onDismissRequest,
@@ -53,19 +61,14 @@ internal fun AddBookmarkDialog(
             imeAction = ImeAction.Done,
           ),
           keyboardActions = KeyboardActions(
-            onDone = {
-              onBookmarkNameChoose(bookmarkName)
-            },
+            onDone = { submit() },
           ),
         )
       }
     },
     confirmButton = {
       Button(
-        onClick = {
-          onBookmarkNameChoose(bookmarkName)
-          onDismissRequest()
-        },
+        onClick = submit,
       ) {
         Text(stringResource(StringsR.string.common_dialog_confirm))
       }

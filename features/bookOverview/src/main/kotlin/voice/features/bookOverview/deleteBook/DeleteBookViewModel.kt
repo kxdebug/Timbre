@@ -3,26 +3,29 @@ package voice.features.bookOverview.deleteBook
 import android.app.Application
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
-import androidx.datastore.core.DataStore
 import androidx.documentfile.provider.DocumentFile
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
 import voice.core.data.BookId
 import voice.core.data.folders.AudiobookFolders
+import voice.core.data.folders.ShelfFolderImporter
+import voice.core.data.normalizeRemoteUrl
 import voice.core.data.repo.BookRepository
+import voice.core.data.repo.RemoteLibraryMutationCoordinator
 import voice.core.data.toUri
 import voice.core.logging.api.Logger
-import voice.core.online.OnlineBook
-import voice.core.online.OnlineBookCacheManager
 import voice.core.online.OnlineChapterFileCache
-import voice.core.online.OnlineChapterStore
-import voice.core.online.OnlineCoverStore
-import voice.core.online.OnlineSourceBooksStore
+import voice.core.online.OnlineSourceService
 import voice.core.online.OnlineUri
+import voice.core.playback.PlayerController
 import voice.core.scanner.MediaScanTrigger
 import voice.features.bookOverview.bottomSheet.BottomSheetItem
 import voice.features.bookOverview.bottomSheet.BottomSheetItemViewModel
@@ -33,12 +36,12 @@ import voice.features.bookOverview.di.BookOverviewScope
 class DeleteBookViewModel(
   private val application: Application,
   private val audiobookFolders: AudiobookFolders,
+  private val shelfFolderImporter: ShelfFolderImporter,
   private val mediaScanTrigger: MediaScanTrigger,
   private val bookRepository: BookRepository,
-  @OnlineSourceBooksStore private val onlineBooksStore: DataStore<List<OnlineBook>>,
-  private val onlineChapterStore: OnlineChapterStore,
-  private val onlineCoverStore: OnlineCoverStore,
-  private val cacheManager: OnlineBookCacheManager,
+  private val remoteLibraryMutationCoordinator: RemoteLibraryMutationCoordinator,
+  private val onlineSourceService: OnlineSourceService,
+  private val playerController: PlayerController,
   private val fileCache: OnlineChapterFileCache,
   private val dispatcherProvider: DispatcherProvider,
 ) : BottomSheetItemViewModel {
@@ -72,7 +75,7 @@ class DeleteBookViewModel(
       deleteCheckBoxChecked = false,
       // an online book has no local files to opt out of: its cached episodes
       // go with it, and the message below says so
-      canDeleteFiles = bookRef == null && bookId.toUri().scheme?.lowercase() !in setOf("http", "https"),
+      canDeleteFiles = bookRef == null && bookId.toUri().scheme?.lowercase() !in setOf("http", "https", "cloud"),
       fileToDelete = if (bookRef != null) {
         // the uri segments of an online book are its source id and book id:
         // printing them would look like a path the user could act on
@@ -107,24 +110,32 @@ class DeleteBookViewModel(
     val state = _state.value
     if (state != null) {
       scope.launch {
-        // online books are not in room: dropping them from the online shelf
-        // store is the whole delete, plus their manually cached chapters so
-        // no orphaned downloads are left behind
+        val scheme = state.id.toUri().scheme?.lowercase()
+        if (scheme == "http" || scheme == "https") {
+          if (deleteWebDavBook(state.id)) {
+            currentCoroutineContext().ensureActive()
+            playerController.stopIfCurrent(state.id)
+            mediaScanTrigger.scan(restartIfScanning = true)
+          }
+          return@launch
+        }
+        // The book leaves the shelf, so its shelf folder has to go with it: the
+        // id stays the same when the book is added again, and a leftover
+        // membership would drop it straight back into the folder it was in.
+        try {
+          shelfFolderImporter.forgetBooks(listOf(state.id))
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          Logger.w(e, "Could not drop the shelf folder of ${state.id}")
+        }
+        // online books are not in room: going through the source service drops
+        // the shelf record, its caches and its playback session in one place,
+        // so a deleted book cannot keep playing from the old session
         if (OnlineUri.parseBookUri(state.id.value) != null) {
-          // stops a running job, drops its progress and deletes the files -
-          // a deleted book must not leave orphaned downloads behind
-          val _ = cacheManager.clearBook(state.id)
-          // the per-book chapter list file goes with the shelf record, so a
-          // re-added book starts from the source instead of a stale local list
-          OnlineUri.parseBookUri(state.id.value)?.let { ref ->
-            onlineChapterStore.remove(ref.key)
-            onlineCoverStore.remove(ref.key)
-          }
-          onlineBooksStore.updateData { books ->
-            books.filterNot { book ->
-              OnlineUri.buildBookUri(book.source, book.bookId) == state.id.value
-            }
-          }
+          val ref = requireNotNull(OnlineUri.parseBookUri(state.id.value))
+          onlineSourceService.removeFromShelf(ref.key)
+          playerController.stopIfCurrent(state.id)
           return@launch
         }
         // remote (webdav) books live on the server: there are no local files
@@ -132,8 +143,10 @@ class DeleteBookViewModel(
         // shelf registration is enough; the book can be re-added any time from
         // the server browser, which also lifts the exclusion.
         if (state.deleteCheckBoxChecked && state.canDeleteFiles) {
-          val documentFile = DocumentFile.fromSingleUri(application, state.id.toUri())
-          if (documentFile?.delete() != true) {
+          val deleted = withContext(dispatcherProvider.io) {
+            DocumentFile.fromSingleUri(application, state.id.toUri())?.delete()
+          }
+          if (deleted != true) {
             Logger.w("Could not delete the files of ${state.id}")
           }
         }
@@ -143,10 +156,37 @@ class DeleteBookViewModel(
         // the next scan would put the book back on the shelf.
         audiobookFolders.removeBookRegistration(state.id)
         bookRepository.updateBook(state.id) { it.copy(isActive = false) }
+        playerController.stopIfCurrent(state.id)
         mediaScanTrigger.scan(restartIfScanning = true)
       }
     }
     _state.value = null
+  }
+
+  private suspend fun deleteWebDavBook(selectedId: BookId): Boolean {
+    return try {
+      remoteLibraryMutationCoordinator.withStableLibrary {
+        val id = BookId(normalizeRemoteUrl(selectedId.value))
+        val fresh = bookRepository.get(id)
+        if (fresh == null || fresh.id != id || !fresh.content.isActive) {
+          Logger.w("Ignoring a stale WebDAV deletion request for $selectedId")
+          false
+        } else {
+          currentCoroutineContext().ensureActive()
+          withContext(NonCancellable) {
+            shelfFolderImporter.forgetBooks(listOf(id))
+            audiobookFolders.removeBookRegistration(id)
+            bookRepository.updateBook(id) { it.copy(isActive = false) }
+          }
+          true
+        }
+      }
+    } catch (cancelled: CancellationException) {
+      throw cancelled
+    } catch (error: Exception) {
+      Logger.w(error, "Could not delete the WebDAV book $selectedId")
+      false
+    }
   }
 }
 

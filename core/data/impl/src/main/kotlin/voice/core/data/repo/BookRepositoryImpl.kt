@@ -3,16 +3,21 @@ package voice.core.data.repo
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import voice.core.data.Book
 import voice.core.data.BookContent
 import voice.core.data.BookId
@@ -30,7 +35,6 @@ public class BookRepositoryImpl(
   private val contentRepo: BookContentRepo,
 ) : BookRepository {
 
-  private var warmedUp = false
   private val mutex = Mutex()
 
   /**
@@ -41,45 +45,37 @@ public class BookRepositoryImpl(
    */
   private val bookCache = ConcurrentHashMap<BookId, CachedBook>()
 
-  private suspend fun warmUp() {
-    if (warmedUp) return
-    mutex.withLock {
-      if (warmedUp) return@withLock
-      val chapters = contentRepo.all()
-        .filter { it.isActive }
-        .flatMap { it.chapters }
-      chapterRepo.prefetch(chapters)
-      warmedUp = true
-    }
-  }
+  /** Active books, refreshed when their content or chapter metadata changes. */
+  override fun flow(): Flow<List<Book>> = collectionFlow(localOnly = false)
 
-  /**
-   * The books of the whole library. Positions are updated several times per
-   * second while playing, which re-assembles the playing book on every
-   * update; resolving the chapters only reads the lock-free cache of the
-   * chapter repo, so this stays cheap.
-   */
-  override fun flow(): Flow<List<Book>> {
+  override fun localFlow(): Flow<List<Book>> = collectionFlow(localOnly = true)
+
+  private fun collectionFlow(localOnly: Boolean): Flow<List<Book>> {
     return contentRepo.flow()
-      .map { contents ->
-        contents.filter { it.isActive }
-          .mapNotNull { content ->
-            content.book()
+      .map { contents -> contents.filter { it.isActive && (!localOnly || it.id.isLocalBook()) } }
+      .distinctUntilChanged()
+      .flatMapLatest { active ->
+        val chapterIds = active.flatMapTo(mutableSetOf()) { it.chapters }
+        chapterRefreshes(chapterIds)
+          .map {
+            chapterRepo.prefetch(chapterIds)
+            active.mapNotNull { it.book() }
           }
       }
       .distinctUntilChanged()
   }
 
-  override suspend fun all(): List<Book> {
-    return contentRepo.all()
-      .filter { it.isActive }
-      .mapNotNull { content ->
-        content.book()
-      }
+  override suspend fun all(): List<Book> = collection(localOnly = false)
+
+  override suspend fun localBooks(): List<Book> = collection(localOnly = true)
+
+  private suspend fun collection(localOnly: Boolean): List<Book> {
+    val contents = contentRepo.all().filter { it.isActive && (!localOnly || it.id.isLocalBook()) }
+    chapterRepo.prefetch(contents.flatMap { it.chapters })
+    return contents.mapNotNull { it.book() }
   }
 
   override suspend fun incompleteCount(): Int {
-    warmUp()
     return contentRepo.all()
       .filter { it.isActive }
       .count { content ->
@@ -100,14 +96,21 @@ public class BookRepositoryImpl(
         // the assembled book. Emit the current book for the chapter changes of
         // this book and stay silent for every other book of the library.
         val chapterIds = content.chapters.toSet()
-        chapterRepo.changes
-          .filter { it in chapterIds }
-          .conflate()
+        chapterRefreshes(chapterIds)
           .map { content.book() }
-          .onStart { emit(content.book()) }
           .distinctUntilChanged()
       }
   }
+
+  private fun chapterRefreshes(chapterIds: Set<ChapterId>): Flow<Unit> = channelFlow {
+    // Keep chapter signals subscribed while the initial book is being assembled.
+    val _ = launch(start = CoroutineStart.UNDISPATCHED) {
+      chapterRepo.changes
+        .filter { it in chapterIds }
+        .collect { send(Unit) }
+    }
+    send(Unit)
+  }.conflate()
 
   override fun positionFlow(id: BookId): Flow<PlaybackPosition?> {
     return contentRepo.positionFlow(id)
@@ -122,10 +125,22 @@ public class BookRepositoryImpl(
     update: (BookContent) -> BookContent,
   ) {
     mutex.withLock {
-      val content = contentRepo.get(id) ?: return
-      val updated = update(content)
-      if (updated != content) {
-        contentRepo.put(updated)
+      val _ = contentRepo.update(id, transform = update)
+    }
+  }
+
+  override suspend fun restoreBook(
+    id: BookId,
+    update: (BookContent) -> BookContent,
+  ) {
+    mutex.withLock {
+      withContext(NonCancellable) {
+        val restored = contentRepo.update(id) { content ->
+          update(content).also {
+            require(it.currentChapter in it.chapters) { "The restored chapter must belong to the book" }
+          }
+        } ?: return@withContext
+        contentRepo.publishPosition(id, restored.currentChapter, restored.positionInChapter)
       }
     }
   }
@@ -137,25 +152,26 @@ public class BookRepositoryImpl(
     persist: Boolean,
   ) {
     mutex.withLock {
-      val content = contentRepo.get(id) ?: return
-      // the position of the chapter is only validated when the chapter
-      // actually changed: a stable playback calls this several times per
-      // second and a chapter list contains thousands of ids
-      if (currentChapter != content.currentChapter && currentChapter !in content.chapters) {
-        Logger.w("Ignoring the position of $currentChapter because it is not part of $id")
+      if (!persist) {
+        val content = contentRepo.get(id) ?: return
+        if (currentChapter != content.currentChapter && currentChapter !in content.chapters) return
+        contentRepo.publishPosition(id, currentChapter, positionInChapter)
         return
       }
-      // this path runs at playback frequency: publishing the position on its
-      // own flow keeps the content - and with it every book flow - untouched
-      contentRepo.publishPosition(id, currentChapter, positionInChapter)
-      if (!persist) return
-      val updated = content.copy(
-        currentChapter = currentChapter,
-        positionInChapter = positionInChapter,
-        lastPlayedAt = Instant.now(),
-      )
-      if (updated != content) {
-        contentRepo.put(updated, persist = true)
+      withContext(NonCancellable) {
+        val updated = contentRepo.update(id) { content ->
+          if (currentChapter != content.currentChapter && currentChapter !in content.chapters) {
+            Logger.w("Ignoring the position of $currentChapter because it is not part of $id")
+            content
+          } else {
+            content.copy(
+              currentChapter = currentChapter,
+              positionInChapter = positionInChapter,
+              lastPlayedAt = Instant.now(),
+            )
+          }
+        } ?: return@withContext
+        contentRepo.publishPosition(id, updated.currentChapter, updated.positionInChapter)
       }
     }
   }
@@ -165,12 +181,10 @@ public class BookRepositoryImpl(
       contentRepo.refreshFromDatabase()
       chapterRepo.invalidateCache()
       bookCache.clear()
-      warmedUp = false
     }
   }
 
   private suspend fun BookContent.book(): Book? {
-    warmUp()
     // a single bulk query per unknown chapter instead of one select per chapter
     chapterRepo.prefetch(chapters)
     val chapters = this.chapters.map { chapterId ->

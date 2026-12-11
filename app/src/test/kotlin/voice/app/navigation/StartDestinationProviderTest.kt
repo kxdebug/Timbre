@@ -1,5 +1,6 @@
 package voice.app.navigation
 
+import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import androidx.datastore.core.DataStore
@@ -9,8 +10,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import voice.app.MainActivity
 import voice.core.data.BookId
+import voice.core.data.folders.AudiobookFolderSnapshot
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.folders.DocumentFileWithUri
 import voice.core.data.folders.FolderType
@@ -21,6 +24,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
+@Config(application = Application::class)
 class StartDestinationProviderTest {
 
   @Test
@@ -96,6 +100,7 @@ private class MemoryDataStore<T>(initial: T) : DataStore<T> {
 
 private class FakeAudiobookFolders(private val hasFolders: Boolean) : AudiobookFolders {
   override fun all() = MutableStateFlow<Map<FolderType, List<DocumentFileWithUri>>>(emptyMap())
+  override fun snapshot() = MutableStateFlow(AudiobookFolderSnapshot(emptyMap(), emptyMap(), emptySet()))
   override suspend fun add(
     uri: Uri,
     type: FolderType,

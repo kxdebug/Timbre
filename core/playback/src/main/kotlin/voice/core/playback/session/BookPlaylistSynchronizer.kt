@@ -133,13 +133,7 @@ class BookPlaylistSynchronizer(
       syncedItemIds = null
       return
     }
-    val itemCount = book.chapters.sumOf { it.chapterMarks.size }
-    if (itemCount == playlistSize) {
-      syncedChapters = book.content.chapters
-      return
-    }
-
-    val expectedIds = syncedItemIds
+    val expectedIds = syncedItemIds?.takeIf { book.content.chapters == syncedChapters }
       ?: mediaItemProvider.playbackItemIds(book, limit = playlistSize)
     val isPrefix = expectedIds.size == playlistSize &&
       expectedIds.indices.all { index ->
@@ -147,13 +141,16 @@ class BookPlaylistSynchronizer(
       }
 
     if (isPrefix) {
-      val appendedItems = mediaItemProvider.playbackItems(book, fromItemIndex = playlistSize)
-      if (appendedItems.isNotEmpty()) {
-        val playlistRanOut = player.playbackState == Player.STATE_ENDED && player.playWhenReady
-        player.addMediaItems(playlistSize, appendedItems)
-        syncedItemIds = expectedIds + appendedItems.map { it.mediaId }
+      val playlistRanOut = player.playbackState == Player.STATE_ENDED && player.playWhenReady
+      // VoicePlayer may be filling the same tail; both callers append from the
+      // current item count, so the range is never added twice.
+      mediaItemProvider.appendPlaylistTail(player, book)
+      val grown = player.mediaItemCount - playlistSize
+      if (grown > 0) {
+        // the ids of the grown playlist are no longer known from `expectedIds`
+        syncedItemIds = null
         syncedChapters = book.content.chapters
-        Logger.i("appended ${appendedItems.size} chapters of ${book.id} while playing")
+        Logger.i("appended $grown chapters of ${book.id} while playing")
         if (playlistRanOut) {
           // the import wasn't done when the last known chapter ended
           player.seekTo(playlistSize, 0)

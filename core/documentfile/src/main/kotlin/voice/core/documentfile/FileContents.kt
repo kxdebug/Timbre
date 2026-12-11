@@ -6,7 +6,6 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
-import voice.core.logging.api.Logger
 
 internal data class FileContents(
   val name: String?,
@@ -39,31 +38,26 @@ internal data class FileContents(
     fun query(
       context: Context,
       uri: Uri,
-    ): FileContents? {
-      return context.query(uri)?.use { cursor ->
+    ): FileContents {
+      return context.query(uri).use { cursor ->
         if (cursor.moveToFirst()) {
           readFrom(cursor)
         } else {
-          null
+          throw java.io.FileNotFoundException("No metadata returned for $uri")
         }
       }
     }
   }
 }
 
-private fun Context.query(uri: Uri): Cursor? {
-  return try {
-    contentResolver.query(
-      uri,
-      FileContents.columns,
-      null,
-      null,
-      null,
-    )
-  } catch (e: Exception) {
-    Logger.w(e, "Error while querying $uri")
-    null
-  }
+private fun Context.query(uri: Uri): Cursor {
+  return contentResolver.query(
+    uri,
+    FileContents.columns,
+    null,
+    null,
+    null,
+  ) ?: throw java.io.IOException("No cursor returned for $uri")
 }
 
 private fun Cursor.getStringOrNull(columnName: String): String? {

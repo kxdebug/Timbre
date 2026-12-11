@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import kotlinx.coroutines.flow.MutableSharedFlow
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.serialization.json.Json
@@ -44,6 +45,7 @@ class DurationInconsistenciesUpdaterTest {
 
   private val chapterRepo = mockk<ChapterRepo>(relaxed = true)
   private val onlinePlaybackCatalog = mockk<OnlinePlaybackCatalog> {
+    every { sessionResets } returns MutableSharedFlow<String>()
     every { isOnlineBookId(any()) } returns false
   }
   private val player = mockk<Player>(relaxed = true)
@@ -90,7 +92,7 @@ class DurationInconsistenciesUpdaterTest {
     idle()
 
     coVerify {
-      chapterRepo.put(match { it.id == chapterId && it.duration == 137_200L })
+      val _ = chapterRepo.updateDurationIfPresent(chapterId, 0L, 137_200L)
     }
   }
 
@@ -103,7 +105,7 @@ class DurationInconsistenciesUpdaterTest {
     idle()
 
     coVerify {
-      chapterRepo.put(match { it.id == chapterId && it.duration == 137_200L })
+      val _ = chapterRepo.updateDurationIfPresent(chapterId, 0L, 137_200L)
     }
   }
 
@@ -114,7 +116,7 @@ class DurationInconsistenciesUpdaterTest {
     updater.onPlaybackStateChanged(Player.STATE_READY)
     idle()
 
-    coVerify(exactly = 0) { chapterRepo.put(any()) }
+    coVerify(exactly = 0) { val _ = chapterRepo.updateDurationIfPresent(any(), any(), any()) }
   }
 
   @Test
@@ -125,7 +127,7 @@ class DurationInconsistenciesUpdaterTest {
     updater.onPlaybackStateChanged(Player.STATE_READY)
     idle()
 
-    coVerify(exactly = 0) { chapterRepo.put(any()) }
+    coVerify(exactly = 0) { val _ = chapterRepo.updateDurationIfPresent(any(), any(), any()) }
   }
 
   @Test
@@ -139,7 +141,7 @@ class DurationInconsistenciesUpdaterTest {
     idle()
 
     coVerify {
-      chapterRepo.put(match { it.id == chapterId && it.duration == 137_200L })
+      val _ = chapterRepo.updateDurationIfPresent(chapterId, 60_000L, 137_200L)
     }
   }
 
@@ -151,7 +153,7 @@ class DurationInconsistenciesUpdaterTest {
     updater.onPlaybackStateChanged(Player.STATE_READY)
     idle()
 
-    coVerify(exactly = 0) { chapterRepo.put(any()) }
+    coVerify(exactly = 0) { val _ = chapterRepo.updateDurationIfPresent(any(), any(), any()) }
   }
 
   @Test
@@ -162,7 +164,7 @@ class DurationInconsistenciesUpdaterTest {
     idle()
 
     coVerify {
-      chapterRepo.put(match { it.id == chapterId && it.duration == 137_200L })
+      val _ = chapterRepo.updateDurationIfPresent(chapterId, 0L, 137_200L)
     }
   }
 }

@@ -24,10 +24,13 @@ internal class Mp4BoxInput(
   var position: Long = 0
     private set
 
+  var length: Long = C.LENGTH_UNSET.toLong()
+    private set
+
   private val skipBuffer = ByteArray(SKIP_BUFFER_SIZE)
 
   fun open() {
-    dataSource.open(DataSpec(uri))
+    length = dataSource.open(DataSpec(uri))
     position = 0
   }
 
@@ -40,7 +43,7 @@ internal class Mp4BoxInput(
     var bytesRead = 0
     while (bytesRead < length) {
       val read = dataSource.read(target, offset + bytesRead, length - bytesRead)
-      if (read == C.RESULT_END_OF_INPUT) {
+      if (read <= 0) {
         return false
       }
       bytesRead += read

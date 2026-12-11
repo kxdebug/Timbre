@@ -1,0 +1,7 @@
+--- before/settings.gradle.kts
++++ after/settings.gradle.kts
+@@ -109,3 +109,4 @@
+ include(":core:featureflag")
+ include(":core:extension-engine")
+ include(":core:extension")
++include(":features:settings")

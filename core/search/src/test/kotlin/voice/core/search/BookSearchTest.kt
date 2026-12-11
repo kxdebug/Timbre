@@ -68,6 +68,11 @@ class BookSearchTest {
     part = "2.5",
   )
 
+  private val chineseBook = book(
+    name = "多人有声剧 |《凡人修仙传》忘语著 完结",
+    author = "忘语",
+  )
+
   @Test
   fun `search complete name`() = test {
     expectSearchResult("Die Ermordung des Commendatore", commendatore)
@@ -125,6 +130,19 @@ class BookSearchTest {
     expectSearchResult("kingkiller", kingkiller1, kingkiller25)
   }
 
+  @Test
+  fun `search supports cjk substring matches and in-memory filter`() = test {
+    expectSearchResult("凡人修仙", chineseBook)
+    expectSearchResult("修仙", chineseBook)
+    expectSearchResult("忘语 完结", chineseBook)
+    val inactiveBook = chineseBook.withNewIdAndInactive()
+    assertEquals(listOf(chineseBook), BookSearch.filter(listOf(chineseBook, inactiveBook), "修仙"))
+    assertEquals(
+      listOf(chineseBook, inactiveBook),
+      BookSearch.filter(listOf(chineseBook, inactiveBook), "修仙", includeInactive = true),
+    )
+  }
+
   private fun test(run: suspend TestBase.() -> Unit) {
     val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDb::class.java)
       .build()
@@ -133,7 +151,6 @@ class BookSearchTest {
       contentRepo = BookContentRepoImpl(db.bookContentDao()),
     )
     val search = BookSearch(
-      dao = db.bookContentDao(),
       repo = repo,
     )
 
@@ -154,6 +171,7 @@ class BookSearchTest {
       addBook(harryPotter2)
       addBook(kingkiller1)
       addBook(kingkiller25)
+      addBook(chineseBook)
 
       // this ensures that inactive books are never accounted for
       addBook(commendatore.withNewIdAndInactive())
@@ -163,6 +181,7 @@ class BookSearchTest {
       addBook(harryPotter2.withNewIdAndInactive())
       addBook(kingkiller1.withNewIdAndInactive())
       addBook(kingkiller25.withNewIdAndInactive())
+      addBook(chineseBook.withNewIdAndInactive())
 
       testBase.run()
       db.close()

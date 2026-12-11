@@ -20,4 +20,7 @@ dependencies {
   implementation(projects.core.playback)
   implementation(projects.core.featureflag)
   implementation(projects.core.strings)
+
+  testImplementation(libs.compose.ui.testJunit)
+  debugImplementation(libs.compose.ui.testManifest)
 }

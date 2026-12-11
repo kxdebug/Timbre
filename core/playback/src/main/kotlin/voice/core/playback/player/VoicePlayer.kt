@@ -102,6 +102,32 @@ class VoicePlayer(
     scope.launch {
       btSkipToChapterStore.data.collect { btSkipToChapter = it }
     }
+    scope.launch {
+      // A restore or shelf removal rewrote an online book the player may still
+      // be holding: without this the screen keeps the pre-restore playlist and
+      // positions until the app is restarted.
+      onlinePlaybackCatalog.sessionResets.collect { key ->
+        try {
+          val current = bookIdInPlayer
+          if (
+            current != null &&
+            onlinePlaybackCatalog.isOnlineBookId(current) &&
+            onlinePlaybackCatalog.keyOf(current) == key
+          ) {
+            // stop() alone keeps the old media item: the player screen overlays
+            // its still-live chapter and position on the restored book, so the
+            // user keeps seeing the pre-restore episode until the app restarts.
+            // Dropping the playlist makes the next open assemble restored rows.
+            stop()
+            clearMediaItems()
+          }
+        } finally {
+          // The restored position must stay untouched until the stale player
+          // session is gone; now it can accept real playback updates again.
+          onlinePlaybackCatalog.acknowledgeSessionReset(key)
+        }
+      }
+    }
   }
 
   private val endOfChapterSleepTimerListener = object : Player.Listener {
@@ -158,6 +184,15 @@ class VoicePlayer(
       if (mediaItem != null) rebuildAsHlsIfNeeded(mediaItem)
     }
 
+    override fun onPlayWhenReadyChanged(
+      playWhenReady: Boolean,
+      reason: Int,
+    ) {
+      if (playWhenReady) {
+        player.currentMediaItem?.let(::rebuildAsHlsIfNeeded)
+      }
+    }
+
     override fun onPlayerError(error: PlaybackException) {
       refreshExpiredHlsLink(error)
     }
@@ -189,6 +224,9 @@ class VoicePlayer(
       }
       return
     }
+    // A paused playlist may still be waiting for an explicit chapter choice.
+    // Resolve its current item once playback is requested.
+    if (!player.playWhenReady) return
     // a chapter stored on the device plays from its file: there is no playlist
     // to recognise and no url worth asking the source for
     if (onlineChapterPrefetcher.isCached(ref)) return
@@ -469,16 +507,23 @@ class VoicePlayer(
   override fun setPlayWhenReady(playWhenReady: Boolean) {
     Logger.d("setPlayWhenReady=$playWhenReady")
     analytics.event(if (playWhenReady) "play" else "pause")
+    pauseRewindJob?.cancel()
+    pauseRewindJob = null
 
     if (playWhenReady) {
       updateLastPlayedAt()
       runPrepareIfAllowed()
     } else {
       val currentPosition = player.currentPosition.takeUnless { it == C.TIME_UNSET }?.milliseconds ?: ZERO
+      val pausedMediaId = player.currentMediaItem?.mediaId
       if (currentPosition > ZERO) {
-        scope.launch {
+        pauseRewindJob = scope.launch {
+          val rewind = autoRewindAmountStore.data.first().seconds
+          if (player.currentMediaItem?.mediaId != pausedMediaId || player.currentPosition != currentPosition.inWholeMilliseconds) {
+            return@launch
+          }
           seekBackBy(
-            skipAmount = autoRewindAmountStore.data.first().seconds,
+            skipAmount = rewind,
             crossMediaItems = false,
           )
         }
@@ -516,7 +561,11 @@ class VoicePlayer(
     setBook(mediaItem)
   }
 
+  private var pauseRewindJob: Job? = null
   private var setBookJob: Job? = null
+
+  // Book identity cannot distinguish consecutive chapter requests for the same book.
+  private var bookRequest: Any? = null
   private var playlistExpandJob: Job? = null
 
   // True while the media item currently being assembled belongs to an online
@@ -559,6 +608,8 @@ class VoicePlayer(
   }
 
   override fun stop() {
+    bookRequest = null
+    pauseRewindJob?.cancel()
     setBookJob?.cancel()
     playlistExpandJob?.cancel()
     pendingPrepare = false
@@ -568,6 +619,8 @@ class VoicePlayer(
   }
 
   override fun clearMediaItems() {
+    bookRequest = null
+    pauseRewindJob?.cancel()
     setBookJob?.cancel()
     playlistExpandJob?.cancel()
     pendingPrepare = false
@@ -610,11 +663,10 @@ class VoicePlayer(
 
   private fun setBook(mediaItem: MediaItem) {
     Logger.v("setBook(${mediaItem.mediaId})")
-    val mediaId = mediaItem.mediaId.toMediaIdOrNull()
-    if (mediaId !is MediaId.Book) {
-      if (mediaId != null) {
-        Logger.w("Unexpected mediaId=$mediaId")
-      }
+    val mediaId = mediaItem.mediaId.toMediaIdOrNull() ?: return
+    val bookId = mediaId.bookId
+    if (bookId == null) {
+      Logger.w("Unexpected mediaId=$mediaId")
       return
     }
     // 同一本书已经交给播放器（正在组装或已组装）：直接忽略这次设置。
@@ -622,21 +674,24 @@ class VoicePlayer(
     // 请求收不回来 —— 源端的限流额度照样被吃掉，用户真正点的那一集就 429。
     // 这条判定不依赖跨进程查询，客户端走哪条路径都拦得住；要真正重载这本
     // 书（导入新章节等）请先 clearMediaItems()/stop() 把标记清掉。
-    if (bookIdInPlayer == mediaId.id) {
-      Logger.d("setBook(${mediaId.id}) ignored: playlist already handed over")
+    if (mediaId is MediaId.Book && bookIdInPlayer == bookId) {
+      Logger.d("setBook($bookId) ignored: playlist already handed over")
       return
     }
     // Assembling touches the database and builds one MediaItem per chapter:
     // both grow with the chapter count and must never run on the calling
     // (usually main) thread. Later calls win: an assembly still in flight is
     // cancelled so rapid book switches cannot apply out of order.
+    val request = Any()
+    bookRequest = request
+    pauseRewindJob?.cancel()
     setBookJob?.cancel()
     playlistExpandJob?.cancel()
     pendingPrepare = false
-    currentBookIsOnline = onlinePlaybackCatalog.isOnlineBookId(mediaId.id)
+    currentBookIsOnline = onlinePlaybackCatalog.isOnlineBookId(bookId)
     // 同步落下标记：播放列表还没组装完，这本书也已经"归播放器了"，
     // 调用方不该再设一次（那会把这里的组装取消掉）
-    bookIdInPlayer = mediaId.id
+    bookIdInPlayer = bookId
     setBookJob = scope.launch {
       try {
         // a failed assembly (book deleted, position no longer resolvable) must
@@ -646,18 +701,22 @@ class VoicePlayer(
         var expand: PreparedBook? = null
         val assemblyDuration = measureTime {
           // one IO hop: load the book, build a leading prefix and resolve cover.
+          val primeForPlayback = player.playWhenReady
           val prepared = withContext(dispatcherProvider.io) {
-            val assembling = prepareBook(mediaId.id)
-            primeHlsChapter(assembling)
+            val assembling = prepareBook(bookId, mediaId)
+            if (primeForPlayback) primeHlsChapter(assembling)
             assembling
           }
           if (prepared == null) {
             // 组装失败就放开标记，否则调用方会一直以为"已经设过"，
             // 这本书再也重建不起来
-            if (bookIdInPlayer == mediaId.id) {
+            if (bookRequest === request) {
               bookIdInPlayer = null
             }
             return@measureTime
+          }
+          if (mediaId !is MediaId.Book) {
+            val _ = currentBookStoreId.updateData { bookId }
           }
           player.setPlaybackSpeed(prepared.book.content.playbackSpeed)
           // apply directly instead of through setSkipSilenceEnabled: that
@@ -667,6 +726,10 @@ class VoicePlayer(
             player.skipSilenceEnabled = prepared.book.content.skipSilence
           }
           volumeGain.gain = Decibel(prepared.book.content.gain)
+          // A prepared player starts loading replacement items even while paused.
+          if (currentBookIsOnline && !player.playWhenReady) {
+            player.stop()
+          }
           player.setMediaItems(
             prepared.mediaItems,
             prepared.startIndex,
@@ -698,8 +761,8 @@ class VoicePlayer(
       } catch (e: Throwable) {
         // 组装抛异常（数据库读失败、书被删掉的竞态）也必须放开标记，
         // 否则这本书会被永远当成"已经设过"，之后再也重建不起来。
-        // 只在标记仍属于这本书时清，避免抹掉后一本书的标记。
-        if (bookIdInPlayer == mediaId.id) {
+        // 只让仍拥有标记的请求清理，避免同书旧任务取消时抹掉新选章请求。
+        if (bookRequest === request) {
           bookIdInPlayer = null
         }
         throw e
@@ -713,10 +776,26 @@ class VoicePlayer(
    * that request waits until playback (see [runPrepareIfAllowed]), the
    * preload state machine then keeps the next chapters warm.
    */
-  private suspend fun prepareBook(bookId: BookId): PreparedBook? {
+  private suspend fun prepareBook(
+    bookId: BookId,
+    mediaId: MediaId,
+  ): PreparedBook? {
     // books of the online source live in their own store: the room
     // lookup misses, the online catalog synthesizes the book instead
-    val book = repo.get(bookId) ?: onlinePlaybackCatalog.book(bookId) ?: return null
+    val saved = repo.get(bookId) ?: onlinePlaybackCatalog.book(bookId) ?: return null
+    val book = when (mediaId) {
+      is MediaId.Book -> saved
+      is MediaId.Chapter -> {
+        if (saved.chapters.none { it.id == mediaId.chapterId }) return null
+        saved.update { it.copy(currentChapter = mediaId.chapterId, positionInChapter = 0L) }
+      }
+      is MediaId.ChapterMark -> {
+        val chapter = saved.chapters.firstOrNull { it.id == mediaId.chapterId } ?: return null
+        val mark = chapter.chapterMarks.getOrNull(mediaId.markIndex) ?: return null
+        saved.update { it.copy(currentChapter = chapter.id, positionInChapter = mark.startMs) }
+      }
+      MediaId.Root, MediaId.Recent -> return null
+    }
     val currentPlaybackItem = book.playbackItemForPosition(
       chapterId = book.content.currentChapter,
       positionInChapterMs = book.content.positionInChapter,
@@ -742,38 +821,24 @@ class VoicePlayer(
   }
 
   /**
-   * Appends the remaining chapters after the leading prefix. Uses
-   * [Player.addMediaItems] so the playing item and its buffer are not replaced
-   * — critical for long-book listen feel.
+   * Appends the remaining chapters after the leading prefix.
+   *
+   * The player keeps the prefix it was started with, so the current item and its
+   * buffer survive; only the tail grows, in batches, see
+   * [MediaItemProvider.appendPlaylistTail].
    */
   private suspend fun expandPlaylist(prepared: PreparedBook) {
-    val prefixSize = prepared.mediaItems.size
-    val tail = withContext(dispatcherProvider.io) {
-      mediaItemProvider.playbackItems(prepared.book, fromItemIndex = prefixSize)
-    }
-    if (tail.isEmpty()) return
     // drop the expansion when the user already switched books
     val playingBookId = player.currentMediaItem?.mediaId?.toMediaIdOrNull()?.bookId
     if (playingBookId != null && playingBookId != prepared.book.id) {
       return
     }
-    // import synchronizer or a previous expand may already have grown the list
-    val already = player.mediaItemCount
-    if (already >= prefixSize + tail.size) {
-      return
+    val before = player.mediaItemCount
+    mediaItemProvider.appendPlaylistTail(player, prepared.book)
+    val added = player.mediaItemCount - before
+    if (added > 0) {
+      Logger.i("Expanded playlist of ${prepared.book.id}: +$added → ${player.mediaItemCount}")
     }
-    val missing = if (already > prefixSize) {
-      // something else appended a shorter tail; only add what is still missing
-      tail.drop(already - prefixSize)
-    } else {
-      tail
-    }
-    if (missing.isEmpty()) return
-    player.addMediaItems(already, missing)
-    Logger.i(
-      "Expanded playlist of ${prepared.book.id}: " +
-        "prefix=$prefixSize +${missing.size} → ${already + missing.size}",
-    )
   }
 
   override fun setPlaybackSpeed(speed: Float) {

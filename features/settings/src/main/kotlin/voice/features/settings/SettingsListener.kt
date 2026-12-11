@@ -7,7 +7,6 @@ interface SettingsListener {
   fun close()
   fun onThemeModeRowClick()
   fun setThemeMode(themeMode: ThemeMode)
-  fun toggleDiscoverPage()
   fun toggleGrid()
   fun dismissDialog()
   fun openProjectRepository()
@@ -17,6 +16,7 @@ interface SettingsListener {
   fun setAutoSleepTimerEnd(time: LocalTime)
   fun toggleAnalytics()
   fun openWebDav()
+  fun openCloudDrives()
   fun openExtensions()
   fun setOnlineSourceEnabled(checked: Boolean)
   fun onOnlineSourceBaseUrlRowClick()
@@ -24,6 +24,7 @@ interface SettingsListener {
   fun onlineSourceBaseUrlChanged(value: String)
   fun onlineSourceCredentialChanged(value: String)
   fun openPlayerSettings()
+  fun openDiscoverSettings()
   fun onAppVersionClick()
   fun onUpdateDialogConfirm()
   fun onUpdateDialogDismiss()
@@ -35,7 +36,6 @@ interface SettingsListener {
       override fun close() {}
       override fun onThemeModeRowClick() {}
       override fun setThemeMode(themeMode: ThemeMode) {}
-      override fun toggleDiscoverPage() {}
       override fun toggleGrid() {}
       override fun setOnlineSourceEnabled(checked: Boolean) {}
       override fun onOnlineSourceBaseUrlRowClick() {}
@@ -43,6 +43,7 @@ interface SettingsListener {
       override fun onlineSourceBaseUrlChanged(value: String) {}
       override fun onlineSourceCredentialChanged(value: String) {}
       override fun openPlayerSettings() {}
+      override fun openDiscoverSettings() {}
       override fun dismissDialog() {}
       override fun openProjectRepository() {}
       override fun openSupportVoice() {}
@@ -51,6 +52,7 @@ interface SettingsListener {
       override fun setAutoSleepTimerEnd(time: LocalTime) {}
       override fun toggleAnalytics() {}
       override fun openWebDav() {}
+      override fun openCloudDrives() {}
       override fun openExtensions() {}
       override fun onAppVersionClick() {}
       override fun onUpdateDialogConfirm() {}

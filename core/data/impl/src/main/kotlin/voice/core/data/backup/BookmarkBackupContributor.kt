@@ -5,6 +5,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -38,9 +39,11 @@ internal class BookmarkBackupContributor(
   }
 
   override val id: String = "bookmarks"
+  override val restoreAfterBooks: Boolean = true
 
-  override suspend fun save(): ShelfBackupContribution {
-    val bookmarks = bookmarkRepo.all()
+  override suspend fun save(selection: BackupBookSelection): ShelfBackupContribution {
+    val bookmarks = bookmarkRepo.all().filter { selection.includes(it.bookId.value) }
+      .sortedWith(compareBy({ it.bookId.value }, { it.chapterId.value }, { it.time }, { it.id.toString() }))
     val entries = bookmarks.map { bookmark ->
       BackupBookmark(
         bookId = bookmark.bookId.value,
@@ -58,29 +61,66 @@ internal class BookmarkBackupContributor(
     )
   }
 
-  override suspend fun restore(payload: JsonElement): ShelfBackupRestore {
-    val entries = try {
+  override suspend fun restore(
+    payload: JsonElement,
+    selection: BackupBookSelection,
+  ): ShelfBackupRestore = restoreBookmarks(payload, selection, null)
+
+  override suspend fun restore(
+    payload: JsonElement,
+    selection: BackupBookSelection,
+    bookIdMapping: Map<String, String>,
+  ): ShelfBackupRestore = restoreBookmarks(payload, selection, bookIdMapping)
+
+  private suspend fun restoreBookmarks(
+    payload: JsonElement,
+    selection: BackupBookSelection,
+    bookIdMapping: Map<String, String>?,
+  ): ShelfBackupRestore {
+    val decoded = try {
       json.decodeFromJsonElement(ListSerializer(BackupBookmark.serializer()), payload)
     } catch (e: Exception) {
       Logger.w(e, "Could not read the bookmark section of the backup")
-      return ShelfBackupRestore(restored = 0, total = 0, countsAsBook = false)
+      return ShelfBackupRestore(restored = 0, total = 0, countsAsBook = false, warnings = listOf(id))
     }
+    // the ids are the ones of the device that wrote the backup, which are the
+    // ids a restore selection is made of
+    val entries = decoded.filter { selection.includes(it.bookId) }
     if (entries.isEmpty()) {
       return ShelfBackupRestore(restored = 0, total = 0, countsAsBook = false)
     }
 
     val index = LibraryIndex(bookRepository.all())
     val existingByBook = mutableMapOf<BookId, MutableSet<BookmarkKey>>()
+    var onlineBookmarks: List<Bookmark>? = null
     var restored = 0
+    val warnings = mutableListOf<String>()
 
     for (entry in entries) {
-      val chapter = index.chapter(entry.bookId, entry.chapterId) ?: continue
-      val book = chapter.book
-      val existing = existingByBook.getOrPut(book.id) {
-        bookmarkRepo.bookmarks(book.content)
-          .mapTo(mutableSetOf()) { BookmarkKey(it.chapterId, it.time) }
+      val mappedId = bookIdMapping?.get(entry.bookId)
+      if (bookIdMapping != null && mappedId == null) {
+        warnings += entry.bookId
+        continue
       }
-      val key = BookmarkKey(chapter.id, entry.time.coerceAtLeast(0L))
+      val online = entry.bookId.toUri().scheme == "online" || entry.chapterId.toUri().scheme == "online"
+      val chapter = if (online) null else index.chapter(entry.bookId, entry.chapterId, mappedId)
+      val onlineChapter = if (online) onlineChapter(entry.bookId, entry.chapterId, mappedId) else null
+      if (chapter == null && onlineChapter == null) {
+        warnings += entry.bookId
+        continue
+      }
+      val bookId = chapter?.book?.id ?: BookId(mappedId ?: entry.bookId)
+      val chapterId = chapter?.id ?: checkNotNull(onlineChapter)
+      val existing = existingByBook.getOrPut(bookId) {
+        val bookmarks = if (chapter != null) {
+          bookmarkRepo.bookmarks(chapter.book.content)
+        } else {
+          val all = onlineBookmarks ?: bookmarkRepo.all().also { onlineBookmarks = it }
+          all.filter { it.bookId == bookId }
+        }
+        bookmarks.mapTo(mutableSetOf()) { BookmarkKey(it.chapterId, it.time) }
+      }
+      val key = BookmarkKey(chapterId, entry.time.coerceAtLeast(0L))
       if (key in existing) {
         // already there: the merge is idempotent, so this counts as restored
         restored++
@@ -89,8 +129,8 @@ internal class BookmarkBackupContributor(
       try {
         bookmarkRepo.addBookmark(
           Bookmark(
-            bookId = book.id,
-            chapterId = chapter.id,
+            bookId = bookId,
+            chapterId = chapterId,
             title = entry.title,
             time = key.time,
             addedAt = runCatching { Instant.parse(entry.addedAt) }.getOrNull() ?: Instant.now(),
@@ -100,12 +140,58 @@ internal class BookmarkBackupContributor(
         )
         existing += key
         restored++
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: Exception) {
+        warnings += entry.bookId
         // a single broken entry must not stop the rest of the section
         Logger.w(e, "Could not restore the bookmark of ${entry.bookId} at ${entry.time}")
       }
     }
-    return ShelfBackupRestore(restored = restored, total = entries.size, countsAsBook = false)
+    return ShelfBackupRestore(restored = restored, total = entries.size, countsAsBook = false, warnings = warnings)
+  }
+
+  // Online books are synthesized outside Room, but their bookmarks use stable URIs.
+  private fun onlineChapter(
+    bookId: String,
+    chapterId: String,
+    mappedBookId: String?,
+  ): ChapterId? {
+    val book = bookId.toUri()
+    val chapter = chapterId.toUri()
+    if (book.scheme != "online" || book.authority != "book" ||
+      book.query != null || book.fragment != null || book.pathSegments.size != 2
+    ) {
+      return null
+    }
+    val (source, onlineBookId) = book.pathSegments
+    if (source.isBlank() || onlineBookId.isBlank()) return null
+    if (chapter.scheme != "online" || chapter.authority != "play" ||
+      !chapter.path.isNullOrEmpty() || chapter.fragment != null ||
+      chapter.queryParameterNames != setOf("s", "b", "c")
+    ) {
+      return null
+    }
+    if (listOf("s", "b", "c").any { chapter.getQueryParameters(it).size != 1 }) return null
+    if (chapter.getQueryParameter("s") != source || chapter.getQueryParameter("b") != onlineBookId ||
+      chapter.getQueryParameter("c").isNullOrBlank()
+    ) {
+      return null
+    }
+    if (mappedBookId == null || mappedBookId == bookId) return ChapterId(chapterId)
+    val mapped = mappedBookId.toUri()
+    if (mapped.scheme != "online" || mapped.authority != "book" || mapped.pathSegments.size != 2 ||
+      mapped.query != null || mapped.fragment != null || mapped.pathSegments.any { it.isBlank() }
+    ) {
+      return null
+    }
+    return ChapterId(
+      chapter.buildUpon().clearQuery()
+        .appendQueryParameter("s", mapped.pathSegments[0])
+        .appendQueryParameter("b", mapped.pathSegments[1])
+        .appendQueryParameter("c", chapter.getQueryParameter("c"))
+        .build(),
+    )
   }
 
   private data class BookmarkKey(
@@ -128,17 +214,21 @@ internal class BookmarkBackupContributor(
   private class LibraryIndex(books: List<Book>) {
 
     private val byBookId = books.associateBy { it.id.value }
-    private val byFolderPath = mutableMapOf<String, Book>()
-    private val byChapterPath = mutableMapOf<String, ChapterRef>()
+    private val byFolderPath = mutableMapOf<String, MutableSet<Book>>()
+    private val byChapterId = mutableMapOf<String, MutableSet<ChapterRef>>()
+    private val byChapterPath = mutableMapOf<String, MutableSet<ChapterRef>>()
 
     init {
       for (book in books) {
+        if (book.id.toUri().scheme == "cloud") continue
         book.id.value.toUri().path?.trimEnd('/')?.takeIf { it.isNotEmpty() }?.let { path ->
-          byFolderPath.putIfAbsent(path, book)
+          byFolderPath.getOrPut(path) { mutableSetOf() } += book
         }
         for (chapterId in book.content.chapters) {
+          val chapter = ChapterRef(book = book, id = chapterId)
+          byChapterId.getOrPut(chapterId.value) { mutableSetOf() } += chapter
           chapterId.value.toUri().path?.takeIf { it.isNotEmpty() }?.let { path ->
-            byChapterPath.putIfAbsent(path, ChapterRef(book = book, id = chapterId))
+            byChapterPath.getOrPut(path) { mutableSetOf() } += chapter
           }
         }
       }
@@ -147,19 +237,34 @@ internal class BookmarkBackupContributor(
     fun chapter(
       bookId: String,
       chapterId: String,
+      mappedBookId: String?,
     ): ChapterRef? {
-      val chapterPath = chapterId.toUri().path
-      val exactChapter = byChapterPath[chapterPath]
-      if (exactChapter != null && (bookId.isBlank() || exactChapter.book.id.value == bookId)) {
-        return exactChapter
+      if (mappedBookId != null) return byBookId[mappedBookId]?.let { chapterIn(it, chapterId) }
+      byBookId[bookId]?.let { return chapterIn(it, chapterId) }
+      if (bookId.toUri().scheme == "cloud" || chapterId.toUri().scheme == "cloud") return null
+      byChapterId[chapterId]?.singleOrNull()?.let { return it }
+      val folderBooks = bookId.toUri().path?.trimEnd('/')?.let { byFolderPath[it] }
+      val chapterBooks = chapterId.toUri().path?.let { path ->
+        byChapterPath[path]?.mapTo(mutableSetOf()) { it.book }
       }
-      val book = byBookId[bookId]
-        ?: bookId.toUri().path?.trimEnd('/')?.let { byFolderPath[it] }
-        ?: exactChapter?.book
-        ?: return null
-      val matchedChapter = book.content.chapters.firstOrNull { it.value == chapterId }
-        ?: book.content.chapters.firstOrNull {
-          it.value.toUri().path?.let { path -> path == chapterPath } == true
+      val candidates = when {
+        folderBooks != null && chapterBooks != null -> folderBooks.intersect(chapterBooks)
+        else -> folderBooks ?: chapterBooks ?: return null
+      }
+      val book = candidates.singleOrNull() ?: return null
+      return chapterIn(book, chapterId)
+    }
+
+    private fun chapterIn(
+      book: Book,
+      chapterId: String,
+    ): ChapterRef? {
+      val chapterPath = chapterId.toUri().path?.takeIf {
+        it.isNotEmpty() && chapterId.toUri().scheme != "cloud" && book.id.toUri().scheme != "cloud"
+      }
+      val matchedChapter = book.content.chapters.singleOrNull { it.value == chapterId }
+        ?: book.content.chapters.singleOrNull {
+          chapterPath != null && it.value.toUri().path == chapterPath
         }
         ?: return null
       return ChapterRef(book = book, id = matchedChapter)

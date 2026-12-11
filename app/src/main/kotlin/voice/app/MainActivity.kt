@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
         analytics.screenView(backStack.last().trackingName)
       }
       LaunchedEffect(startDestination.shouldPlayCurrent) {
-        if (startDestination.shouldPlayCurrent) {
+        if (startDestination.shouldPlayCurrent && savedInstanceState == null) {
           playerController.play()
         }
       }

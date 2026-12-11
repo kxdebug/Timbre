@@ -50,9 +50,6 @@ public annotation class AmountOfBatteryOptimizationRequestedStore
 public annotation class ReviewDialogShownStore
 
 @Qualifier
-public annotation class FolderPickerMovedDialogShownStore
-
-@Qualifier
 public annotation class AnalyticsConsentStore
 
 @Qualifier
@@ -73,18 +70,13 @@ public annotation class AnnouncementDismissedStore
 @Qualifier
 public annotation class FeatureFlagOverridesStore
 
-/** Whether automatic library refreshes are restricted to Wi-Fi. */
-@Qualifier
-public annotation class WebDavAutoRefreshWifiStore
-
-/**
- * Whether WebDAV imports skip the per-file metadata analysis: chapter names
- * come from the file names, durations start at zero and are filled in by the
- * player the first time a chapter is played.
- */
-@Qualifier
-public annotation class FilenameOnlyImportStore
-
 /** Whether the media notification shows chapter buttons instead of seek buttons. */
 @Qualifier
 public annotation class NotificationChapterButtonsStore
+
+/**
+ * The app version the "long press the play button to return to the player"
+ * hint was last shown for, so it appears once per install and once per update.
+ */
+@Qualifier
+public annotation class PlayButtonLongPressHintStore

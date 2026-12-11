@@ -6,9 +6,12 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import voice.core.data.folders.ShelfFolderImporter
 import voice.core.data.repo.internals.transaction
 
 /**
@@ -20,9 +23,120 @@ import voice.core.data.repo.internals.transaction
 public class RemoteUrlMigrationImpl(
   private val appDb: RoomDatabase,
   private val bookRepository: BookRepository,
+  private val shelfFolderImporter: ShelfFolderImporter,
 ) : RemoteUrlMigration {
 
   private val json = Json
+
+  override suspend fun pending(ownerId: String?): List<RemoteUrlMigrationIntent> = withContext(Dispatchers.IO) {
+    readPending(appDb.openHelper.readableDatabase, ownerId)
+  }
+
+  override suspend fun commit(intent: RemoteUrlMigrationIntent) {
+    validateIntent(intent)
+    appDb.transaction {
+      val db = appDb.openHelper.writableDatabase
+      val pending = readPending(db, null)
+      val existing = pending.singleOrNull { it.ownerId == intent.ownerId }
+      if (existing != null) {
+        check(existing == intent) { "A different remote migration is pending for this owner" }
+        return@transaction
+      }
+      val prefixes = listOf(intent.oldPrefix, intent.newPrefix)
+      check(
+        pending.none { other ->
+          listOf(other.oldPrefix, other.newPrefix).any { protected ->
+            prefixes.any { prefix ->
+              prefix == protected || prefix.startsWith("$protected/") || protected.startsWith("$prefix/")
+            }
+          }
+        },
+      ) { "Remote migration overlaps another owner's pending migration" }
+      rewriteBookContent(db, intent.oldPrefix, intent.newPrefix)
+      rewriteChapters(db, intent.oldPrefix, intent.newPrefix)
+      rewriteBookmarks(db, intent.oldPrefix, intent.newPrefix)
+      db.insert(
+        "remote_url_migration_intents",
+        SQLiteDatabase.CONFLICT_ABORT,
+        ContentValues().apply {
+          put("ownerId", intent.ownerId)
+          put("opId", intent.opId)
+          put("oldPrefix", intent.oldPrefix)
+          put("newPrefix", intent.newPrefix)
+          put("opaqueTargetConfig", intent.opaqueTargetConfig)
+        },
+      )
+    }
+  }
+
+  override suspend fun resume(intent: RemoteUrlMigrationIntent) {
+    validateIntent(intent)
+    appDb.transaction {
+      check(readPending(appDb.openHelper.readableDatabase, intent.ownerId).singleOrNull() == intent) {
+        "Remote migration does not match the committed intent"
+      }
+    }
+    bookRepository.invalidateCaches()
+    shelfFolderImporter.migrateRemoteUrls(intent.oldPrefix, intent.newPrefix)
+  }
+
+  override suspend fun acknowledge(intent: RemoteUrlMigrationIntent) {
+    validateIntent(intent)
+    appDb.transaction {
+      val db = appDb.openHelper.writableDatabase
+      check(readPending(db, intent.ownerId).singleOrNull() == intent) {
+        "Remote migration acknowledgement does not match the committed intent"
+      }
+      val deleted = db.delete(
+        "remote_url_migration_intents",
+        "ownerId = ? AND opId = ? AND oldPrefix = ? AND newPrefix = ? AND opaqueTargetConfig = ?",
+        arrayOf(intent.ownerId, intent.opId, intent.oldPrefix, intent.newPrefix, intent.opaqueTargetConfig),
+      )
+      check(deleted == 1) { "Remote migration acknowledgement did not remove its intent" }
+    }
+  }
+
+  private fun validateIntent(intent: RemoteUrlMigrationIntent) {
+    require(intent.ownerId.isNotBlank() && intent.opId.isNotBlank()) { "Remote migration requires owner and operation ids" }
+    require(intent.opaqueTargetConfig.isNotBlank()) { "Remote migration requires its target configuration" }
+    require(intent.oldPrefix == normalizePrefix(intent.oldPrefix) && intent.newPrefix == normalizePrefix(intent.newPrefix)) {
+      "Remote migration intent prefixes must be normalized"
+    }
+    require(isHttpPrefix(intent.oldPrefix) && isHttpPrefix(intent.newPrefix)) {
+      "Remote URL migration requires http(s) prefixes"
+    }
+    require(intent.oldPrefix != intent.newPrefix) { "Remote migration requires different prefixes" }
+    require(!intent.oldPrefix.startsWith("${intent.newPrefix}/") && !intent.newPrefix.startsWith("${intent.oldPrefix}/")) {
+      "Remote URL migration does not support overlapping prefixes"
+    }
+  }
+
+  private fun readPending(
+    db: SupportSQLiteDatabase,
+    ownerId: String?,
+  ): List<RemoteUrlMigrationIntent> {
+    val columns = "opId, ownerId, oldPrefix, newPrefix, opaqueTargetConfig"
+    val cursor = if (ownerId == null) {
+      db.query("SELECT $columns FROM remote_url_migration_intents ORDER BY ownerId")
+    } else {
+      db.query("SELECT $columns FROM remote_url_migration_intents WHERE ownerId = ?", arrayOf(ownerId))
+    }
+    return cursor.use {
+      buildList {
+        while (it.moveToNext()) {
+          add(
+            RemoteUrlMigrationIntent(
+              opId = it.getString(0),
+              ownerId = it.getString(1),
+              oldPrefix = it.getString(2),
+              newPrefix = it.getString(3),
+              opaqueTargetConfig = it.getString(4),
+            ),
+          )
+        }
+      }
+    }
+  }
 
   override suspend fun migrate(
     oldPrefix: String,
@@ -34,9 +148,13 @@ public class RemoteUrlMigrationImpl(
       "Remote URL migration requires http(s) prefixes"
     }
     if (old == new) return
+    require(!old.startsWith("$new/") && !new.startsWith("$old/")) {
+      "Remote URL migration does not support overlapping prefixes"
+    }
 
     appDb.transaction {
       val db = appDb.openHelper.writableDatabase
+      check(readPending(db, null).isEmpty()) { "A committed remote migration must be resumed before another rewrite" }
       rewriteBookContent(db, old, new)
       rewriteChapters(db, old, new)
       rewriteBookmarks(db, old, new)
@@ -46,6 +164,9 @@ public class RemoteUrlMigrationImpl(
     // every repository cache only after the transaction committed, otherwise a
     // failed migration could publish a half-migrated library.
     bookRepository.invalidateCaches()
+    // A previous attempt may have committed Room before the shelf write failed.
+    // Always retry the shelf stage, including when no old Room rows remain.
+    shelfFolderImporter.migrateRemoteUrls(old, new)
   }
 
   private fun rewriteBookContent(

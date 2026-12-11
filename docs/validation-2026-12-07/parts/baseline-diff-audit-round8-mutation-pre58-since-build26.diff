@@ -1,0 +1,1785 @@
+
+### core/common/src/main/kotlin/voice/core/common/RemoteLibraryMutationGate.kt
+--- build26/core/common/src/main/kotlin/voice/core/common/RemoteLibraryMutationGate.kt
++++ capture/core/common/src/main/kotlin/voice/core/common/RemoteLibraryMutationGate.kt
+@@ -0,0 +1,17 @@
++package voice.core.common
++
++import dev.zacsweers.metro.AppScope
++import dev.zacsweers.metro.Inject
++import dev.zacsweers.metro.SingleIn
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++
++/** Serializes remote identity changes with operations that retain those identities while writing. */
++@SingleIn(AppScope::class)
++@Inject
++public class RemoteLibraryMutationGate {
++  private val mutex = Mutex()
++
++  /** Non-reentrant: nested operations must use their caller's already-locked implementation. */
++  public suspend fun <T> withLock(block: suspend () -> T): T = mutex.withLock { block() }
++}
+
+### core/data/api/src/main/kotlin/voice/core/data/repo/ChapterRepo.kt
+--- build26/core/data/api/src/main/kotlin/voice/core/data/repo/ChapterRepo.kt
++++ capture/core/data/api/src/main/kotlin/voice/core/data/repo/ChapterRepo.kt
+@@ -20,6 +20,9 @@
+ 
+   public suspend fun put(chapter: Chapter)
+ 
++  /** Updates only a still-existing chapter whose duration has not changed since it was read. */
++  public suspend fun updateDurationIfPresent(id: ChapterId, expectedDuration: Long, duration: Long): Boolean
++
+   public suspend fun putAll(chapters: Collection<Chapter>)
+ 
+   /**
+
+### core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigration.kt
+--- build26/core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigration.kt
++++ capture/core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigration.kt
+@@ -5,6 +5,18 @@
+  * contain playback state and bookmarks.
+  */
+ public interface RemoteUrlMigration {
++
++  /** Returns committed work that has not yet published and acknowledged its target. */
++  public suspend fun pending(ownerId: String? = null): List<RemoteUrlMigrationIntent>
++
++  /** Atomically rewrites Room ids and records the exact intent; an identical retry is a no-op. */
++  public suspend fun commit(intent: RemoteUrlMigrationIntent)
++
++  /** Refreshes caches and shelf memberships for an exact pending intent, without rewriting Room ids. */
++  public suspend fun resume(intent: RemoteUrlMigrationIntent)
++
++  /** Removes only the exact pending intent, after its owner has published the target configuration. */
++  public suspend fun acknowledge(intent: RemoteUrlMigrationIntent)
+ 
+   /**
+    * Replaces [oldPrefix] with [newPrefix] in remote book/chapter ids and
+
+### core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationIntent.kt
+--- build26/core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationIntent.kt
++++ capture/core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationIntent.kt
+@@ -0,0 +1,10 @@
++package voice.core.data.repo
++
++/** The committed URL rewrite and the owning module's encrypted target configuration. */
++public data class RemoteUrlMigrationIntent(
++  val opId: String,
++  val ownerId: String,
++  val oldPrefix: String,
++  val newPrefix: String,
++  val opaqueTargetConfig: String,
++)
+
+### core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/BookContentDao.kt
+--- build26/core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/BookContentDao.kt
++++ capture/core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/BookContentDao.kt
+@@ -18,6 +18,9 @@
+ 
+   @Insert(onConflict = OnConflictStrategy.REPLACE)
+   public suspend fun insertAll(contents: List<BookContent>)
++
++  @androidx.room.Update
++  public suspend fun updateExisting(content: BookContent): Int
+ 
+   @Query("SELECT * FROM content2")
+   public suspend fun all(): List<BookContent>
+
+### core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/ChapterDao.kt
+--- build26/core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/ChapterDao.kt
++++ capture/core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/ChapterDao.kt
+@@ -16,6 +16,9 @@
+   @Query("SELECT * FROM chapters2 WHERE id IN (:ids)")
+   public suspend fun chapters(ids: List<ChapterId>): List<Chapter>
+ 
++  @Query("UPDATE chapters2 SET duration = :duration WHERE id = :id AND duration = :expectedDuration")
++  public suspend fun updateDurationIfPresent(id: ChapterId, expectedDuration: Long, duration: Long): Int
++
+   @Insert(onConflict = OnConflictStrategy.REPLACE)
+   public suspend fun insert(chapter: Chapter)
+ 
+
+### core/data/impl/schemas/voice.core.data.repo.internals.AppDb/62.json
+--- build26/core/data/impl/schemas/voice.core.data.repo.internals.AppDb/62.json
++++ capture/core/data/impl/schemas/voice.core.data.repo.internals.AppDb/62.json
+@@ -0,0 +1,381 @@
++{
++  "formatVersion": 1,
++  "database": {
++    "version": 62,
++    "identityHash": "62ff0e85587293f717d752e5ce9efac7",
++    "entities": [
++      {
++        "tableName": "chapters2",
++        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT, `duration` INTEGER NOT NULL, `fileLastModified` TEXT NOT NULL, `fileSize` INTEGER NOT NULL DEFAULT 0, `markData` TEXT NOT NULL, PRIMARY KEY(`id`))",
++        "fields": [
++          {
++            "fieldPath": "id",
++            "columnName": "id",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "name",
++            "columnName": "name",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "duration",
++            "columnName": "duration",
++            "affinity": "INTEGER",
++            "notNull": true
++          },
++          {
++            "fieldPath": "fileLastModified",
++            "columnName": "fileLastModified",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "fileSize",
++            "columnName": "fileSize",
++            "affinity": "INTEGER",
++            "notNull": true,
++            "defaultValue": "0"
++          },
++          {
++            "fieldPath": "markData",
++            "columnName": "markData",
++            "affinity": "TEXT",
++            "notNull": true
++          }
++        ],
++        "primaryKey": {
++          "autoGenerate": false,
++          "columnNames": [
++            "id"
++          ]
++        }
++      },
++      {
++        "tableName": "content2",
++        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `playbackSpeed` REAL NOT NULL, `skipSilence` INTEGER NOT NULL, `isActive` INTEGER NOT NULL, `lastPlayedAt` TEXT NOT NULL, `author` TEXT, `name` TEXT NOT NULL, `addedAt` TEXT NOT NULL, `chapters` TEXT NOT NULL, `currentChapter` TEXT NOT NULL, `positionInChapter` INTEGER NOT NULL, `cover` TEXT, `gain` REAL NOT NULL DEFAULT 0, `genre` TEXT, `narrator` TEXT, `series` TEXT, `part` TEXT, `skipIntro` INTEGER NOT NULL DEFAULT 0, `skipOutro` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
++        "fields": [
++          {
++            "fieldPath": "id",
++            "columnName": "id",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "playbackSpeed",
++            "columnName": "playbackSpeed",
++            "affinity": "REAL",
++            "notNull": true
++          },
++          {
++            "fieldPath": "skipSilence",
++            "columnName": "skipSilence",
++            "affinity": "INTEGER",
++            "notNull": true
++          },
++          {
++            "fieldPath": "isActive",
++            "columnName": "isActive",
++            "affinity": "INTEGER",
++            "notNull": true
++          },
++          {
++            "fieldPath": "lastPlayedAt",
++            "columnName": "lastPlayedAt",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "author",
++            "columnName": "author",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "name",
++            "columnName": "name",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "addedAt",
++            "columnName": "addedAt",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "chapters",
++            "columnName": "chapters",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "currentChapter",
++            "columnName": "currentChapter",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "positionInChapter",
++            "columnName": "positionInChapter",
++            "affinity": "INTEGER",
++            "notNull": true
++          },
++          {
++            "fieldPath": "cover",
++            "columnName": "cover",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "gain",
++            "columnName": "gain",
++            "affinity": "REAL",
++            "notNull": true,
++            "defaultValue": "0"
++          },
++          {
++            "fieldPath": "genre",
++            "columnName": "genre",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "narrator",
++            "columnName": "narrator",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "series",
++            "columnName": "series",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "part",
++            "columnName": "part",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "skipIntro",
++            "columnName": "skipIntro",
++            "affinity": "INTEGER",
++            "notNull": true,
++            "defaultValue": "0"
++          },
++          {
++            "fieldPath": "skipOutro",
++            "columnName": "skipOutro",
++            "affinity": "INTEGER",
++            "notNull": true,
++            "defaultValue": "0"
++          }
++        ],
++        "primaryKey": {
++          "autoGenerate": false,
++          "columnNames": [
++            "id"
++          ]
++        }
++      },
++      {
++        "tableName": "bookmark2",
++        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`bookId` TEXT NOT NULL, `chapterId` TEXT NOT NULL, `title` TEXT, `time` INTEGER NOT NULL, `addedAt` TEXT NOT NULL, `setBySleepTimer` INTEGER NOT NULL, `id` TEXT NOT NULL, PRIMARY KEY(`id`))",
++        "fields": [
++          {
++            "fieldPath": "bookId",
++            "columnName": "bookId",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "chapterId",
++            "columnName": "chapterId",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "title",
++            "columnName": "title",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "time",
++            "columnName": "time",
++            "affinity": "INTEGER",
++            "notNull": true
++          },
++          {
++            "fieldPath": "addedAt",
++            "columnName": "addedAt",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "setBySleepTimer",
++            "columnName": "setBySleepTimer",
++            "affinity": "INTEGER",
++            "notNull": true
++          },
++          {
++            "fieldPath": "id",
++            "columnName": "id",
++            "affinity": "TEXT",
++            "notNull": true
++          }
++        ],
++        "primaryKey": {
++          "autoGenerate": false,
++          "columnNames": [
++            "id"
++          ]
++        }
++      },
++      {
++        "tableName": "bookSearchFts",
++        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS4(`name` TEXT NOT NULL, `author` TEXT, `genre` TEXT, `narrator` TEXT, `series` TEXT, `part` TEXT, `id` TEXT NOT NULL, `isActive` INTEGER NOT NULL, tokenize=unicode61, content=`content2`, notindexed=`id`, notindexed=`isActive`)",
++        "fields": [
++          {
++            "fieldPath": "name",
++            "columnName": "name",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "author",
++            "columnName": "author",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "genre",
++            "columnName": "genre",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "narrator",
++            "columnName": "narrator",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "series",
++            "columnName": "series",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "part",
++            "columnName": "part",
++            "affinity": "TEXT"
++          },
++          {
++            "fieldPath": "id",
++            "columnName": "id",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "isActive",
++            "columnName": "isActive",
++            "affinity": "INTEGER",
++            "notNull": true
++          }
++        ],
++        "primaryKey": {
++          "autoGenerate": false,
++          "columnNames": []
++        },
++        "ftsVersion": "FTS4",
++        "ftsOptions": {
++          "tokenizer": "unicode61",
++          "tokenizerArgs": [],
++          "contentTable": "content2",
++          "languageIdColumnName": "",
++          "matchInfo": "FTS4",
++          "notIndexedColumns": [
++            "id",
++            "isActive"
++          ],
++          "prefixSizes": [],
++          "preferredOrder": "ASC"
++        },
++        "contentSyncTriggers": [
++          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_bookSearchFts_BEFORE_UPDATE BEFORE UPDATE ON `content2` BEGIN DELETE FROM `bookSearchFts` WHERE `docid`=OLD.`rowid`; END",
++          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_bookSearchFts_BEFORE_DELETE BEFORE DELETE ON `content2` BEGIN DELETE FROM `bookSearchFts` WHERE `docid`=OLD.`rowid`; END",
++          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_bookSearchFts_AFTER_UPDATE AFTER UPDATE ON `content2` BEGIN INSERT INTO `bookSearchFts`(`docid`, `name`, `author`, `genre`, `narrator`, `series`, `part`, `id`, `isActive`) VALUES (NEW.`rowid`, NEW.`name`, NEW.`author`, NEW.`genre`, NEW.`narrator`, NEW.`series`, NEW.`part`, NEW.`id`, NEW.`isActive`); END",
++          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_bookSearchFts_AFTER_INSERT AFTER INSERT ON `content2` BEGIN INSERT INTO `bookSearchFts`(`docid`, `name`, `author`, `genre`, `narrator`, `series`, `part`, `id`, `isActive`) VALUES (NEW.`rowid`, NEW.`name`, NEW.`author`, NEW.`genre`, NEW.`narrator`, NEW.`series`, NEW.`part`, NEW.`id`, NEW.`isActive`); END"
++        ]
++      },
++      {
++        "tableName": "recentBookSearch",
++        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`searchTerm` TEXT NOT NULL, PRIMARY KEY(`searchTerm`))",
++        "fields": [
++          {
++            "fieldPath": "searchTerm",
++            "columnName": "searchTerm",
++            "affinity": "TEXT",
++            "notNull": true
++          }
++        ],
++        "primaryKey": {
++          "autoGenerate": false,
++          "columnNames": [
++            "searchTerm"
++          ]
++        }
++      },
++      {
++        "tableName": "remote_url_migration_intents",
++        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ownerId` TEXT NOT NULL, `opId` TEXT NOT NULL, `oldPrefix` TEXT NOT NULL, `newPrefix` TEXT NOT NULL, `opaqueTargetConfig` TEXT NOT NULL, PRIMARY KEY(`ownerId`))",
++        "fields": [
++          {
++            "fieldPath": "ownerId",
++            "columnName": "ownerId",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "opId",
++            "columnName": "opId",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "oldPrefix",
++            "columnName": "oldPrefix",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "newPrefix",
++            "columnName": "newPrefix",
++            "affinity": "TEXT",
++            "notNull": true
++          },
++          {
++            "fieldPath": "opaqueTargetConfig",
++            "columnName": "opaqueTargetConfig",
++            "affinity": "TEXT",
++            "notNull": true
++          }
++        ],
++        "primaryKey": {
++          "autoGenerate": false,
++          "columnNames": [
++            "ownerId"
++          ]
++        },
++        "indices": [
++          {
++            "name": "index_remote_url_migration_intents_opId",
++            "unique": true,
++            "columnNames": [
++              "opId"
++            ],
++            "orders": [],
++            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_remote_url_migration_intents_opId` ON `${TABLE_NAME}` (`opId`)"
++          }
++        ]
++      }
++    ],
++    "setupQueries": [
++      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
++      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '62ff0e85587293f717d752e5ce9efac7')"
++    ]
++  }
++}
+### core/data/impl/src/main/kotlin/voice/core/data/repo/BookContentRepoImpl.kt
+--- build26/core/data/impl/src/main/kotlin/voice/core/data/repo/BookContentRepoImpl.kt
++++ capture/core/data/impl/src/main/kotlin/voice/core/data/repo/BookContentRepoImpl.kt
+@@ -86,8 +86,14 @@
+       val current = cache.value!!.find { it.id == id } ?: return@withLock null
+       val updated = transform(current)
+       require(updated.id == id) { "Updating a book cannot change its id" }
+-      storeLocked(updated, persist)
+-      updated
++      withContext(NonCancellable) {
++        if (persist && dao.updateExisting(updated) == 0) {
++          cache.update { contents -> contents!!.filterNot { it.id == id } }
++          return@withContext null
++        }
++        cache.update { contents -> contents!!.map { if (it.id == id) updated else it } }
++        updated
++      }
+     }
+   }
+ 
+
+### core/data/impl/src/main/kotlin/voice/core/data/repo/ChapterRepoImpl.kt
+--- build26/core/data/impl/src/main/kotlin/voice/core/data/repo/ChapterRepoImpl.kt
++++ capture/core/data/impl/src/main/kotlin/voice/core/data/repo/ChapterRepoImpl.kt
+@@ -68,17 +68,37 @@
+   }
+ 
+   override suspend fun put(chapter: Chapter) {
+-    dao.insert(chapter)
+-    cache[chapter.id] = Optional.of(chapter)
+-    _changes.tryEmit(chapter.id)
++    dbMutex.withLock {
++      kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
++        dao.insert(chapter)
++        cache[chapter.id] = Optional.of(chapter)
++        _changes.tryEmit(chapter.id)
++      }
++    }
++  }
++
++  override suspend fun updateDurationIfPresent(id: ChapterId, expectedDuration: Long, duration: Long): Boolean {
++    return dbMutex.withLock {
++      kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
++        val changed = dao.updateDurationIfPresent(id, expectedDuration, duration) != 0
++        val latest = dao.chapter(id)
++        cache[id] = Optional.ofNullable(latest)
++        if (changed) _changes.tryEmit(id)
++        changed
++      }
++    }
+   }
+ 
+   override suspend fun putAll(chapters: Collection<Chapter>) {
+     if (chapters.isEmpty()) return
+-    dao.insertAll(chapters.toList())
+-    chapters.forEach {
+-      cache[it.id] = Optional.of(it)
+-      _changes.tryEmit(it.id)
++    dbMutex.withLock {
++      kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
++        dao.insertAll(chapters.toList())
++        chapters.forEach {
++          cache[it.id] = Optional.of(it)
++          _changes.tryEmit(it.id)
++        }
++      }
+     }
+   }
+ 
+
+### core/data/impl/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationImpl.kt
+--- build26/core/data/impl/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationImpl.kt
++++ capture/core/data/impl/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationImpl.kt
+@@ -6,6 +6,8 @@
+ import androidx.sqlite.db.SupportSQLiteDatabase
+ import dev.zacsweers.metro.AppScope
+ import dev.zacsweers.metro.ContributesBinding
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
+ import kotlinx.serialization.builtins.ListSerializer
+ import kotlinx.serialization.builtins.serializer
+ import kotlinx.serialization.json.Json
+@@ -26,6 +28,111 @@
+ 
+   private val json = Json
+ 
++  override suspend fun pending(ownerId: String?): List<RemoteUrlMigrationIntent> = withContext(Dispatchers.IO) {
++    readPending(appDb.openHelper.readableDatabase, ownerId)
++  }
++
++  override suspend fun commit(intent: RemoteUrlMigrationIntent) {
++    validateIntent(intent)
++    appDb.transaction {
++      val db = appDb.openHelper.writableDatabase
++      val pending = readPending(db, null)
++      val existing = pending.singleOrNull { it.ownerId == intent.ownerId }
++      if (existing != null) {
++        check(existing == intent) { "A different remote migration is pending for this owner" }
++        return@transaction
++      }
++      val prefixes = listOf(intent.oldPrefix, intent.newPrefix)
++      check(pending.none { other ->
++        listOf(other.oldPrefix, other.newPrefix).any { protected ->
++          prefixes.any { prefix ->
++            prefix == protected || prefix.startsWith("$protected/") || protected.startsWith("$prefix/")
++          }
++        }
++      }) { "Remote migration overlaps another owner's pending migration" }
++      rewriteBookContent(db, intent.oldPrefix, intent.newPrefix)
++      rewriteChapters(db, intent.oldPrefix, intent.newPrefix)
++      rewriteBookmarks(db, intent.oldPrefix, intent.newPrefix)
++      db.insert(
++        "remote_url_migration_intents",
++        SQLiteDatabase.CONFLICT_ABORT,
++        ContentValues().apply {
++          put("ownerId", intent.ownerId)
++          put("opId", intent.opId)
++          put("oldPrefix", intent.oldPrefix)
++          put("newPrefix", intent.newPrefix)
++          put("opaqueTargetConfig", intent.opaqueTargetConfig)
++        },
++      )
++    }
++  }
++
++  override suspend fun resume(intent: RemoteUrlMigrationIntent) {
++    validateIntent(intent)
++    appDb.transaction {
++      check(readPending(appDb.openHelper.readableDatabase, intent.ownerId).singleOrNull() == intent) {
++        "Remote migration does not match the committed intent"
++      }
++    }
++    bookRepository.invalidateCaches()
++    shelfFolderImporter.migrateRemoteUrls(intent.oldPrefix, intent.newPrefix)
++  }
++
++  override suspend fun acknowledge(intent: RemoteUrlMigrationIntent) {
++    validateIntent(intent)
++    appDb.transaction {
++      val db = appDb.openHelper.writableDatabase
++      check(readPending(db, intent.ownerId).singleOrNull() == intent) {
++        "Remote migration acknowledgement does not match the committed intent"
++      }
++      val deleted = db.delete(
++        "remote_url_migration_intents",
++        "ownerId = ? AND opId = ? AND oldPrefix = ? AND newPrefix = ? AND opaqueTargetConfig = ?",
++        arrayOf(intent.ownerId, intent.opId, intent.oldPrefix, intent.newPrefix, intent.opaqueTargetConfig),
++      )
++      check(deleted == 1) { "Remote migration acknowledgement did not remove its intent" }
++    }
++  }
++
++  private fun validateIntent(intent: RemoteUrlMigrationIntent) {
++    require(intent.ownerId.isNotBlank() && intent.opId.isNotBlank()) { "Remote migration requires owner and operation ids" }
++    require(intent.opaqueTargetConfig.isNotBlank()) { "Remote migration requires its target configuration" }
++    require(intent.oldPrefix == normalizePrefix(intent.oldPrefix) && intent.newPrefix == normalizePrefix(intent.newPrefix)) {
++      "Remote migration intent prefixes must be normalized"
++    }
++    require(isHttpPrefix(intent.oldPrefix) && isHttpPrefix(intent.newPrefix)) {
++      "Remote URL migration requires http(s) prefixes"
++    }
++    require(intent.oldPrefix != intent.newPrefix) { "Remote migration requires different prefixes" }
++    require(!intent.oldPrefix.startsWith("${intent.newPrefix}/") && !intent.newPrefix.startsWith("${intent.oldPrefix}/")) {
++      "Remote URL migration does not support overlapping prefixes"
++    }
++  }
++
++  private fun readPending(db: SupportSQLiteDatabase, ownerId: String?): List<RemoteUrlMigrationIntent> {
++    val columns = "opId, ownerId, oldPrefix, newPrefix, opaqueTargetConfig"
++    val cursor = if (ownerId == null) {
++      db.query("SELECT $columns FROM remote_url_migration_intents ORDER BY ownerId")
++    } else {
++      db.query("SELECT $columns FROM remote_url_migration_intents WHERE ownerId = ?", arrayOf(ownerId))
++    }
++    return cursor.use {
++      buildList {
++        while (it.moveToNext()) {
++          add(
++            RemoteUrlMigrationIntent(
++              opId = it.getString(0),
++              ownerId = it.getString(1),
++              oldPrefix = it.getString(2),
++              newPrefix = it.getString(3),
++              opaqueTargetConfig = it.getString(4),
++            ),
++          )
++        }
++      }
++    }
++  }
++
+   override suspend fun migrate(
+     oldPrefix: String,
+     newPrefix: String,
+@@ -42,6 +149,7 @@
+ 
+     appDb.transaction {
+       val db = appDb.openHelper.writableDatabase
++      check(readPending(db, null).isEmpty()) { "A committed remote migration must be resumed before another rewrite" }
+       rewriteBookContent(db, old, new)
+       rewriteChapters(db, old, new)
+       rewriteBookmarks(db, old, new)
+
+### core/data/impl/src/main/kotlin/voice/core/data/repo/internals/AppDb.kt
+--- build26/core/data/impl/src/main/kotlin/voice/core/data/repo/internals/AppDb.kt
++++ capture/core/data/impl/src/main/kotlin/voice/core/data/repo/internals/AppDb.kt
+@@ -13,6 +13,7 @@
+ import voice.core.data.repo.internals.dao.BookmarkDao
+ import voice.core.data.repo.internals.dao.ChapterDao
+ import voice.core.data.repo.internals.dao.RecentBookSearchDao
++import voice.core.data.repo.internals.dao.RemoteUrlMigrationIntentDao
+ 
+ @Database(
+   entities = [
+@@ -21,6 +22,7 @@
+     Bookmark::class,
+     BookSearchFts::class,
+     RecentBookSearch::class,
++    RemoteUrlMigrationIntentEntity::class,
+   ],
+   version = AppDb.VERSION,
+   autoMigrations = [
+@@ -41,9 +43,10 @@
+   public abstract fun bookmarkDao(): BookmarkDao
+ 
+   public abstract fun recentBookSearchDao(): RecentBookSearchDao
++  public abstract fun remoteUrlMigrationIntentDao(): RemoteUrlMigrationIntentDao
+ 
+   internal companion object {
+-    const val VERSION = 61
++    const val VERSION = 62
+     const val DATABASE_NAME = "autoBookDB"
+   }
+ }
+
+### core/data/impl/src/main/kotlin/voice/core/data/repo/internals/RemoteUrlMigrationIntentEntity.kt
+--- build26/core/data/impl/src/main/kotlin/voice/core/data/repo/internals/RemoteUrlMigrationIntentEntity.kt
++++ capture/core/data/impl/src/main/kotlin/voice/core/data/repo/internals/RemoteUrlMigrationIntentEntity.kt
+@@ -0,0 +1,26 @@
++package voice.core.data.repo.internals
++
++import androidx.room.Entity
++import androidx.room.Index
++import androidx.room.PrimaryKey
++import voice.core.data.repo.RemoteUrlMigrationIntent
++
++@Entity(
++  tableName = "remote_url_migration_intents",
++  indices = [Index(value = ["opId"], unique = true)],
++)
++public data class RemoteUrlMigrationIntentEntity(
++  @PrimaryKey val ownerId: String,
++  val opId: String,
++  val oldPrefix: String,
++  val newPrefix: String,
++  val opaqueTargetConfig: String,
++) {
++  public fun toIntent(): RemoteUrlMigrationIntent = RemoteUrlMigrationIntent(
++    opId = opId,
++    ownerId = ownerId,
++    oldPrefix = oldPrefix,
++    newPrefix = newPrefix,
++    opaqueTargetConfig = opaqueTargetConfig,
++  )
++}
+
+### core/data/impl/src/main/kotlin/voice/core/data/repo/internals/dao/RemoteUrlMigrationIntentDao.kt
+--- build26/core/data/impl/src/main/kotlin/voice/core/data/repo/internals/dao/RemoteUrlMigrationIntentDao.kt
++++ capture/core/data/impl/src/main/kotlin/voice/core/data/repo/internals/dao/RemoteUrlMigrationIntentDao.kt
+@@ -0,0 +1,14 @@
++package voice.core.data.repo.internals.dao
++
++import androidx.room.Dao
++import androidx.room.Query
++import voice.core.data.repo.internals.RemoteUrlMigrationIntentEntity
++
++@Dao
++public interface RemoteUrlMigrationIntentDao {
++  @Query("SELECT * FROM remote_url_migration_intents ORDER BY ownerId")
++  public suspend fun all(): List<RemoteUrlMigrationIntentEntity>
++
++  @Query("SELECT * FROM remote_url_migration_intents WHERE ownerId = :ownerId")
++  public suspend fun forOwner(ownerId: String): RemoteUrlMigrationIntentEntity?
++}
+
+### core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration61.kt
+--- build26/core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration61.kt
++++ capture/core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration61.kt
+@@ -0,0 +1,26 @@
++package voice.core.data.repo.internals.migrations
++
++import androidx.room.migration.Migration
++import androidx.sqlite.db.SupportSQLiteDatabase
++import dev.zacsweers.metro.AppScope
++import dev.zacsweers.metro.ContributesIntoSet
++import dev.zacsweers.metro.binding
++
++@ContributesIntoSet(
++  scope = AppScope::class,
++  binding = binding<Migration>(),
++)
++public class Migration61 : IncrementalMigration(61) {
++  override fun migrate(db: SupportSQLiteDatabase) {
++    db.execSQL(
++      "CREATE TABLE IF NOT EXISTS `remote_url_migration_intents` (" +
++        "`ownerId` TEXT NOT NULL, `opId` TEXT NOT NULL, " +
++        "`oldPrefix` TEXT NOT NULL, `newPrefix` TEXT NOT NULL, " +
++        "`opaqueTargetConfig` TEXT NOT NULL, PRIMARY KEY(`ownerId`))",
++    )
++    db.execSQL(
++      "CREATE UNIQUE INDEX IF NOT EXISTS `index_remote_url_migration_intents_opId` " +
++        "ON `remote_url_migration_intents` (`opId`)",
++    )
++  }
++}
+
+### core/documentfile/src/main/kotlin/voice/core/documentfile/FileContents.kt
+--- build26/core/documentfile/src/main/kotlin/voice/core/documentfile/FileContents.kt
++++ capture/core/documentfile/src/main/kotlin/voice/core/documentfile/FileContents.kt
+@@ -38,7 +38,7 @@
+     fun query(
+       context: Context,
+       uri: Uri,
+-    ): FileContents? {
++    ): FileContents {
+       return context.query(uri).use { cursor ->
+         if (cursor.moveToFirst()) {
+           readFrom(cursor)
+
+### core/extension/src/main/kotlin/voice/core/extension/ExtensionStore.kt
+--- build26/core/extension/src/main/kotlin/voice/core/extension/ExtensionStore.kt
++++ capture/core/extension/src/main/kotlin/voice/core/extension/ExtensionStore.kt
+@@ -63,6 +63,7 @@
+       defaultValue = emptyList(),
+       fileName = "extensionPackages",
+       migrations = listOf(ExtensionInstallRecovery(File(context.filesDir, "extensions"), json)),
++      failOnReadError = true,
+     )
+   }
+ 
+@@ -71,9 +72,10 @@
+     defaultValue: T,
+     fileName: String,
+     migrations: List<DataMigration<T>> = emptyList(),
++    failOnReadError: Boolean = false,
+   ): DataStore<T> {
+     return DataStoreFactory.create(
+-      serializer = ExtensionDataStoreSerializer(defaultValue, json, serializer),
++      serializer = ExtensionDataStoreSerializer(defaultValue, json, serializer, failOnReadError),
+       migrations = migrations,
+     ) {
+       File(context.applicationContext.filesDir, "datastore/$fileName")
+@@ -85,6 +87,7 @@
+   override val defaultValue: T,
+   private val json: Json,
+   private val serializer: KSerializer<T>,
++  private val failOnReadError: Boolean = false,
+ ) : Serializer<T> {
+ 
+   @OptIn(ExperimentalSerializationApi::class)
+@@ -94,6 +97,8 @@
+     } catch (e: CorruptionException) {
+       throw e
+     } catch (e: Exception) {
++      // An unreadable package registry is not proof that its live files are unregistered.
++      if (failOnReadError) throw CorruptionException("无法读取扩展包注册表，已保留文件", e)
+       defaultValue
+     }
+   }
+
+### core/playback/src/main/kotlin/voice/core/playback/player/DurationInconsistenciesUpdater.kt
+--- build26/core/playback/src/main/kotlin/voice/core/playback/player/DurationInconsistenciesUpdater.kt
++++ capture/core/playback/src/main/kotlin/voice/core/playback/player/DurationInconsistenciesUpdater.kt
+@@ -79,7 +79,7 @@
+             |but the player reported $playerDuration. Updating the chapter now
+           """.trimMargin(),
+         )
+-        chapterRepo.put(chapter.copy(duration = healedDuration))
++        if (!chapterRepo.updateDurationIfPresent(chapter.id, chapter.duration, healedDuration)) return@launch
+       } finally {
+         endHeal(chapterId)
+       }
+
+### core/playback/src/main/kotlin/voice/core/playback/player/VoicePlayer.kt
+--- build26/core/playback/src/main/kotlin/voice/core/playback/player/VoicePlayer.kt
++++ capture/core/playback/src/main/kotlin/voice/core/playback/player/VoicePlayer.kt
+@@ -534,6 +534,8 @@
+ 
+   private var pauseRewindJob: Job? = null
+   private var setBookJob: Job? = null
++  // Book identity cannot distinguish consecutive chapter requests for the same book.
++  private var bookRequest: Any? = null
+   private var playlistExpandJob: Job? = null
+ 
+   // True while the media item currently being assembled belongs to an online
+@@ -576,6 +578,7 @@
+   }
+ 
+   override fun stop() {
++    bookRequest = null
+     pauseRewindJob?.cancel()
+     setBookJob?.cancel()
+     playlistExpandJob?.cancel()
+@@ -586,6 +589,7 @@
+   }
+ 
+   override fun clearMediaItems() {
++    bookRequest = null
+     pauseRewindJob?.cancel()
+     setBookJob?.cancel()
+     playlistExpandJob?.cancel()
+@@ -648,6 +652,8 @@
+     // both grow with the chapter count and must never run on the calling
+     // (usually main) thread. Later calls win: an assembly still in flight is
+     // cancelled so rapid book switches cannot apply out of order.
++    val request = Any()
++    bookRequest = request
+     pauseRewindJob?.cancel()
+     setBookJob?.cancel()
+     playlistExpandJob?.cancel()
+@@ -674,7 +680,7 @@
+           if (prepared == null) {
+             // 组装失败就放开标记，否则调用方会一直以为"已经设过"，
+             // 这本书再也重建不起来
+-            if (bookIdInPlayer == bookId) {
++            if (bookRequest === request) {
+               bookIdInPlayer = null
+             }
+             return@measureTime
+@@ -725,8 +731,8 @@
+       } catch (e: Throwable) {
+         // 组装抛异常（数据库读失败、书被删掉的竞态）也必须放开标记，
+         // 否则这本书会被永远当成"已经设过"，之后再也重建不起来。
+-        // 只在标记仍属于这本书时清，避免抹掉后一本书的标记。
+-        if (bookIdInPlayer == bookId) {
++        // 只让仍拥有标记的请求清理，避免同书旧任务取消时抹掉新选章请求。
++        if (bookRequest === request) {
+           bookIdInPlayer = null
+         }
+         throw e
+
+### core/scanner/src/main/kotlin/voice/core/scanner/MediaScanTrigger.kt
+--- build26/core/scanner/src/main/kotlin/voice/core/scanner/MediaScanTrigger.kt
++++ capture/core/scanner/src/main/kotlin/voice/core/scanner/MediaScanTrigger.kt
+@@ -1,261 +1,282 @@
+-package voice.core.scanner
+-
+-import android.app.Application
+-import android.net.ConnectivityManager
+-import android.net.NetworkCapabilities
+-import android.os.SystemClock
+-import androidx.datastore.core.DataStore
+-import dev.zacsweers.metro.AppScope
+-import dev.zacsweers.metro.Inject
+-import dev.zacsweers.metro.SingleIn
+-import kotlinx.coroutines.CancellationException
+-import kotlinx.coroutines.CoroutineScope
+-import kotlinx.coroutines.Dispatchers
+-import kotlinx.coroutines.Job
+-import kotlinx.coroutines.cancelAndJoin
+-import kotlinx.coroutines.delay
+-import kotlinx.coroutines.flow.Flow
+-import kotlinx.coroutines.flow.MutableStateFlow
+-import kotlinx.coroutines.flow.StateFlow
+-import kotlinx.coroutines.flow.first
+-import kotlinx.coroutines.launch
+-import kotlinx.coroutines.sync.Semaphore
+-import voice.core.data.BookId
+-import voice.core.data.folders.AudiobookFolders
+-import voice.core.data.folders.FolderType
+-import voice.core.data.folders.RemoteBookSources
+-import voice.core.data.repo.BookRepository
+-import voice.core.data.store.AnalysisParallelismStore
+-import voice.core.data.store.WebDavAutoRefreshWifiStore
+-import voice.core.documentfile.CachedDocumentFile
+-import voice.core.logging.api.Logger
+-import java.util.concurrent.atomic.AtomicInteger
+-import kotlin.time.measureTime
+-
+-@SingleIn(AppScope::class)
+-@Inject
+-public class MediaScanTrigger
+-internal constructor(
+-  private val audiobookFolders: AudiobookFolders,
+-  private val remoteBookSources: RemoteBookSources,
+-  private val scanner: MediaScanner,
+-  private val coverScanner: CoverScanner,
+-  private val bookRepo: BookRepository,
+-  private val scanProgressReporter: ScanProgressReporter,
+-  @WebDavAutoRefreshWifiStore private val autoRefreshWifiStore: DataStore<Boolean>,
+-  @AnalysisParallelismStore private val analysisParallelismStore: DataStore<Int>,
+-  @MediaAnalysisSemaphore private val analysisSemaphore: Semaphore,
+-  private val application: Application,
+-) {
+-
+-  public val scannerActive: Flow<Boolean>
+-    field = MutableStateFlow(false)
+-
+-  public val bookScanProgress: StateFlow<Map<BookId, BookScanProgress>>
+-    get() = scanProgressReporter.bookProgress
+-
+-  /**
+-   * Books of the running (or last) scan that could not be imported completely.
+-   * The shelf shows them on the card of the book together with a retry.
+-   */
+-  public val bookScanErrors: StateFlow<Map<BookId, BookScanError>>
+-    get() = scanProgressReporter.bookErrors
+-
+-  private val scope = CoroutineScope(Dispatchers.IO)
+-  private var scanningJob: Job? = null
+-
+-  /**
+-   * Identifies the scan that currently owns [scannerActive] and the reported
+-   * progress. A cancelled scan must not reset the state of the scan that
+-   * replaced it, otherwise the library stops showing the import progress.
+-   */
+-  private val scanGeneration = AtomicInteger()
+-
+-  private var lastScanCompletedAt: Long? = null
+-
+-  /** Starts the app-start refresh when the network policy allows it. */
+-  public fun automaticScan() {
+-    scope.launch {
+-      // The first shelf composition assembles every book, which reads the
+-      // content table and then every chapter row. The scan does the same
+-      // warm-up, but only after its own start-up delay - by then the first
+-      // frame has already paid for both queries. Starting it here overlaps
+-      // the read with the activity/DI start-up instead.
+-      warmUpLibraryCaches()
+-      val wifiOnly = autoRefreshWifiStore.data.first()
+-      if (!wifiOnly || isWifiConnected()) {
+-        scan()
+-      } else {
+-        Logger.i("Skipping automatic library refresh because Wi-Fi is unavailable")
+-      }
+-    }
+-  }
+-
+-  private suspend fun warmUpLibraryCaches() {
+-    try {
+-      val books = bookRepo.all()
+-      Logger.i("warmed up the book cache with ${books.size} books before the first frame")
+-    } catch (e: CancellationException) {
+-      throw e
+-    } catch (e: Exception) {
+-      // the shelf reads the same data and reports its own failure
+-      Logger.w(e, "Could not warm up the book cache at start-up")
+-    }
+-  }
+-
+-  public fun scan(restartIfScanning: Boolean = false) {
+-    Logger.i("scanForFiles with restartIfScanning=$restartIfScanning")
+-    if (scanningJob?.isActive == true && !restartIfScanning) {
+-      return
+-    }
+-    // a scan queries every audio file through the documents provider, which is
+-    // also the path the player takes to open the next chapter. Re-scanning on
+-    // every shelf appearance therefore stalls the playback of big books, so an
+-    // unchanged library is only re-scanned after some time has passed. Adding
+-    // or removing a folder always restarts the scan.
+-    if (!restartIfScanning && skippedRecently()) {
+-      Logger.i("Skipping the scan because the previous one completed recently")
+-      return
+-    }
+-    // the first scan of a process shares the cold-start window with the first
+-    // frame; give composition and shelf paint a moment before walking every
+-    // folder. Explicit retries (restartIfScanning) and later rescans skip this.
+-    val deferFirstScan = !restartIfScanning && lastScanCompletedAt == null
+-    val previousJob = scanningJob
+-    val generation = scanGeneration.incrementAndGet()
+-    scanningJob = scope.launch {
+-      if (deferFirstScan) {
+-        delay(FIRST_SCAN_DELAY_MS)
+-        if (scanGeneration.get() != generation) {
+-          return@launch
+-        }
+-      }
+-      // the replaced scan resets the shared state in its finally block, so it
+-      // has to be fully stopped before this one claims the state
+-      previousJob?.cancelAndJoin()
+-      if (scanGeneration.get() != generation) {
+-        return@launch
+-      }
+-      scannerActive.value = true
+-      scanProgressReporter.beginScan()
+-
+-      try {
+-        // load the books and their chapters into the caches while we are in the
+-        // background. Playback reads them on the main thread, where a cold
+-        // cache of a big library would block for a noticeable time.
+-        measureTime {
+-          try {
+-            val books = bookRepo.all()
+-            Logger.i("warmed up the book cache with ${books.size} books")
+-          } catch (e: CancellationException) {
+-            throw e
+-          } catch (e: Exception) {
+-            Logger.w(e, "Could not warm up the book cache")
+-          }
+-        }.also {
+-          Logger.i("warming up the book cache took $it")
+-        }
+-        // covers must not wait for the import: the shelf should show the real
+-        // folder picture while chapters are still being parsed. The order is
+-        // deterministic: 1. books already in the library get their covers
+-        // BEFORE any audio work starts. 2. the import runs, and while it
+-        // parses, a cover pass repeats every few seconds - the import stores
+-        // a book's row as soon as its first chapter batch lands, so a newly
+-        // imported book is covered within moments of appearing, never last.
+-        // 3. one final pass after the import catches the last finishers; an
+-        // already applied picture is skipped by its marker.
+-        coverScanner.scan(bookRepo.all())
+-        measureTime {
+-          audiobookFolders.migrateLegacyFolders()
+-          val localSnapshot = audiobookFolders.snapshot().first()
+-          val localFolders = localSnapshot.folders.mapValues { (_, documentFilesWithUri) ->
+-            documentFilesWithUri.map { it.documentFile }
+-          }
+-          val scanFolders = resolveScanFolders(localFolders, remoteBookSources)
+-          val hasRegisteredFolders = localSnapshot.registeredUris.values.any { it.isNotEmpty() }
+-          // the user's import parallelism decides how many permits one chapter
+-          // analysis takes out of the shared analysis semaphore; reading it per
+-          // scan keeps a changed setting effective from the next import on
+-          val analysisPermits =
+-            analysisPermitsFor(analysisParallelismStore.data.first())
+-          val importJob = launch {
+-            scanner.scan(
+-              folders = scanFolders.folders,
+-              hasRegisteredFolders = hasRegisteredFolders,
+-              deactivateMissingBooks = localSnapshot.isComplete && scanFolders.deactivateMissingBooks,
+-              analysisSemaphore = analysisSemaphore,
+-              analysisPermits = analysisPermits,
+-            )
+-          }
+-          while (importJob.isActive) {
+-            coverScanner.scan(bookRepo.all())
+-            delay(COVER_LOOKUP_POLL_MILLIS)
+-          }
+-          importJob.join()
+-        }.also {
+-          Logger.i("scan took $it")
+-        }
+-        // determinate chapter progress is done; the cover lookup has no
+-        // progress so the cards show their normal look while it runs
+-        scanProgressReporter.finish()
+-        coverScanner.scan(bookRepo.all())
+-      } finally {
+-        if (scanGeneration.get() == generation) {
+-          scanProgressReporter.finish()
+-          scannerActive.value = false
+-          lastScanCompletedAt = SystemClock.elapsedRealtime()
+-        }
+-      }
+-    }
+-  }
+-
+-  private fun isWifiConnected(): Boolean {
+-    val connectivityManager = application.getSystemService(ConnectivityManager::class.java)
+-      ?: return false
+-    val network = connectivityManager.activeNetwork ?: return false
+-    val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+-    return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+-  }
+-
+-  private fun skippedRecently(): Boolean {
+-    val lastScanCompletedAt = lastScanCompletedAt ?: return false
+-    return SystemClock.elapsedRealtime() - lastScanCompletedAt < MIN_SCAN_INTERVAL_MS
+-  }
+-}
+-
+-internal data class ScanFolders(
+-  val folders: Map<FolderType, List<CachedDocumentFile>>,
+-  val deactivateMissingBooks: Boolean,
+-)
+-
+-internal suspend fun resolveScanFolders(
+-  localFolders: Map<FolderType, List<CachedDocumentFile>>,
+-  remoteBookSources: RemoteBookSources,
+-): ScanFolders {
+-  val remoteBooks = try {
+-    remoteBookSources.books().first().map { it.documentFile }
+-  } catch (e: CancellationException) {
+-    throw e
+-  } catch (e: Exception) {
+-    Logger.w(e, "Could not load the remote book sources; preserving existing books")
+-    // Keep scanning local files, but an incomplete snapshot cannot prove deletion.
+-    return ScanFolders(localFolders, deactivateMissingBooks = false)
+-  }
+-  val folders = if (remoteBooks.isEmpty()) {
+-    localFolders
+-  } else {
+-    localFolders + (
+-      FolderType.SingleFolder to
+-        (localFolders[FolderType.SingleFolder].orEmpty() + remoteBooks)
+-      )
+-  }
+-  return ScanFolders(folders, deactivateMissingBooks = true)
+-}
+-
+-private const val MIN_SCAN_INTERVAL_MS = 10 * 60 * 1000L
+-
+-/** Lets the first frame settle before the first library refresh of a process. */
+-private const val FIRST_SCAN_DELAY_MS = 2_000L
+-
+-// how often a cover lookup runs while an import is still parsing chapters
+-private const val COVER_LOOKUP_POLL_MILLIS = 3000L
++package voice.core.scanner
++
++import android.app.Application
++import android.net.ConnectivityManager
++import android.net.NetworkCapabilities
++import android.os.SystemClock
++import androidx.datastore.core.DataStore
++import dev.zacsweers.metro.AppScope
++import dev.zacsweers.metro.Inject
++import dev.zacsweers.metro.SingleIn
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.Job
++import kotlinx.coroutines.cancelAndJoin
++import kotlinx.coroutines.coroutineScope
++import kotlinx.coroutines.delay
++import kotlinx.coroutines.flow.Flow
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.StateFlow
++import kotlinx.coroutines.flow.first
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.sync.Semaphore
++import voice.core.data.BookId
++import voice.core.data.folders.AudiobookFolders
++import voice.core.data.folders.FolderType
++import voice.core.data.folders.RemoteBookSources
++import voice.core.data.repo.BookRepository
++import voice.core.data.store.AnalysisParallelismStore
++import voice.core.data.store.WebDavAutoRefreshWifiStore
++import voice.core.documentfile.CachedDocumentFile
++import voice.core.logging.api.Logger
++import voice.core.webdav.WebDavLibrary
++import java.util.concurrent.atomic.AtomicInteger
++import kotlin.time.measureTime
++
++@SingleIn(AppScope::class)
++@Inject
++public class MediaScanTrigger
++internal constructor(
++  private val audiobookFolders: AudiobookFolders,
++  private val remoteBookSources: RemoteBookSources,
++  private val scanner: MediaScanner,
++  private val coverScanner: CoverScanner,
++  private val bookRepo: BookRepository,
++  private val scanProgressReporter: ScanProgressReporter,
++  @WebDavAutoRefreshWifiStore private val autoRefreshWifiStore: DataStore<Boolean>,
++  @AnalysisParallelismStore private val analysisParallelismStore: DataStore<Int>,
++  @MediaAnalysisSemaphore private val analysisSemaphore: Semaphore,
++  private val application: Application,
++  private val webDavLibrary: WebDavLibrary,
++) {
++
++  public val scannerActive: Flow<Boolean>
++    field = MutableStateFlow(false)
++
++  public val bookScanProgress: StateFlow<Map<BookId, BookScanProgress>>
++    get() = scanProgressReporter.bookProgress
++
++  /**
++   * Books of the running (or last) scan that could not be imported completely.
++   * The shelf shows them on the card of the book together with a retry.
++   */
++  public val bookScanErrors: StateFlow<Map<BookId, BookScanError>>
++    get() = scanProgressReporter.bookErrors
++
++  private val scope = CoroutineScope(Dispatchers.IO)
++  private var scanningJob: Job? = null
++
++  /**
++   * Identifies the scan that currently owns [scannerActive] and the reported
++   * progress. A cancelled scan must not reset the state of the scan that
++   * replaced it, otherwise the library stops showing the import progress.
++   */
++  private val scanGeneration = AtomicInteger()
++
++  private var lastScanCompletedAt: Long? = null
++
++  /** Starts the app-start refresh when the network policy allows it. */
++  public fun automaticScan() {
++    scope.launch {
++      try {
++        webDavLibrary.recoverPendingMigrations()
++      } catch (e: CancellationException) {
++        throw e
++      } catch (e: Exception) {
++        Logger.w(e, "Could not recover pending WebDAV migrations")
++        return@launch
++      }
++      // The first shelf composition assembles every book, which reads the
++      // content table and then every chapter row. The scan does the same
++      // warm-up, but only after its own start-up delay - by then the first
++      // frame has already paid for both queries. Starting it here overlaps
++      // the read with the activity/DI start-up instead.
++      warmUpLibraryCaches()
++      val wifiOnly = autoRefreshWifiStore.data.first()
++      if (!wifiOnly || isWifiConnected()) {
++        scan()
++      } else {
++        Logger.i("Skipping automatic library refresh because Wi-Fi is unavailable")
++      }
++    }
++  }
++
++  private suspend fun warmUpLibraryCaches() {
++    try {
++      val books = bookRepo.all()
++      Logger.i("warmed up the book cache with ${books.size} books before the first frame")
++    } catch (e: CancellationException) {
++      throw e
++    } catch (e: Exception) {
++      // the shelf reads the same data and reports its own failure
++      Logger.w(e, "Could not warm up the book cache at start-up")
++    }
++  }
++
++  public fun scan(restartIfScanning: Boolean = false) {
++    Logger.i("scanForFiles with restartIfScanning=$restartIfScanning")
++    if (scanningJob?.isActive == true && !restartIfScanning) {
++      return
++    }
++    // a scan queries every audio file through the documents provider, which is
++    // also the path the player takes to open the next chapter. Re-scanning on
++    // every shelf appearance therefore stalls the playback of big books, so an
++    // unchanged library is only re-scanned after some time has passed. Adding
++    // or removing a folder always restarts the scan.
++    if (!restartIfScanning && skippedRecently()) {
++      Logger.i("Skipping the scan because the previous one completed recently")
++      return
++    }
++    // the first scan of a process shares the cold-start window with the first
++    // frame; give composition and shelf paint a moment before walking every
++    // folder. Explicit retries (restartIfScanning) and later rescans skip this.
++    val deferFirstScan = !restartIfScanning && lastScanCompletedAt == null
++    val previousJob = scanningJob
++    val generation = scanGeneration.incrementAndGet()
++    scanningJob = scope.launch {
++      if (deferFirstScan) {
++        delay(FIRST_SCAN_DELAY_MS)
++        if (scanGeneration.get() != generation) {
++          return@launch
++        }
++      }
++      // the replaced scan resets the shared state in its finally block, so it
++      // has to be fully stopped before this one claims the state
++      previousJob?.cancelAndJoin()
++      if (scanGeneration.get() != generation) {
++        return@launch
++      }
++      scannerActive.value = true
++      scanProgressReporter.beginScan()
++
++      try {
++        webDavLibrary.withStableLibrary {
++          coroutineScope {
++            // load the books and their chapters into the caches while we are in the
++            // background. Playback reads them on the main thread, where a cold
++            // cache of a big library would block for a noticeable time.
++            measureTime {
++              try {
++                val books = bookRepo.all()
++                Logger.i("warmed up the book cache with ${books.size} books")
++              } catch (e: CancellationException) {
++                throw e
++              } catch (e: Exception) {
++                Logger.w(e, "Could not warm up the book cache")
++              }
++            }.also {
++              Logger.i("warming up the book cache took $it")
++            }
++            // covers must not wait for the import: the shelf should show the real
++            // folder picture while chapters are still being parsed. The order is
++            // deterministic: 1. books already in the library get their covers
++            // BEFORE any audio work starts. 2. the import runs, and while it
++            // parses, a cover pass repeats every few seconds - the import stores
++            // a book's row as soon as its first chapter batch lands, so a newly
++            // imported book is covered within moments of appearing, never last.
++            // 3. one final pass after the import catches the last finishers; an
++            // already applied picture is skipped by its marker.
++            coverScanner.scan(bookRepo.all())
++            measureTime {
++              audiobookFolders.migrateLegacyFolders()
++              val localSnapshot = audiobookFolders.snapshot().first()
++              val localFolders = localSnapshot.folders.mapValues { (_, documentFilesWithUri) ->
++                documentFilesWithUri.map { it.documentFile }
++              }
++              val scanFolders = resolveScanFolders(localFolders, remoteBookSources)
++              val hasRegisteredFolders = localSnapshot.registeredUris.values.any { it.isNotEmpty() }
++              // the user's import parallelism decides how many permits one chapter
++              // analysis takes out of the shared analysis semaphore; reading it per
++              // scan keeps a changed setting effective from the next import on
++              val analysisPermits =
++                analysisPermitsFor(analysisParallelismStore.data.first())
++              val importJob = launch {
++                scanner.scan(
++                  folders = scanFolders.folders,
++                  hasRegisteredFolders = hasRegisteredFolders,
++                  deactivateMissingBooks = localSnapshot.isComplete && scanFolders.deactivateMissingBooks,
++                  analysisSemaphore = analysisSemaphore,
++                  analysisPermits = analysisPermits,
++                )
++              }
++              while (importJob.isActive) {
++                coverScanner.scan(bookRepo.all())
++                delay(COVER_LOOKUP_POLL_MILLIS)
++              }
++              importJob.join()
++            }.also {
++              Logger.i("scan took $it")
++            }
++            // determinate chapter progress is done; the cover lookup has no
++            // progress so the cards show their normal look while it runs
++            scanProgressReporter.finish()
++            coverScanner.scan(bookRepo.all())
++          }
++        }
++        if (scanGeneration.get() == generation) {
++          lastScanCompletedAt = SystemClock.elapsedRealtime()
++        }
++      } catch (e: CancellationException) {
++        throw e
++      } catch (e: Exception) {
++        Logger.w(e, "Could not complete the library scan")
++      } finally {
++        if (scanGeneration.get() == generation) {
++          scanProgressReporter.finish()
++          scannerActive.value = false
++        }
++      }
++    }
++  }
++
++  private fun isWifiConnected(): Boolean {
++    val connectivityManager = application.getSystemService(ConnectivityManager::class.java)
++      ?: return false
++    val network = connectivityManager.activeNetwork ?: return false
++    val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
++    return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
++  }
++
++  private fun skippedRecently(): Boolean {
++    val lastScanCompletedAt = lastScanCompletedAt ?: return false
++    return SystemClock.elapsedRealtime() - lastScanCompletedAt < MIN_SCAN_INTERVAL_MS
++  }
++}
++
++internal data class ScanFolders(
++  val folders: Map<FolderType, List<CachedDocumentFile>>,
++  val deactivateMissingBooks: Boolean,
++)
++
++internal suspend fun resolveScanFolders(
++  localFolders: Map<FolderType, List<CachedDocumentFile>>,
++  remoteBookSources: RemoteBookSources,
++): ScanFolders {
++  val remoteBooks = try {
++    remoteBookSources.books().first().map { it.documentFile }
++  } catch (e: CancellationException) {
++    throw e
++  } catch (e: Exception) {
++    Logger.w(e, "Could not load the remote book sources; preserving existing books")
++    // Keep scanning local files, but an incomplete snapshot cannot prove deletion.
++    return ScanFolders(localFolders, deactivateMissingBooks = false)
++  }
++  val folders = if (remoteBooks.isEmpty()) {
++    localFolders
++  } else {
++    localFolders + (
++      FolderType.SingleFolder to
++        (localFolders[FolderType.SingleFolder].orEmpty() + remoteBooks)
++      )
++  }
++  return ScanFolders(folders, deactivateMissingBooks = true)
++}
++
++private const val MIN_SCAN_INTERVAL_MS = 10 * 60 * 1000L
++
++/** Lets the first frame settle before the first library refresh of a process. */
++private const val FIRST_SCAN_DELAY_MS = 2_000L
++
++// how often a cover lookup runs while an import is still parsing chapters
++private const val COVER_LOOKUP_POLL_MILLIS = 3000L
+
+### core/update/src/main/kotlin/voice/core/update/UpdateNotifier.kt
+--- build26/core/update/src/main/kotlin/voice/core/update/UpdateNotifier.kt
++++ capture/core/update/src/main/kotlin/voice/core/update/UpdateNotifier.kt
+@@ -41,7 +41,7 @@
+ class UpdateNotifier(
+   private val updateChecker: UpdateChecker,
+   private val appInfoProvider: AppInfoProvider,
+-  private val dispatcherProvider: DispatcherProvider,
++  dispatcherProvider: DispatcherProvider,
+   @UpdateLastCheckStore private val lastCheckStore: DataStore<Int>,
+   @UpdateDismissedStore private val dismissedStore: DataStore<String>,
+   @AvailableUpdateStore private val availableUpdateStore: DataStore<UpdateAvailable?>,
+
+### core/webdav/src/main/kotlin/voice/core/webdav/WebDavLibrary.kt
+--- build26/core/webdav/src/main/kotlin/voice/core/webdav/WebDavLibrary.kt
++++ capture/core/webdav/src/main/kotlin/voice/core/webdav/WebDavLibrary.kt
+@@ -8,9 +8,13 @@
+ import kotlinx.coroutines.flow.Flow
+ import kotlinx.coroutines.flow.first
+ import kotlinx.coroutines.withContext
++import kotlinx.serialization.json.Json
++import voice.core.common.RemoteLibraryMutationGate
+ import voice.core.data.BookId
+ import voice.core.data.normalizeRemoteUrl
++import voice.core.data.folders.ShelfFolderImporter
+ import voice.core.data.repo.RemoteUrlMigration
++import voice.core.data.repo.RemoteUrlMigrationIntent
+ import voice.core.data.store.CurrentBookStore
+ import java.util.UUID
+ 
+@@ -28,7 +32,19 @@
+   private val playbackCache: WebDavPlaybackCache,
+   private val remoteUrlMigration: RemoteUrlMigration,
+   @CurrentBookStore private val currentBookStore: DataStore<BookId?>,
++  private val mutationGate: RemoteLibraryMutationGate,
++  private val shelfFolderImporter: ShelfFolderImporter,
+ ) {
++
++  public suspend fun recoverPendingMigrations() {
++    mutationGate.withLock { drainPendingMigrationsLocked() }
++  }
++
++  /** Holds the address snapshot until every scan write, including cover updates, has finished. */
++  public suspend fun <T> withStableLibrary(block: suspend () -> T): T = mutationGate.withLock {
++    drainPendingMigrationsLocked()
++    block()
++  }
+ 
+   public fun servers(): Flow<List<WebDavServer>> {
+     return serversStore.data
+@@ -65,57 +81,106 @@
+     trustAllCertificates: Boolean,
+     existingId: String? = null,
+   ) {
+-    val normalized = normalizeBaseUrl(baseUrl)
+-    val id = existingId ?: UUID.randomUUID().toString()
+-    val existing = serversStore.data.first().firstOrNull { it.id == id }
+-    val encryptedPassword = if (password.isNullOrBlank()) {
+-      existing?.encryptedPassword
+-        ?: throw IllegalArgumentException("A password is required for a new server")
+-    } else {
+-      secrets.encrypt(password)
+-    }
+-    val server = WebDavServer(
+-      id = id,
+-      name = name.ifBlank { normalized },
+-      baseUrl = normalized,
+-      username = username,
+-      encryptedPassword = encryptedPassword,
+-      trustAllCertificates = trustAllCertificates,
+-    )
+-
+-    val oldPrefix = existing?.baseUrl
+-    if (oldPrefix != null && oldPrefix != normalized) {
+-      // Complete migration before publishing the new server address. A Room
+-      // rollback or shelf failure keeps the old server config; after a shelf
+-      // failure, retry finishes the remaining stage after Room has committed.
+-      remoteUrlMigration.migrate(oldPrefix, normalized)
+-      playbackCache.removeByPrefix(oldPrefix)
+-      rewriteRegisteredSources(id, oldPrefix, normalized)
+-      currentBookStore.updateData { current ->
+-        current?.let { BookId(rewriteUrlPrefix(it.value, oldPrefix, normalized)) }
+-      }
+-    }
+-
+-    serversStore.updateData { servers ->
+-      servers.filterNot { it.id == id } + server
+-    }
+-    resolver.invalidate()
+-    // Listings are keyed per server: credentials or the url may have changed,
+-    // so entries cached under this server must not be served anymore.
+-    client.invalidateListingsForServer(id)
++    mutationGate.withLock {
++      val normalized = normalizeBaseUrl(baseUrl)
++      val id = existingId ?: UUID.randomUUID().toString()
++      drainPendingMigrationsLocked(id)
++      val existing = server(id)
++      val oldPrefix = existing?.baseUrl
++      val addressChanged = oldPrefix?.trim()?.trimEnd('/') != normalized
++      if (addressChanged) {
++        requireUnsharedPrefixesLocked(id, listOfNotNull(oldPrefix, normalized))
++      }
++      val encryptedPassword = if (password.isNullOrBlank()) {
++        existing?.encryptedPassword
++          ?: throw IllegalArgumentException("A password is required for a new server")
++      } else {
++        secrets.encrypt(password)
++      }
++      val target = WebDavServer(
++        id = id,
++        name = name.ifBlank { normalized },
++        baseUrl = normalized,
++        username = username,
++        encryptedPassword = encryptedPassword,
++        trustAllCertificates = trustAllCertificates,
++      )
++      if (oldPrefix != null && addressChanged) {
++        val intent = RemoteUrlMigrationIntent(
++          opId = UUID.randomUUID().toString(),
++          ownerId = id,
++          oldPrefix = oldPrefix,
++          newPrefix = normalized,
++          opaqueTargetConfig = Json.encodeToString(WebDavServer.serializer(), target),
++        )
++        remoteUrlMigration.commit(intent)
++        completeMigrationLocked(intent)
++      } else {
++        publishServerLocked(target)
++      }
++    }
+   }
+ 
+   /** Removes the server and all book registrations that point into it. */
+   public suspend fun deleteServer(id: String) {
+-    val server = server(id)
+-    serversStore.updateData { servers -> servers.filterNot { it.id == id } }
+-    sourcesStore.updateData { sources -> sources.filterNot { it.serverId == id } }
++    mutationGate.withLock<Unit> {
++      drainPendingMigrationsLocked(id)
++      val server = server(id)
++      serversStore.updateData { servers -> servers.filterNot { it.id == id } }
++      sourcesStore.updateData { sources -> sources.filterNot { it.serverId == id } }
++      resolver.invalidate()
++      client.invalidateListingsForServer(id)
++      server?.let {
++        runCatching { playbackCache.removeByPrefix(it.baseUrl) }
++          .onFailure { e -> voice.core.logging.api.Logger.w(e, "Could not clear the webdav cache prefix") }
++      }
++    }
++  }
++
++  private suspend fun drainPendingMigrationsLocked(ownerId: String? = null) {
++    for (intent in remoteUrlMigration.pending(ownerId)) {
++      completeMigrationLocked(intent)
++    }
++  }
++
++  private suspend fun requireUnsharedPrefixesLocked(ownerId: String, prefixes: List<String>) {
++    val otherRoots = serversStore.data.first().filterNot { it.id == ownerId }.map { it.baseUrl }
++    val otherPendingRoots = remoteUrlMigration.pending().filterNot { it.ownerId == ownerId }
++      .flatMap { listOf(it.oldPrefix, it.newPrefix) }
++    val protectedRoots = (otherRoots + otherPendingRoots).map { it.trim().trimEnd('/') }
++    require(prefixes.none { prefix ->
++      val normalized = prefix.trim().trimEnd('/')
++      protectedRoots.any { other -> normalized.belongsToPrefix(other) || other.belongsToPrefix(normalized) }
++    }) { "WebDAV address overlaps another server or a pending migration" }
++  }
++
++  private suspend fun completeMigrationLocked(intent: RemoteUrlMigrationIntent) {
++    val target = runCatching {
++      Json.decodeFromString(WebDavServer.serializer(), intent.opaqueTargetConfig)
++    }.getOrElse { throw IllegalStateException("Saved WebDAV migration target is invalid") }
++    check(target.id == intent.ownerId && target.baseUrl == intent.newPrefix) {
++      "Saved WebDAV migration target does not match its owner and prefix"
++    }
++    val existing = checkNotNull(server(intent.ownerId)) {
++      "Cannot recover WebDAV migration because its server no longer exists"
++    }
++    check(existing.baseUrl == intent.oldPrefix || existing == target) {
++      "Cannot recover WebDAV migration over a different server configuration"
++    }
++    remoteUrlMigration.resume(intent)
++    playbackCache.removeByPrefix(intent.oldPrefix)
++    rewriteRegisteredSources(intent.ownerId, intent.oldPrefix, intent.newPrefix)
++    currentBookStore.updateData { current ->
++      current?.let { BookId(rewriteUrlPrefix(it.value, intent.oldPrefix, intent.newPrefix)) }
++    }
++    publishServerLocked(target)
++    remoteUrlMigration.acknowledge(intent)
++  }
++
++  private suspend fun publishServerLocked(server: WebDavServer) {
++    serversStore.updateData { servers -> servers.filterNot { it.id == server.id } + server }
+     resolver.invalidate()
+-    client.invalidateListingsForServer(id)
+-    server?.let {
+-      runCatching { playbackCache.removeByPrefix(it.baseUrl) }
+-        .onFailure { e -> voice.core.logging.api.Logger.w(e, "Could not clear the webdav cache prefix") }
+-    }
++    client.invalidateListingsForServer(server.id)
+   }
+ 
+   public suspend fun testConnection(
+@@ -165,7 +230,38 @@
+     displayName: String,
+     mode: WebDavBookSource.Mode,
+   ) {
+-    val normalizedUrl = normalizeRemoteUrl(url)
++    mutationGate.withLock {
++      drainPendingMigrationsLocked(serverId)
++      addBookLocked(serverId, url, displayName, mode)
++    }
++  }
++
++  public suspend fun addAsShelfFolder(
++    serverId: String,
++    url: String,
++    displayName: String,
++    folderName: String,
++    bookIds: Collection<BookId>,
++  ) {
++    mutationGate.withLock {
++      drainPendingMigrationsLocked(serverId)
++      val normalizedUrl = requireCurrentServerUrlLocked(serverId, url)
++      require(bookIds.all { it.value.belongsToPrefix(normalizedUrl) }) {
++        "Imported WebDAV books must belong to the selected directory"
++      }
++      shelfFolderImporter.importBooks(folderName, bookIds) {
++        addBookLocked(serverId, normalizedUrl, displayName, WebDavBookSource.Mode.LibraryRoot)
++      }
++    }
++  }
++
++  private suspend fun addBookLocked(
++    serverId: String,
++    url: String,
++    displayName: String,
++    mode: WebDavBookSource.Mode,
++  ) {
++    val normalizedUrl = requireCurrentServerUrlLocked(serverId, url)
+     sourcesStore.updateData { sources ->
+       val updatedSources = sources.map { existing ->
+         if (existing.serverId == serverId && existing.mode == WebDavBookSource.Mode.LibraryRoot) {
+@@ -190,7 +286,20 @@
+   }
+ 
+   public suspend fun removeBookSource(source: WebDavBookSource) {
+-    sourcesStore.updateData { sources -> sources - source }
++    mutationGate.withLock<Unit> {
++      drainPendingMigrationsLocked(source.serverId)
++      val url = requireCurrentServerUrlLocked(source.serverId, source.url)
++      sourcesStore.updateData { sources ->
++        sources.filterNot { it.serverId == source.serverId && it.url == url && it.mode == source.mode }
++      }
++    }
++  }
++
++  private suspend fun requireCurrentServerUrlLocked(serverId: String, url: String): String {
++    val current = requireNotNull(server(serverId)) { "WebDAV server no longer exists" }
++    val normalized = normalizeRemoteUrl(url)
++    require(normalized.belongsToPrefix(current.baseUrl)) { "WebDAV source does not belong to the current server address" }
++    return normalized
+   }
+ 
+   private suspend fun rewriteRegisteredSources(
+
+### features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseViewModel.kt
+--- build26/features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseViewModel.kt
++++ capture/features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseViewModel.kt
+@@ -18,7 +18,6 @@
+ import voice.core.common.DispatcherProvider
+ import voice.core.common.MainScope
+ import voice.core.data.BookId
+-import voice.core.data.folders.ShelfFolderImporter
+ import voice.core.data.isAudioFileName
+ import voice.core.data.normalizeRemoteUrl
+ import voice.core.scanner.MediaScanTrigger
+@@ -60,7 +59,6 @@
+ class WebDavBrowseViewModel(
+   private val webDavLibrary: WebDavLibrary,
+   private val mediaScanTrigger: MediaScanTrigger,
+-  private val shelfFolderImporter: ShelfFolderImporter,
+   dispatcherProvider: DispatcherProvider,
+   private val navigator: Navigator,
+   @Assisted
+@@ -199,15 +197,13 @@
+             .filter { it.isDirectory || it.name.isAudioFileName() }
+             .map { BookId(normalizeRemoteUrl(it.url)) }
+           ensureCurrentImport(generation)
+-          shelfFolderImporter.importBooks(name, bookIds) {
+-            ensureCurrentImport(generation)
+-            webDavLibrary.addBook(
+-              serverId = serverId,
+-              url = path,
+-              displayName = name,
+-              mode = WebDavBookSource.Mode.LibraryRoot,
+-            )
+-          }
++          webDavLibrary.addAsShelfFolder(
++            serverId = serverId,
++            url = path,
++            displayName = name,
++            folderName = name,
++            bookIds = bookIds,
++          )
+         } else {
+           webDavLibrary.addBook(
+             serverId = serverId,

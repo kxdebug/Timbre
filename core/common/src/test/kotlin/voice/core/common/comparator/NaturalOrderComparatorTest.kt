@@ -170,18 +170,7 @@ class NaturalOrderComparatorTest {
   @Test
   fun uriComparatorFiles() {
     val files = testFiles()
-    val byPath = mapOf(
-      "1.mp3" to files.single { it.name == "1.mp3" && it.parentFile == testFolder.root },
-      "a.jpg" to files.single { it.name == "a.jpg" && it.parentFile == testFolder.root },
-      "folder/a.jpg" to files.single { it.path.endsWith("folder/a.jpg") },
-      "folder/aC.jpg" to files.single { it.path.endsWith("folder/aC.jpg") },
-      "folder/subfolder/subsubfolder/test2.mp3" to files.single { it.path.endsWith("subsubfolder/test2.mp3") },
-      "folder/subfolder/test.mp3" to files.single { it.path.endsWith("subfolder/test.mp3") && !it.path.contains("subsubfolder") },
-      "folder/subfolder/test2.mp3" to files.single { it.path.endsWith("subfolder/test2.mp3") && !it.path.contains("subsubfolder") },
-      "storage/emulated/0/1.ogg" to files.single { it.name == "1.ogg" },
-      "storage/emulated/0/2.ogg" to files.single { it.name == "2.ogg" },
-      "xFolder/d.jpg" to files.single { it.name == "d.jpg" },
-    )
+    val byPath = files.associateBy { it.relativeTo(testFolder.root).invariantSeparatorsPath }
     val expectedOrder = listOf(
       "1.mp3",
       "a.jpg",
@@ -195,7 +184,7 @@ class NaturalOrderComparatorTest {
       "xFolder/d.jpg",
     ).map(byPath::getValue)
 
-    val uris = expectedOrder.map { Uri.fromFile(it) }
+    val uris = expectedOrder.map { Uri.parse(it.toURI().toString()) }
 
     assertEquals(
       expected = uris,

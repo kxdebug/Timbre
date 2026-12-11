@@ -13,19 +13,22 @@ import com.squareup.seismic.ShakeDetector as SeismicShakeDetector
 class ShakeDetectorImpl(private val context: Context) : ShakeDetector {
 
   override suspend fun detect() {
-    suspendCancellableCoroutine { cont ->
-      val sensorManager = context.getSystemService<SensorManager>()
-        ?: return@suspendCancellableCoroutine
-      val listener = SeismicShakeDetector.Listener {
-        if (!cont.isCompleted) {
-          cont.resume(Unit)
+    var shakeDetector: SeismicShakeDetector? = null
+    try {
+      suspendCancellableCoroutine { cont ->
+        val sensorManager = context.getSystemService<SensorManager>()
+          ?: return@suspendCancellableCoroutine
+        val listener = SeismicShakeDetector.Listener {
+          if (!cont.isCompleted) {
+            cont.resume(Unit)
+          }
         }
+        val detector = SeismicShakeDetector(listener)
+        shakeDetector = detector
+        detector.start(sensorManager, SensorManager.SENSOR_DELAY_GAME)
       }
-      val shakeDetector = SeismicShakeDetector(listener)
-      shakeDetector.start(sensorManager, SensorManager.SENSOR_DELAY_GAME)
-      cont.invokeOnCancellation {
-        shakeDetector.stop()
-      }
+    } finally {
+      shakeDetector?.stop()
     }
   }
 }

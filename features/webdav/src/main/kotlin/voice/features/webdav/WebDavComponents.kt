@@ -1,18 +1,16 @@
 package voice.features.webdav
 
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import voice.core.data.backup.BackupBookOrigin
 import voice.core.ui.icons.VoiceIcons
 import java.time.Instant
 import java.time.ZoneId
@@ -34,7 +33,6 @@ internal fun SettingRow(
   subtitle: String,
   onClick: () -> Unit,
   enabled: Boolean = true,
-  trailingText: String? = null,
 ) {
   ListItem(
     modifier = Modifier.clickable(enabled = enabled, onClick = onClick),
@@ -43,11 +41,6 @@ internal fun SettingRow(
     },
     supportingContent = {
       Text(subtitle)
-    },
-    trailingContent = trailingText?.let { text ->
-      {
-        Text(text = text, style = MaterialTheme.typography.bodyLarge)
-      }
     },
   ) {
     Text(title)
@@ -109,54 +102,6 @@ internal fun ChoiceRow(
   }
 }
 
-/** Pick how many chapters are analysed at the same time while importing. */
-@Composable
-internal fun ImportParallelismDialog(
-  currentLevel: Int,
-  onLevelSelect: (Int) -> Unit,
-  onDismiss: () -> Unit,
-) {
-  AlertDialog(
-    onDismissRequest = onDismiss,
-    title = {
-      Text(stringResource(StringsR.string.settings_playback_import_parallelism_title))
-    },
-    text = {
-      Column {
-        Text(
-          modifier = Modifier.padding(bottom = 8.dp),
-          text = stringResource(StringsR.string.settings_playback_import_parallelism_summary),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        (1..3).forEach { level ->
-          Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .clickable { onLevelSelect(level) },
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            RadioButton(
-              selected = level == currentLevel,
-              onClick = { onLevelSelect(level) },
-            )
-            Text(
-              text = stringResource(StringsR.string.settings_playback_import_parallelism_option, level),
-              style = MaterialTheme.typography.bodyLarge,
-            )
-          }
-        }
-      }
-    },
-    confirmButton = {},
-    dismissButton = {
-      TextButton(onClick = onDismiss) {
-        Text(stringResource(StringsR.string.common_dialog_cancel))
-      }
-    },
-  )
-}
-
 /** "2026-10-23 17:05 · 92 KB", dropping whichever half is unknown. */
 internal fun backupMeta(
   lastModified: Long,
@@ -174,3 +119,24 @@ internal fun backupMeta(
 private val TIME_FORMATTER: DateTimeFormatter = DateTimeFormatter
   .ofPattern("yyyy-MM-dd HH:mm")
   .withZone(ZoneId.systemDefault())
+
+/** Where a remote book lives, as one line the user can match against the shelf. */
+@Composable
+internal fun BackupBookOrigin.sourceLabel(): String? = when (this) {
+  // A folder url arrives percent-encoded; showing it raw hides the folder name
+  // behind escape sequences the user cannot read.
+  is BackupBookOrigin.WebDav -> folderUrl?.let {
+    val readable = Uri.decode(it).removePrefix("https://").removePrefix("http://")
+    stringResource(StringsR.string.webdav_restore_source_webdav, readable)
+  }
+  is BackupBookOrigin.Cloud -> entryName?.let {
+    stringResource(StringsR.string.webdav_restore_source_cloud, cloudName(), it)
+  } ?: stringResource(StringsR.string.webdav_restore_source_cloud_unknown, cloudName())
+  is BackupBookOrigin.Local -> stringResource(StringsR.string.webdav_restore_source_local)
+  is BackupBookOrigin.Online -> stringResource(StringsR.string.webdav_restore_source_online, source)
+}
+
+internal fun BackupBookOrigin.cloudName(): String = when (this) {
+  is BackupBookOrigin.Cloud -> providerName ?: providerId
+  else -> ""
+}

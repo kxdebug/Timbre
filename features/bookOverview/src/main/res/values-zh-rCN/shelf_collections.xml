@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="shelf_collection_add_books">添加书籍</string>
+  <string name="shelf_collection_create">新建文件夹</string>
+  <string name="shelf_collection_create_hint">新建书籍文件夹</string>
+  <string name="shelf_collection_edit">编辑文件夹</string>
+  <string name="shelf_collection_name">文件夹名称</string>
+  <string name="shelf_collection_duplicate">已有同名文件夹。</string>
+  <string name="shelf_collection_choose_cover">选择封面</string>
+  <string name="shelf_collection_default_cover">默认封面</string>
+  <string name="shelf_collection_delete_many">批量移除</string>
+  <string name="shelf_collection_more">更多操作</string>
+  <string name="shelf_collection_delete_many_hint">勾选要移除的文件夹和网盘目录。文件夹中的书籍会回到主书架，网盘目录只移除入口。</string>
+  <string name="shelf_collection_delete_many_message">以下文件夹将被删除，书籍会移回主书架。不会删除任何书籍或音频文件。</string>
+  <string name="shelf_collection_delete_many_mixed_message">文件夹将被删除，书籍会移回主书架；网盘目录只移除入口，网盘上的文件保留。</string>
+  <string name="shelf_cloud_delete_many_message">只移除书架入口，网盘上的文件保留。</string>
+  <string name="shelf_collection_back_to_selection">返回选择</string>
+  <plurals name="shelf_collection_delete_many_confirm">
+    <item quantity="other">移除 %d 项？</item>
+  </plurals>
+  <plurals name="shelf_collection_folders_selected">
+    <item quantity="other">已选择 %d 个</item>
+  </plurals>
+  <plurals name="shelf_collection_delete_selected_folders">
+    <item quantity="other">移除 %d 项</item>
+  </plurals>
+  <string name="shelf_cloud_subtitle">网盘目录</string>
+  <string name="shelf_cloud_edit_cover">更改封面</string>
+  <string name="shelf_cloud_name_readonly">名称来自网盘，无法在此修改。</string>
+  <string name="shelf_cloud_unsupported_organize">网盘目录不支持此操作</string>
+  <string name="shelf_cloud_unsupported_drop">网盘目录不能存放书架书籍</string>
+  <string name="shelf_cloud_only">书架上只有网盘目录</string>
+  <string name="shelf_cloud_only_hint">打开上方的网盘目录即可浏览并播放其中的音频。</string>
+  <string name="shelf_collection_main">主书架</string>
+  <string name="shelf_collection_save">保存</string>
+  <string name="shelf_collection_cancel">取消</string>
+  <string name="shelf_collection_error_invalid">该名称已被占用，或文件夹已被删除。</string>
+  <string name="shelf_collection_error_storage">文件夹数据保存失败，请重试。</string>
+  <string name="shelf_collection_not_ready">文件夹还在加载，请稍候再试。</string>
+  <string name="shelf_collection_empty">此文件夹中没有书籍</string>
+  <string name="shelf_collection_all_filed">书籍已归入文件夹</string>
+  <string name="shelf_collection_organized_hint">打开上方文件夹，即可查看书籍并继续收听。</string>
+  <plurals name="shelf_collection_book_count">
+    <item quantity="other">%d 本书</item>
+  </plurals>
+  <string name="shelf_collection_empty_hint">把同系列、同作者或喜欢的书整理到一起。</string>
+  <string name="shelf_collection_drag_hint">拖到文件夹上，松手即可移入</string>
+  <string name="shelf_collection_drag_hint_target">松手即可移入“%1$s”</string>
+  <string name="shelf_collection_saved">文件夹已保存</string>
+  <string name="shelf_collection_import_local">导入本地文件夹</string>
+  <string name="shelf_collection_import_local_hint">单本书直接加入书架；含多本书的文件夹会建成书架文件夹。</string>
+  <string name="shelf_collection_imported_shelf">已添加到书架</string>
+  <plurals name="shelf_collection_imported_count">
+    <item quantity="other">已将 %1$d 本书导入“%2$s”</item>
+  </plurals>
+  <string name="shelf_collection_imported_default_name">导入的文件夹</string>
+  <string name="shelf_collection_import_empty">这个文件夹里没有找到音频文件。</string>
+  <string name="shelf_collection_import_registered">这个文件夹已经在书架上了。</string>
+  <plurals name="shelf_collection_deleted_count">
+    <item quantity="other">已删除 %d 个文件夹，书籍已回到主书架</item>
+  </plurals>
+  <plurals name="shelf_cloud_deleted_count">
+    <item quantity="other">已移除 %d 个网盘目录入口，网盘文件保留</item>
+  </plurals>
+  <string name="shelf_collection_deleted_mixed">已删除 %1$d 个文件夹并移除 %2$d 个网盘目录入口，书籍已回到主书架，网盘文件保留</string>
+  <plurals name="shelf_collection_moved">
+    <item quantity="other">已将 %1$d 本书移至%2$s</item>
+  </plurals>
+  <string name="shelf_collection_load_error">文件夹加载失败，请重试。</string>
+  <string name="shelf_collection_retry">重试</string>
+  <string name="shelf_empty_title">书架还没有书籍</string>
+  <string name="shelf_empty_player_hint">长按播放 / 暂停键，进入播放器\n需先选择一本书</string>
+  <string name="shelf_empty_folder_hint">点击右下角“＋”，新建文件夹\n播放时请先暂停</string>
+  <string name="shelf_empty_drag_hint">长按并拖动书籍，移入书架文件夹</string>
+</resources>

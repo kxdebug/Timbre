@@ -7,6 +7,7 @@ internal data class Mp4ChpaterExtractorOutput(
   val durations: MutableList<List<SttsEntry>> = mutableListOf(),
   val stscEntries: MutableList<List<StscEntry>> = mutableListOf(),
   val timeScales: MutableList<Long> = mutableListOf(),
+  val trackIds: MutableList<Int> = mutableListOf(),
   var chplChapters: List<MarkData> = emptyList(),
   var chapterTrackId: Int? = null,
   /** The handler type of every track, in the order the tracks appear in the file. */

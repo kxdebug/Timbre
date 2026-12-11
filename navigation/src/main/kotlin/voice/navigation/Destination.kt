@@ -66,13 +66,13 @@ sealed interface Destination {
   }
 
   @Serializable
-  data object BookOverview : Compose {
-    override val trackingName: String get() = "BookOverview"
+  data object DiscoverSettings : Compose {
+    override val trackingName: String get() = "DiscoverSettings"
   }
 
   @Serializable
-  data object FolderPicker : Compose {
-    override val trackingName: String get() = "FolderPicker"
+  data object BookOverview : Compose {
+    override val trackingName: String get() = "BookOverview"
   }
 
   @Serializable
@@ -102,7 +102,7 @@ sealed interface Destination {
     override val trackingName: String = "WebDavSettings"
   }
 
-  /** Book folders and the playback cache: what the shelf imports from. */
+  /** Picks the server folder to map onto the shelf for on-demand browsing. */
   @Serializable
   data class WebDavImport(val origin: Origin) : Compose {
     override val trackingName: String = "WebDavImport"
@@ -123,6 +123,7 @@ sealed interface Destination {
   data class WebDavBrowse(
     val serverId: String,
     val origin: Origin,
+    val folderUrl: String? = null,
   ) : Compose {
     override val trackingName: String = "WebDavBrowse"
   }
@@ -134,12 +135,48 @@ sealed interface Destination {
   }
 
   @Serializable
-  data object WebDavCache : Compose {
-    override val trackingName: String get() = "WebDavCache"
+  data class CloudDrives(val origin: Origin) : Compose {
+    override val trackingName: String = "CloudDrives"
+  }
+
+  @Serializable
+  data class CloudDriveSettings(
+    val providerId: String,
+    val origin: Origin,
+  ) : Compose {
+    override val trackingName: String = "CloudDriveSettings"
+  }
+
+  @Serializable
+  data class CloudDriveLogin(
+    val providerId: String,
+    val origin: Origin,
+  ) : Compose {
+    override val trackingName: String = "CloudDriveLogin"
+  }
+
+  @Serializable
+  data class CloudDriveBrowse(
+    val accountId: String,
+    val origin: Origin,
+    val folderId: String? = null,
+    val folderName: String? = null,
+  ) : Compose {
+    override val trackingName: String = "CloudDriveBrowse"
   }
 
   @Serializable
   data object ExtensionSources : Compose {
     override val trackingName: String get() = "ExtensionSources"
+  }
+
+  @Serializable
+  data object JdrExtensionSources : Compose {
+    override val trackingName: String get() = "JdrExtensionSources"
+  }
+
+  @Serializable
+  data object PodcastSources : Compose {
+    override val trackingName: String get() = "PodcastSources"
   }
 }

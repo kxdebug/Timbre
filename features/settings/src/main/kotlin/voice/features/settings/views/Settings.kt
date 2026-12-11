@@ -126,6 +126,16 @@ private fun Settings(
       }
       item {
         ListItem(
+          modifier = Modifier.clickable { listener.openCloudDrives() },
+          leadingContent = {
+            Icon(imageVector = VoiceIcons.Folder, contentDescription = null)
+          },
+          supportingContent = { Text(stringResource(StringsR.string.cloud_drive_summary)) },
+          content = { Text(stringResource(StringsR.string.cloud_drive_title)) },
+        )
+      }
+      item {
+        ListItem(
           modifier = Modifier.clickable { listener.openExtensions() },
           leadingContent = {
             Icon(
@@ -164,7 +174,7 @@ private fun Settings(
           }
         }
       }
-      if (viewState.onlineSourceEnabled) {
+      if (viewState.showOnlineSource && viewState.onlineSourceEnabled) {
         item {
           ListItem(
             modifier = Modifier.clickable { listener.onOnlineSourceBaseUrlRowClick() },
@@ -235,6 +245,23 @@ private fun Settings(
 
       item {
         ListItem(
+          modifier = Modifier.clickable { listener.openDiscoverSettings() },
+          leadingContent = {
+            Icon(
+              imageVector = VoiceIcons.Search,
+              contentDescription = stringResource(StringsR.string.settings_discover_title),
+            )
+          },
+          supportingContent = {
+            Text(stringResource(StringsR.string.settings_discover_summary))
+          },
+        ) {
+          Text(stringResource(StringsR.string.settings_discover_title))
+        }
+      }
+
+      item {
+        ListItem(
           modifier = Modifier.clickable { listener.toggleGrid() },
           leadingContent = {
             val icon = if (viewState.useGrid) {
@@ -258,12 +285,6 @@ private fun Settings(
         ) {
           Text(stringResource(StringsR.string.settings_library_use_grid_title))
         }
-      }
-      item {
-        DiscoverPageRow(
-          enabled = viewState.discoverPageEnabled,
-          onToggle = listener::toggleDiscoverPage,
-        )
       }
 
       item {

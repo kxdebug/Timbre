@@ -21,6 +21,11 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import voice.core.cloudDrive.CloudDriveDataSourceFactory
 import voice.core.featureflag.FeatureFlag
 import voice.core.featureflag.Media3AudioOffloadFeatureFlagQualifier
 import voice.core.online.OnlineDataSourceFactory
@@ -46,7 +51,6 @@ import voice.core.playback.session.RoutingDataSource
 import voice.core.playback.session.hlsDataSourceFactory
 import voice.core.playback.session.notificationButtonPreferences
 import voice.core.webdav.WebDavDataSourceFactory
-import voice.core.webdav.WebDavPlaybackCache
 
 @ContributesTo(PlaybackScope::class)
 interface PlaybackModule {
@@ -54,19 +58,20 @@ interface PlaybackModule {
   @Provides
   @SingleIn(PlaybackScope::class)
   fun mediaSourceFactory(
-    webDavPlaybackCache: WebDavPlaybackCache,
     webDavDataSourceFactory: WebDavDataSourceFactory,
     onlineDataSourceFactory: OnlineDataSourceFactory,
+    cloudDriveDataSourceFactory: CloudDriveDataSourceFactory,
     onlinePlaybackCatalog: OnlinePlaybackCatalog,
     onlineStreamAuth: OnlineStreamAuthProvider,
   ): MediaSource.Factory {
     val extractorsFactory = DefaultExtractorsFactory()
       .setConstantBitrateSeekingEnabled(true)
-    val webDav = webDavPlaybackCache.dataSourceFactory(webDavDataSourceFactory)
+    val webDav = webDavDataSourceFactory
     val upstream = DataSource.Factory {
       RoutingDataSource(
         routes = listOf(
           { uri: Uri -> OnlineUri.isOnlineUri(uri.toString()) } to onlineDataSourceFactory,
+          { uri: Uri -> uri.scheme == "cloud" } to cloudDriveDataSourceFactory,
         ),
         fallback = webDav,
       )
@@ -78,8 +83,10 @@ interface PlaybackModule {
       .setLoadErrorHandlingPolicy(OnlineSourceLoadErrorHandlingPolicy())
     return OnlineHlsMediaSourceFactory(
       progressive = progressive,
-      hls = HlsMediaSource.Factory(hlsDataSourceFactory(onlineStreamAuth))
-        .setLoadErrorHandlingPolicy(OnlineSourceLoadErrorHandlingPolicy(onlineHls = true)),
+      hlsForChapter = { chapterUri ->
+        HlsMediaSource.Factory(hlsDataSourceFactory(onlineStreamAuth, chapterUri))
+          .setLoadErrorHandlingPolicy(OnlineSourceLoadErrorHandlingPolicy(onlineHls = true))
+      },
       catalog = onlinePlaybackCatalog,
     )
   }
@@ -98,6 +105,7 @@ interface PlaybackModule {
     durationInconsistenciesUpdater: DurationInconsistenciesUpdater,
     playbackIoPriorityUpdater: PlaybackIoPriorityUpdater,
     @Media3AudioOffloadFeatureFlagQualifier media3AudioOffloadFeatureFlag: FeatureFlag<Boolean>,
+    scope: CoroutineScope,
   ): Player {
     val audioAttributes = AudioAttributes.Builder()
       .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
@@ -112,18 +120,12 @@ interface PlaybackModule {
       .setWakeMode(C.WAKE_MODE_NETWORK)
       .build()
       .also { player ->
-        if (media3AudioOffloadFeatureFlag.get()) {
-          player.trackSelectionParameters = player.trackSelectionParameters
-            .buildUpon()
-            .setAudioOffloadPreferences(
-              TrackSelectionParameters.AudioOffloadPreferences.Builder()
-                .setAudioOffloadMode(TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED)
-                .setIsGaplessSupportRequired(true)
-                .setIsSpeedChangeSupportRequired(true)
-                .build(),
-            )
-            .build()
-        }
+        player.updateAudioOffload(media3AudioOffloadFeatureFlag.get())
+        media3AudioOffloadFeatureFlag.flow
+          .map { it.value }
+          .distinctUntilChanged()
+          .onEach { enabled -> player.updateAudioOffload(enabled) }
+          .launchIn(scope)
         playStateDelegatingListener.attachTo(player)
         positionUpdater.attachTo(player)
         durationInconsistenciesUpdater.attachTo(player)
@@ -161,4 +163,22 @@ interface PlaybackModule {
       .setMediaButtonPreferences(notificationButtonPreferences(context, chapterButtons = false))
       .build()
   }
+}
+
+private fun ExoPlayer.updateAudioOffload(enabled: Boolean) {
+  val mode = if (enabled) {
+    TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED
+  } else {
+    TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED
+  }
+  trackSelectionParameters = trackSelectionParameters
+    .buildUpon()
+    .setAudioOffloadPreferences(
+      TrackSelectionParameters.AudioOffloadPreferences.Builder()
+        .setAudioOffloadMode(mode)
+        .setIsGaplessSupportRequired(enabled)
+        .setIsSpeedChangeSupportRequired(enabled)
+        .build(),
+    )
+    .build()
 }

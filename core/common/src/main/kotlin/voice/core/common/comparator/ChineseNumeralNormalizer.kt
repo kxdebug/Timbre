@@ -49,10 +49,8 @@ internal object ChineseNumeralNormalizer {
         }
         val run = input.substring(runStart, index)
         val parsed = parse(run)
-        if (parsed != null) {
-          builder.append(parsed)
-          continue
-        }
+        builder.append(parsed ?: run)
+        continue
       }
       builder.append(char)
       index++

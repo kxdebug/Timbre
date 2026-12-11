@@ -13,7 +13,7 @@ class CropTransformation(
 
   private val rect = cropOverlay.selectedRect
 
-  override val cacheKey: String = "cropTransformation"
+  override val cacheKey: String = "cropTransformation:$sourceWidth:$sourceHeight:${rect.left}:${rect.top}:${rect.right}:${rect.bottom}"
 
   override suspend fun transform(
     input: Bitmap,

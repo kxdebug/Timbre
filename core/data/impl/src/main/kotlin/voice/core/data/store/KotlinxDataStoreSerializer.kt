@@ -1,8 +1,10 @@
 package voice.core.data.store
 
+import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
@@ -16,7 +18,13 @@ internal class KotlinxDataStoreSerializer<T>(
 ) : Serializer<T> {
 
   @OptIn(ExperimentalSerializationApi::class)
-  override suspend fun readFrom(input: InputStream): T = json.decodeFromStream(serializer, input)
+  override suspend fun readFrom(input: InputStream): T {
+    return try {
+      json.decodeFromStream(serializer, input)
+    } catch (e: SerializationException) {
+      throw CorruptionException("Could not decode stored data", e)
+    }
+  }
 
   @OptIn(ExperimentalSerializationApi::class)
   override suspend fun writeTo(

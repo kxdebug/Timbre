@@ -68,17 +68,41 @@ public class ChapterRepoImpl(private val dao: ChapterDao) : ChapterRepo {
   }
 
   override suspend fun put(chapter: Chapter) {
-    dao.insert(chapter)
-    cache[chapter.id] = Optional.of(chapter)
-    _changes.tryEmit(chapter.id)
+    dbMutex.withLock {
+      kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+        dao.insert(chapter)
+        cache[chapter.id] = Optional.of(chapter)
+        _changes.tryEmit(chapter.id)
+      }
+    }
+  }
+
+  override suspend fun updateDurationIfPresent(
+    id: ChapterId,
+    expectedDuration: Long,
+    duration: Long,
+  ): Boolean {
+    return dbMutex.withLock {
+      kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+        val changed = dao.updateDurationIfPresent(id, expectedDuration, duration) != 0
+        val latest = dao.chapter(id)
+        cache[id] = Optional.ofNullable(latest)
+        if (changed) _changes.tryEmit(id)
+        changed
+      }
+    }
   }
 
   override suspend fun putAll(chapters: Collection<Chapter>) {
     if (chapters.isEmpty()) return
-    dao.insertAll(chapters.toList())
-    chapters.forEach {
-      cache[it.id] = Optional.of(it)
-      _changes.tryEmit(it.id)
+    dbMutex.withLock {
+      kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+        dao.insertAll(chapters.toList())
+        chapters.forEach {
+          cache[it.id] = Optional.of(it)
+          _changes.tryEmit(it.id)
+        }
+      }
     }
   }
 

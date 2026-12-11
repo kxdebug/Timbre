@@ -3,6 +3,9 @@ package voice.features.folderPicker.addcontent
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,22 +30,42 @@ class AddContentViewModel(
 ) {
 
   private val scope = MainScope(dispatcherProvider)
+  private var generation = 0L
+  private var attached = true
 
   private val importError = MutableStateFlow<String?>(null)
   val sourceImportError: StateFlow<String?> = importError.asStateFlow()
 
+  internal fun attach() {
+    attached = true
+  }
+
+  internal fun stop() {
+    attached = false
+    generation++
+    importError.value = null
+  }
+
   internal fun importSource(source: SourceImport) {
+    if (!attached) return
+    val current = ++generation
+    importError.value = null
     scope.launch {
       try {
         val manifest = when (source) {
           is SourceImport.Local -> extensionManager.installFromUri(source.uri)
           is SourceImport.Url -> extensionManager.installFromUrl(source.url)
         }
+        currentCoroutineContext().ensureActive()
         Logger.i("导入书源成功: " + manifest.name + " v" + manifest.version)
-        navigateAfterAdd()
+        if (attached && current == generation) navigateAfterAdd()
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: Exception) {
-        importError.value = (e as? ExtensionInstallException)?.message
-          ?: "书源导入失败：" + (e.message ?: "未知错误")
+        if (attached && current == generation) {
+          importError.value = (e as? ExtensionInstallException)?.message
+            ?: "书源导入失败：" + (e.message ?: "未知错误")
+        }
       }
     }
   }
@@ -57,6 +80,8 @@ class AddContentViewModel(
   }
 
   private fun navigateAfterAdd() {
+    if (!attached) return
+    stop()
     when (origin) {
       Origin.Default -> {
         navigator.setRoot(Destination.BookOverview)
@@ -68,10 +93,12 @@ class AddContentViewModel(
   }
 
   internal fun openWebDav() {
+    stop()
     navigator.goTo(Destination.WebDavServers(origin))
   }
 
   internal fun back() {
+    stop()
     navigator.goBack()
   }
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,6 +28,8 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import dev.zacsweers.metro.AppScope
@@ -190,6 +193,7 @@ private fun WebDavServerDialogView(
           onValueChange = { value -> listener.updateDialog { it.copy(name = value) } },
           label = { Text(stringResource(StringsR.string.webdav_server_name)) },
           singleLine = true,
+          enabled = !dialog.saving,
         )
         Spacer(Modifier.size(4.dp))
         OutlinedTextField(
@@ -198,6 +202,7 @@ private fun WebDavServerDialogView(
           onValueChange = { value -> listener.updateDialog { it.copy(url = value) } },
           label = { Text(stringResource(StringsR.string.webdav_server_url)) },
           singleLine = true,
+          enabled = !dialog.saving,
         )
         Spacer(Modifier.size(4.dp))
         OutlinedTextField(
@@ -206,6 +211,7 @@ private fun WebDavServerDialogView(
           onValueChange = { value -> listener.updateDialog { it.copy(username = value) } },
           label = { Text(stringResource(StringsR.string.webdav_server_username)) },
           singleLine = true,
+          enabled = !dialog.saving,
         )
         Spacer(Modifier.size(4.dp))
         OutlinedTextField(
@@ -219,7 +225,10 @@ private fun WebDavServerDialogView(
               ),
             )
           },
+          visualTransformation = PasswordVisualTransformation(),
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
           singleLine = true,
+          enabled = !dialog.saving,
         )
         Row(
           modifier = Modifier
@@ -236,6 +245,7 @@ private fun WebDavServerDialogView(
           }
           Switch(
             checked = dialog.trustAllCertificates,
+            enabled = !dialog.saving,
             onCheckedChange = { value -> listener.updateDialog { it.copy(trustAllCertificates = value) } },
           )
         }
@@ -262,15 +272,15 @@ private fun WebDavServerDialogView(
     },
     confirmButton = {
       Row(verticalAlignment = Alignment.CenterVertically) {
-        if (dialog.testing) {
+        if (dialog.testing || dialog.saving) {
           CircularProgressIndicator(modifier = Modifier.size(24.dp))
           Spacer(Modifier.size(8.dp))
         }
-        TextButton(onClick = listener::testConnection, enabled = !dialog.testing) {
+        TextButton(onClick = listener::testConnection, enabled = !dialog.testing && !dialog.saving) {
           Text(stringResource(StringsR.string.webdav_test_connection))
         }
         Spacer(Modifier.size(8.dp))
-        Button(onClick = listener::save) {
+        Button(onClick = listener::save, enabled = !dialog.saving) {
           Text(stringResource(StringsR.string.webdav_save))
         }
       }

@@ -6,7 +6,6 @@ import voice.core.data.BookContent
 import voice.core.data.BookId
 import voice.core.data.Chapter
 import voice.core.data.repo.BookContentRepo
-import voice.core.data.repo.getOrPut
 import voice.core.data.toUri
 import voice.core.documentfile.CachedDocumentFile
 import voice.core.documentfile.CachedDocumentFileFactory
@@ -26,11 +25,15 @@ internal class BookParser(
     firstChapterMetadata: Metadata?,
   ): BookContent {
     val id = BookId(file.uri)
-    return contentRepo.getOrPut(id) {
-      val analyzed = firstChapterMetadata
-        ?: mediaAnalyzer.analyze(fileFactory.create(chapters.first().id.toUri()))
-      parse(chapters, id, analyzed, file)
+    contentRepo.get(id)?.let { return it }
+    val analyzed = firstChapterMetadata ?: if (file.filenameOnly) {
+      val firstChapter = chapters.first()
+      filenameOnlyMetadata(fileFactory.create(firstChapter.id.toUri()), firstChapter.duration)
+    } else {
+      mediaAnalyzer.analyze(fileFactory.create(chapters.first().id.toUri()))
     }
+    val candidate = parse(chapters, id, analyzed, file)
+    return contentRepo.getOrPut(id) { candidate }
   }
 
   suspend fun parse(

@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import voice.core.common.rootGraphAs
 import voice.core.data.BookId
 import voice.core.logging.api.Logger
@@ -124,33 +126,65 @@ internal fun DiscoverContent(
   var cachedBooks by remember { mutableStateOf(emptyMap<String, PagedList<OnlineSearchResult>>()) }
   var chaptersFor by remember { mutableStateOf<OnlineSearchResult?>(null) }
   val listState = rememberLazyListState()
+  val sourceRowScrollState = rememberScrollState()
+  val sourceOrder by remember(service) { service.discoverSourceOrder() }.collectAsState(initial = emptyList())
+  val groupOrderChanges by remember(service) { service.discoverGroupOrderChanges() }.collectAsState(initial = emptyList())
+  var appliedSourceOrder by remember { mutableStateOf<List<String>?>(null) }
 
   // groupBy keeps only sources that actually declared recommendation slots.
-  val sources = remember(groups) {
-    groups.groupBy { it.source }.entries.map { (source, list) ->
-      RecommendSource(
-        source = source,
-        name = list.first().sourceName,
-        description = list.first().sourceDescription,
-        groups = list,
-      )
-    }
+  val sources = remember(groups, sourceOrder) {
+    OnlineSourceService.sortBySourceOrder(groups, sourceOrder) { it.source }
+      .groupBy { it.source }.entries.map { (source, list) ->
+        RecommendSource(
+          source = source,
+          name = list.first().sourceName,
+          description = list.first().sourceDescription,
+          groups = list,
+        )
+      }
   }
   val currentSource = sources.firstOrNull { it.source == selectedSource }
   val visibleGroups = currentSource?.groups.orEmpty()
 
   LaunchedEffect(Unit) {
-    try {
-      groups = service.recommendGroups()
+    val loadedGroups = try {
+      service.recommendGroups()
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      groups = emptyList()
+      emptyList()
     }
+    val latestOrder = service.discoverSourceOrder().first()
+    val ordered = OnlineSourceService.sortBySourceOrder(loadedGroups, latestOrder) { it.source }
+    groups = loadedGroups
     groupsLoading = false
-    val first = groups.firstOrNull()
+    val first = ordered.firstOrNull()
     selectedSource = first?.source
     selectedGroup = first
+    appliedSourceOrder = latestOrder
+  }
+  LaunchedEffect(groupOrderChanges, groupsLoading, sources) {
+    if (groupsLoading || sources.isEmpty()) return@LaunchedEffect
+    val latestGroups = service.recommendGroups()
+    if (latestGroups != groups) {
+      val selectedKey = selectedGroup?.cacheKey()
+      groups = latestGroups
+      selectedGroup = latestGroups.firstOrNull { it.cacheKey() == selectedKey }
+        ?: latestGroups.firstOrNull { it.source == selectedSource }
+        ?: latestGroups.firstOrNull()
+    }
+  }
+  LaunchedEffect(sourceOrder, sources) {
+    if (groupsLoading || sources.isEmpty()) return@LaunchedEffect
+    if (appliedSourceOrder != null && appliedSourceOrder != sourceOrder) {
+      appliedSourceOrder = sourceOrder
+      val first = sources.first()
+      selectedSource = first.source
+      selectedGroup = first.groups.firstOrNull()
+      sourceRowScrollState.scrollTo(0)
+    } else if (appliedSourceOrder == null) {
+      appliedSourceOrder = sourceOrder
+    }
   }
   LaunchedEffect(selectedGroup, retryToken) {
     val group = selectedGroup ?: return@LaunchedEffect
@@ -241,7 +275,7 @@ internal fun DiscoverContent(
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .horizontalScroll(rememberScrollState())
+        .horizontalScroll(sourceRowScrollState)
         .padding(horizontal = 16.dp, vertical = 6.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

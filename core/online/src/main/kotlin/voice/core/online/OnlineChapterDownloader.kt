@@ -3,10 +3,12 @@ package voice.core.online
 import androidx.datastore.core.DataStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -140,7 +142,7 @@ internal class OnlineChapterDownloader(
           return@withContext DownloadOutcome.Failed(OnlineCacheFailureReason.DOWNLOAD)
         }
         coroutineContext.ensureActive()
-        if (fileCache.completeDownload(ref)) {
+        if (fileCache.completeDownload(ref, stillWanted)) {
           DownloadOutcome.Stored
         } else {
           DownloadOutcome.Failed(OnlineCacheFailureReason.DOWNLOAD)
@@ -185,15 +187,12 @@ internal class OnlineChapterDownloader(
    * blocking execute would otherwise hold the job (and a clear right after it)
    * until the whole chapter downloaded.
    */
+  @OptIn(InternalCoroutinesApi::class)
   private suspend fun executeCancellable(request: Request): Response {
     val call = httpClient.newCall(request)
-    // same effect as the internal invokeOnCompletion(onCancelling = true):
-    // if this coroutine is cancelled while the thread is blocked inside
-    // execute(), the socket is aborted so a clear does not wait for the whole
-    // download. Cancelling the call after execute() returned is harmless - the
-    // body is streamed later but the completion callback only fires once this
-    // coroutine actually finishes, which is after the body was fully read.
-    val handle = coroutineContext[Job]!!.invokeOnCompletion { call.cancel() }
+    // Cancellation must abort the socket before this blocking coroutine can finish.
+    // Keep the handler through response-body reads in the enclosing download job.
+    val handle = coroutineContext[Job]!!.invokeOnCompletion(onCancelling = true, invokeImmediately = true) { call.cancel() }
     try {
       return call.execute()
     } catch (e: Throwable) {
@@ -206,12 +205,13 @@ internal class OnlineChapterDownloader(
     url: String,
     sourceHeaders: Map<String, String>,
   ): Request {
-    val builder = Request.Builder().url(url)
+    val requestUrl = url.toHttpUrl()
+    val builder = Request.Builder().url(requestUrl)
     // urls served by the configured server require the bearer token; third
     // party cdn links must not receive it
-    val base = baseUrlStore.data.first().trim().trimEnd('/')
+    val base = baseUrlStore.data.first()
     val token = tokenStore.data.first().trim()
-    if (token.isNotEmpty() && base.isNotEmpty() && url.startsWith(base)) {
+    if (token.isNotEmpty() && requestUrl.hasSameOnlineOrigin(base)) {
       builder.header("Authorization", "Bearer $token")
     }
     // headers the source script asked for (Referer / User-Agent / Cookie for

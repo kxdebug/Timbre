@@ -21,13 +21,51 @@ class OnlineSourceLoadErrorHandlingPolicyTest {
   private val policy = OnlineSourceLoadErrorHandlingPolicy()
 
   @Test
-  fun `source API 429 is not automatically retried`() {
+  fun `cloud authorization and rate limit failures do not repeat resolution`() {
+    val error = voice.core.cloudDrive.CloudDriveDataSourceException("Cloud drive media request failed (HTTP 429)")
+    assertEquals(C.TIME_UNSET, policy.rateLimitRetryDelayMs(IOException(error), errorCount = 1))
+    val network = voice.core.cloudDrive.CloudDriveDataSourceException("Cloud drive media read failed", retryable = true)
+    assertNull(policy.rateLimitRetryDelayMs(network, errorCount = 1))
+  }
+
+  @Test
+  fun `source API 429 waits out its cooldown and retries once`() {
     val error = OnlineStreamResolutionException(
       StreamResolution.Failure(
         kind = OnlinePlaybackErrorKind.NETWORK,
         detail = "HTTP 429",
         httpStatusCode = 429,
         retryAfterMs = 30_000L,
+      ),
+    )
+
+    // 换章撞上限流时不能把这次 load 判死：等冷却再试一次，请求数与用户手点
+    // 一次播放相同（30s 冷却 + 500ms 调度余量）
+    assertEquals(30_500L, policy.rateLimitRetryDelayMs(error, errorCount = 1))
+    assertEquals(C.TIME_UNSET, policy.rateLimitRetryDelayMs(error, errorCount = 2))
+  }
+
+  @Test
+  fun `source API 429 without a cooldown retries after the default wait`() {
+    val error = OnlineStreamResolutionException(
+      StreamResolution.Failure(
+        kind = OnlinePlaybackErrorKind.NETWORK,
+        detail = "HTTP 429",
+        httpStatusCode = 429,
+      ),
+    )
+
+    assertEquals(30_500L, policy.rateLimitRetryDelayMs(error, errorCount = 1))
+  }
+
+  @Test
+  fun `a source cooldown longer than the retry window still stops the load`() {
+    val error = OnlineStreamResolutionException(
+      StreamResolution.Failure(
+        kind = OnlinePlaybackErrorKind.NETWORK,
+        detail = "HTTP 429",
+        httpStatusCode = 429,
+        retryAfterMs = 10 * 60_000L,
       ),
     )
 

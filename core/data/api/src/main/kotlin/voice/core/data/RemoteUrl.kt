@@ -28,3 +28,23 @@ public fun normalizeRemoteUrl(value: String): String {
   // the authority must survive: "http://" and "https:///" stay as they are
   return if (trimmed.length <= schemeSeparator + 3) value else trimmed
 }
+
+/**
+ * Schemes of book ids that are streamed instead of read from local storage:
+ * a cloud drive folder, an online source book or a WebDAV folder.
+ */
+private val remoteSourceSchemes = setOf("cloud", "online", "http", "https")
+
+/**
+ * True when the book is streamed from a remote source rather than read from
+ * local storage.
+ *
+ * Those books never carry artwork of their own, so the ui shows the streaming
+ * placeholder instead of the local album art. Everything else - `file` and
+ * `content` ids - keeps the album art.
+ */
+public fun BookId.isRemoteSource(): Boolean {
+  val separator = value.indexOf("://")
+  if (separator <= 0) return false
+  return value.substring(0, separator).lowercase() in remoteSourceSchemes
+}

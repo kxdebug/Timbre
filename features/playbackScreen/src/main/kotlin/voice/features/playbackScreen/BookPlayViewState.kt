@@ -1,6 +1,8 @@
 package voice.features.playbackScreen
 
 import androidx.compose.runtime.Immutable
+import voice.core.data.BookId
+import voice.core.data.ChapterId
 import voice.core.online.OnlinePlaybackErrorKind
 import voice.core.playback.misc.Decibel
 import voice.features.sleepTimer.SleepTimerViewState
@@ -23,6 +25,7 @@ data class BookPlayViewState(
    * 默认 false，点播书籍的行为完全不变。
    */
   val isLive: Boolean = false,
+  val seekTarget: PlaybackSeekTarget? = null,
 ) {
 
   sealed interface SleepTimerViewState {
@@ -42,6 +45,13 @@ data class BookPlayViewState(
     }
   }
 }
+
+@Immutable
+data class PlaybackSeekTarget(
+  val bookId: BookId,
+  val chapterId: ChapterId,
+  val markStartMs: Long,
+)
 
 internal sealed interface BookPlayDialogViewState {
   data class SpeedDialog(val speed: Float) : BookPlayDialogViewState {

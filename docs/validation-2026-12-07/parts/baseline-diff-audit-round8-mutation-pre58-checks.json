@@ -1,0 +1,525 @@
+{
+  "label": "baseline-diff-audit-round8-mutation-pre58",
+  "checkedAt": "2026-12-07T07:12:00.043906+00:00",
+  "sourceAudit": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-mutation-pre58.json",
+  "sourceAuditSha256": "b81ede617d280d4b41afc25b82affb6f87986e3c3b0336fbf46e81d70e16cea7",
+  "productionDiffSha256": "46f4224d32db1b59f125e7973b2f9c11d765c1ca398b7c2310c971b97796e1d6",
+  "inputsDifferFromRecordedAudit": [],
+  "policyFiles": [
+    {
+      "path": "AGENTS.md",
+      "baselineSha256": "bf01b2d8c91690a2e8ddcaa469d4e7c3c6b6b1c005085a7c61a29e4e8ba850ec",
+      "currentSha256": "bf01b2d8c91690a2e8ddcaa469d4e7c3c6b6b1c005085a7c61a29e4e8ba850ec",
+      "unchanged": true
+    },
+    {
+      "path": "app/proguard.pro",
+      "baselineSha256": "fbb08dc0f9ca8b57cf7b015ec2b8699da4cded09a7bdc9e22b4863c9b0d07b7d",
+      "currentSha256": "fbb08dc0f9ca8b57cf7b015ec2b8699da4cded09a7bdc9e22b4863c9b0d07b7d",
+      "unchanged": true
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "baselineSha256": "ae0107de67ad3ff5371beca51c6f8cad78ad0d83ba17e449305d9de54f9908ed",
+      "currentSha256": "ae0107de67ad3ff5371beca51c6f8cad78ad0d83ba17e449305d9de54f9908ed",
+      "unchanged": true
+    },
+    {
+      "path": "build.gradle.kts",
+      "baselineSha256": "5b3a2b03248fa6aa1fb26e9c1ec6211821ce2466184abeeab876f505e343058a",
+      "currentSha256": "5b3a2b03248fa6aa1fb26e9c1ec6211821ce2466184abeeab876f505e343058a",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/43.json",
+      "baselineSha256": "e5b21123e28645e8e23a2aef0100120da1d02003af4e52f366ebd50075e71b9c",
+      "currentSha256": "e5b21123e28645e8e23a2aef0100120da1d02003af4e52f366ebd50075e71b9c",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/44.json",
+      "baselineSha256": "762567e83c33ad85b5d4f82f0e5fb2f14ddbbf1a0cd2172f791283621383eefd",
+      "currentSha256": "762567e83c33ad85b5d4f82f0e5fb2f14ddbbf1a0cd2172f791283621383eefd",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/45.json",
+      "baselineSha256": "2a30185cecb56ac56ac14b5a8c46e928ec74ddfe393f52327a9b70621c133693",
+      "currentSha256": "2a30185cecb56ac56ac14b5a8c46e928ec74ddfe393f52327a9b70621c133693",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/46.json",
+      "baselineSha256": "4799f80e5dfe4ebf1041ad6d0f618b304f241d7759574a217a4d29dc2be010f5",
+      "currentSha256": "4799f80e5dfe4ebf1041ad6d0f618b304f241d7759574a217a4d29dc2be010f5",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/47.json",
+      "baselineSha256": "60f8006cf267e6735fb42f093167d61792768728feeea0b7a8df2716b7dd96a6",
+      "currentSha256": "60f8006cf267e6735fb42f093167d61792768728feeea0b7a8df2716b7dd96a6",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/48.json",
+      "baselineSha256": "05ac85b3a40dc3975ee4c967708281fca51f1e57836cdd7c76bd58c1494bc882",
+      "currentSha256": "05ac85b3a40dc3975ee4c967708281fca51f1e57836cdd7c76bd58c1494bc882",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/49.json",
+      "baselineSha256": "9a27478a231142c6b2ba2a579149d26763d09d216370dc464deeb292bbe4ab65",
+      "currentSha256": "9a27478a231142c6b2ba2a579149d26763d09d216370dc464deeb292bbe4ab65",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/50.json",
+      "baselineSha256": "c49ddf240f4a6b8487870794d2eeae860c6ebdb1fbaccdfa4e48890b08873d34",
+      "currentSha256": "c49ddf240f4a6b8487870794d2eeae860c6ebdb1fbaccdfa4e48890b08873d34",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/51.json",
+      "baselineSha256": "fc1ce3c4ab2c27575d5a8a43553fa62b8b0f1dfdfb0353fff47d003d3e924d12",
+      "currentSha256": "fc1ce3c4ab2c27575d5a8a43553fa62b8b0f1dfdfb0353fff47d003d3e924d12",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/52.json",
+      "baselineSha256": "c19bcabd7cb51a44d1bde37e1b6fd48389ebf1aa398f18bf1a7a75944a42a545",
+      "currentSha256": "c19bcabd7cb51a44d1bde37e1b6fd48389ebf1aa398f18bf1a7a75944a42a545",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/53.json",
+      "baselineSha256": "1f8e48dbd4f5b9f12e685d45633801968fe409d5215eab60ea340777c0968982",
+      "currentSha256": "1f8e48dbd4f5b9f12e685d45633801968fe409d5215eab60ea340777c0968982",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/54.json",
+      "baselineSha256": "e5e12ccc1c971671a221b806d8eb54e9cdbe3eb262dc63f197483f5ea44caa00",
+      "currentSha256": "e5e12ccc1c971671a221b806d8eb54e9cdbe3eb262dc63f197483f5ea44caa00",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/55.json",
+      "baselineSha256": "443535686b70ffe81c6dfbeb2f4183d8cb2359a50ccae7d27ac37ffcc63e0d24",
+      "currentSha256": "443535686b70ffe81c6dfbeb2f4183d8cb2359a50ccae7d27ac37ffcc63e0d24",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/56.json",
+      "baselineSha256": "4cdfe55671413bbcc4d080fd3d9746744eee3aaed6ade3353a4e1e9426be4b47",
+      "currentSha256": "4cdfe55671413bbcc4d080fd3d9746744eee3aaed6ade3353a4e1e9426be4b47",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/57.json",
+      "baselineSha256": "6df15a3c2ef4c6ae434ed7dff9e4c04454f056f2c806d12163d78a84daedf26b",
+      "currentSha256": "6df15a3c2ef4c6ae434ed7dff9e4c04454f056f2c806d12163d78a84daedf26b",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/58.json",
+      "baselineSha256": "94bfaa7c3b460409dea633d525c37805932737aa509c522eeea53f87b8ce1cec",
+      "currentSha256": "94bfaa7c3b460409dea633d525c37805932737aa509c522eeea53f87b8ce1cec",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/59.json",
+      "baselineSha256": "494b69d4788233e1509354c199cda07cb131b0ba2b654bf898973256e0d24f7c",
+      "currentSha256": "494b69d4788233e1509354c199cda07cb131b0ba2b654bf898973256e0d24f7c",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/60.json",
+      "baselineSha256": "8a370e77f74ea9fdb500fdaca81f32ca2674e2b423883813773dd0cd8441af05",
+      "currentSha256": "8a370e77f74ea9fdb500fdaca81f32ca2674e2b423883813773dd0cd8441af05",
+      "unchanged": true
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/61.json",
+      "baselineSha256": "4aa177cf77c93b9b611d1d30640443dbd750d0dc5b3dadb94d4246c83582d50b",
+      "currentSha256": "4aa177cf77c93b9b611d1d30640443dbd750d0dc5b3dadb94d4246c83582d50b",
+      "unchanged": true
+    },
+    {
+      "path": "docs/architecture.md",
+      "baselineSha256": "7fdc0647a36d6dcf8c5975b6e1b0bff299d6498fd4099a15a04abf86c567ac5d",
+      "currentSha256": "7fdc0647a36d6dcf8c5975b6e1b0bff299d6498fd4099a15a04abf86c567ac5d",
+      "unchanged": true
+    },
+    {
+      "path": "gradle.properties",
+      "baselineSha256": "2757c919263aabe1a9d8d4b99d89f692fc33b9882126ed1b3e96c7d423dc78db",
+      "currentSha256": "2757c919263aabe1a9d8d4b99d89f692fc33b9882126ed1b3e96c7d423dc78db",
+      "unchanged": true
+    },
+    {
+      "path": "gradle/libs.versions.toml",
+      "baselineSha256": "669207d04e24bcdcef68ed0ed77fe5f698354a4421230cc24861e49bfd65a3cb",
+      "currentSha256": "669207d04e24bcdcef68ed0ed77fe5f698354a4421230cc24861e49bfd65a3cb",
+      "unchanged": true
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.jar",
+      "baselineSha256": "7a9ce74cff467ca1bf60a4fcd9f05185acceda4d0f382434d393e17864262c5d",
+      "currentSha256": "7a9ce74cff467ca1bf60a4fcd9f05185acceda4d0f382434d393e17864262c5d",
+      "unchanged": true
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.properties",
+      "baselineSha256": "49558f487ca09ecc335602dbe9664f5ebadbadc456fa6b3cef8263cc74c61b93",
+      "currentSha256": "49558f487ca09ecc335602dbe9664f5ebadbadc456fa6b3cef8263cc74c61b93",
+      "unchanged": true
+    },
+    {
+      "path": "plugins/build.gradle.kts",
+      "baselineSha256": "c55e4d5a17b3d9b6eeae4ce83b90d60b8a9ef54c9241f02de04065b6fd8bc5ba",
+      "currentSha256": "c55e4d5a17b3d9b6eeae4ce83b90d60b8a9ef54c9241f02de04065b6fd8bc5ba",
+      "unchanged": true
+    },
+    {
+      "path": "plugins/settings.gradle.kts",
+      "baselineSha256": "306a591223f7060436b23c020c6966c2d0e9075d00f67ce3bef35ad418b46c42",
+      "currentSha256": "306a591223f7060436b23c020c6966c2d0e9075d00f67ce3bef35ad418b46c42",
+      "unchanged": true
+    },
+    {
+      "path": "plugins/src/main/kotlin/AppPlugin.kt",
+      "baselineSha256": "f517a0eb3f683c299572b6314bba6d826ac208732990c632ed779497dc18f663",
+      "currentSha256": "f517a0eb3f683c299572b6314bba6d826ac208732990c632ed779497dc18f663",
+      "unchanged": true
+    },
+    {
+      "path": "plugins/src/main/kotlin/ComposePlugin.kt",
+      "baselineSha256": "96b1da55d530c02eb2ab12b256e1aa576c59cec62f3fd608eeaf53e679228b0a",
+      "currentSha256": "96b1da55d530c02eb2ab12b256e1aa576c59cec62f3fd608eeaf53e679228b0a",
+      "unchanged": true
+    },
+    {
+      "path": "plugins/src/main/kotlin/KtlintPlugin.kt",
+      "baselineSha256": "e066a468bcdf38c146008b28ecaac954bcd02a0c8e461baf17469efd27d99204",
+      "currentSha256": "e066a468bcdf38c146008b28ecaac954bcd02a0c8e461baf17469efd27d99204",
+      "unchanged": true
+    },
+    {
+      "path": "plugins/src/main/kotlin/LibraryPlugin.kt",
+      "baselineSha256": "d71d86ccec2169fe55d02257fe5e7cf765eadd8cd9a924a6d59a04b7bf058a1a",
+      "currentSha256": "d71d86ccec2169fe55d02257fe5e7cf765eadd8cd9a924a6d59a04b7bf058a1a",
+      "unchanged": true
+    },
+    {
+      "path": "plugins/src/main/kotlin/baseSetup.kt",
+      "baselineSha256": "1fde606bad11424916d5fc21adaad452559114a0bbfa76d7c12cb6b10084108a",
+      "currentSha256": "1fde606bad11424916d5fc21adaad452559114a0bbfa76d7c12cb6b10084108a",
+      "unchanged": true
+    },
+    {
+      "path": "plugins/src/main/kotlin/configureRobolectricSdk.kt",
+      "baselineSha256": "d19250e9f4daa767d82deebe797567c93a6748c3895a2c4fd1a9c83925bb94ad",
+      "currentSha256": "d19250e9f4daa767d82deebe797567c93a6748c3895a2c4fd1a9c83925bb94ad",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/ci_setup_play_access.sh",
+      "baselineSha256": "2f427901a6569e82bd4ed52019ca8b540be1157ae80a7f59d5e62e8dbdcbfa50",
+      "currentSha256": "2f427901a6569e82bd4ed52019ca8b540be1157ae80a7f59d5e62e8dbdcbfa50",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/ci_signing_setup.sh",
+      "baselineSha256": "2d53190b226a97a411cc3ecc7dc4f4ba944fa63d9ecf4dbf9b4a0cba43753c80",
+      "currentSha256": "2d53190b226a97a411cc3ecc7dc4f4ba944fa63d9ecf4dbf9b4a0cba43753c80",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/determine_release_tag.main.kts",
+      "baselineSha256": "be8f74a65e596f2da7b2977ac854c09f52c2855841027a752746b548143c9e92",
+      "currentSha256": "be8f74a65e596f2da7b2977ac854c09f52c2855841027a752746b548143c9e92",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/gradle_bootstrap.sh",
+      "baselineSha256": "28a4f5f04ca3444def7f3a72099e8ebd72426527a694c8f5a5606a503e83227c",
+      "currentSha256": "28a4f5f04ca3444def7f3a72099e8ebd72426527a694c8f5a5606a503e83227c",
+      "unchanged": true
+    },
+    {
+      "path": "settings.gradle.kts",
+      "baselineSha256": "c111276172456455bcc88e2b14c9c0a7da446a05ce515ecd0053023b8db0967e",
+      "currentSha256": "c111276172456455bcc88e2b14c9c0a7da446a05ce515ecd0053023b8db0967e",
+      "unchanged": true
+    }
+  ],
+  "allListedPolicyFilesByteIdenticalToBaseline": true,
+  "appBuildGuardedSections": [
+    {
+      "section": "identity-version-and-flavors",
+      "baselineSha256NormalizedNewlines": "53db5b9366eab2ceabb131005a082faf6b97b36a2956d95d5883a316028a87b8",
+      "currentSha256NormalizedNewlines": "53db5b9366eab2ceabb131005a082faf6b97b36a2956d95d5883a316028a87b8",
+      "unchanged": true
+    },
+    {
+      "section": "packaging-and-build-features",
+      "baselineSha256NormalizedNewlines": "dd5f1be027902b872a8e8f407e2ec5cc1024ad33d9532dc99cf297ec05d6a4dd",
+      "currentSha256NormalizedNewlines": "dd5f1be027902b872a8e8f407e2ec5cc1024ad33d9532dc99cf297ec05d6a4dd",
+      "unchanged": true
+    },
+    {
+      "section": "play-release-validation-task-wiring",
+      "baselineSha256NormalizedNewlines": "fd334af6223074d4583d06d31e92faf4f8c8fb618fd721c62cd9e7fa521ef804",
+      "currentSha256NormalizedNewlines": "fd334af6223074d4583d06d31e92faf4f8c8fb618fd721c62cd9e7fa521ef804",
+      "unchanged": true
+    },
+    {
+      "section": "signing-and-build-types",
+      "baselineSha256NormalizedNewlines": "9b69d2ab6bf05dd74f2e59be5485c6808d4249c02806eda6f5252887a7551173",
+      "currentSha256NormalizedNewlines": "9b69d2ab6bf05dd74f2e59be5485c6808d4249c02806eda6f5252887a7551173",
+      "unchanged": true
+    }
+  ],
+  "allAppGuardedSectionsUnchanged": true,
+  "changeCountsByCategoryAndStatus": {
+    "build": {
+      "modified": 3
+    },
+    "other": {
+      "added": 1
+    },
+    "production": {
+      "modified": 112,
+      "added": 15
+    },
+    "resource": {
+      "modified": 2,
+      "added": 2
+    },
+    "script": {
+      "modified": 1
+    },
+    "test": {
+      "added": 147,
+      "modified": 19
+    }
+  },
+  "baselineInitialGitStatusCounts": {
+    "clean-or-not-listed": 741,
+    " M": 82,
+    "??": 120
+  },
+  "initialDirtyFileCount": 202,
+  "initialDirtyFilesByteIdentical": [
+    "app/src/main/kotlin/voice/app/di/AppGraph.kt",
+    "core/autobackup/build.gradle.kts",
+    "core/autobackup/src/main/kotlin/voice/core/autobackup/AutoBackupLifecycleInitializer.kt",
+    "core/autobackup/src/main/kotlin/voice/core/autobackup/AutoBackupPolicy.kt",
+    "core/autobackup/src/main/kotlin/voice/core/autobackup/AutoBackupProvider.kt",
+    "core/autobackup/src/main/kotlin/voice/core/autobackup/AutoBackupWorkScheduler.kt",
+    "core/autobackup/src/main/kotlin/voice/core/autobackup/WebDavAutoBackupWorker.kt",
+    "core/autobackup/src/test/kotlin/voice/core/autobackup/AutoBackupPolicyTest.kt",
+    "core/autobackup/src/test/kotlin/voice/core/autobackup/AutoBackupWorkSchedulerTest.kt",
+    "core/baidu/build.gradle.kts",
+    "core/cloudDrive/build.gradle.kts",
+    "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDriveDataSource.kt",
+    "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDriveDocumentFile.kt",
+    "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDrivePlayback.kt",
+    "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDriveProvider.kt",
+    "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDriveSecrets.kt",
+    "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDriveStore.kt",
+    "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDriveUri.kt",
+    "core/cloudDrive/src/test/kotlin/voice/core/cloudDrive/CloudDriveDataSourceTest.kt",
+    "core/cloudDrive/src/test/kotlin/voice/core/cloudDrive/CloudDriveLibraryTest.kt",
+    "core/cloudDrive/src/test/kotlin/voice/core/cloudDrive/CloudDrivePlaybackTest.kt",
+    "core/common/src/test/kotlin/voice/core/common/comparator/NaturalOrderComparatorTest.kt",
+    "core/data/api/src/main/kotlin/voice/core/data/RemoteUrl.kt",
+    "core/data/api/src/main/kotlin/voice/core/data/SupportedAudioFormats.kt",
+    "core/data/api/src/main/kotlin/voice/core/data/backup/SettingsBackupContributor.kt",
+    "core/data/api/src/main/kotlin/voice/core/data/backup/ShelfBackupContributor.kt",
+    "core/data/api/src/main/kotlin/voice/core/data/store/StoreQualifiers.kt",
+    "core/data/api/src/test/kotlin/voice/core/data/BookIdTest.kt",
+    "core/data/api/src/test/kotlin/voice/core/data/backup/SettingsBackupContributorTest.kt",
+    "core/data/impl/src/main/kotlin/voice/core/data/backup/AppSettingsBackupGraph.kt",
+    "core/data/impl/src/main/kotlin/voice/core/data/folders/CombinedRemoteBookSources.kt",
+    "core/data/impl/src/main/kotlin/voice/core/data/store/StoreModule.kt",
+    "core/data/impl/src/test/kotlin/voice/core/data/backup/BookmarkBackupContributorTest.kt",
+    "core/data/impl/src/test/kotlin/voice/core/data/folders/CombinedRemoteBookSourcesTest.kt",
+    "core/data/impl/src/test/kotlin/voice/core/data/repo/BookRepositoryImplTest.kt",
+    "core/data/impl/src/test/kotlin/voice/core/data/repo/internals/internals/DataBaseMigratorTest.kt",
+    "core/documentfile/src/main/kotlin/voice/core/documentfile/CachedDocumentFile.kt",
+    "core/online/src/main/kotlin/voice/core/online/OnlineUri.kt",
+    "core/online/src/test/kotlin/voice/core/online/OnlineAutoPrefetcherTest.kt",
+    "core/online/src/test/kotlin/voice/core/online/OnlineShelfBackupContributorTest.kt",
+    "core/playback/build.gradle.kts",
+    "core/playback/src/main/kotlin/voice/core/playback/session/OnlineSourceLoadErrorHandlingPolicy.kt",
+    "core/playback/src/test/kotlin/voice/core/playback/PlayerControllerPlayPauseTest.kt",
+    "core/playback/src/test/kotlin/voice/core/playback/session/OnlineSourceLoadErrorHandlingPolicyTest.kt",
+    "core/quark/build.gradle.kts",
+    "core/quark/src/main/kotlin/voice/core/quark/QuarkDriveProvider.kt",
+    "core/quark/src/test/kotlin/voice/core/quark/QuarkDriveProviderTest.kt",
+    "core/scanner/src/test/kotlin/voice/core/scanner/CloudFilenameImportTest.kt",
+    "core/scanner/src/test/kotlin/voice/core/scanner/CoverScannerTest.kt",
+    "core/scanner/src/test/kotlin/voice/core/scanner/MediaScanTriggerTest.kt",
+    "core/search/src/main/kotlin/voice/core/search/BookSearch.kt",
+    "core/search/src/test/kotlin/voice/core/search/BookSearchTest.kt",
+    "core/tianyi/build.gradle.kts",
+    "core/ui/src/main/kotlin/voice/core/ui/CoverDecodeSize.kt",
+    "core/ui/src/main/kotlin/voice/core/ui/CoverPlaceholder.kt",
+    "core/ui/src/main/kotlin/voice/core/ui/PlayButton.kt",
+    "core/ui/src/main/kotlin/voice/core/ui/icons/VoiceIcons.kt",
+    "core/ui/src/main/res/drawable/online_cover.xml",
+    "core/ui/src/main/res/values/colors.xml",
+    "core/webdav/src/main/kotlin/voice/core/webdav/WebDavAutoBackup.kt",
+    "core/webdav/src/main/kotlin/voice/core/webdav/WebDavBackup.kt",
+    "core/webdav/src/main/kotlin/voice/core/webdav/WebDavBackupTarget.kt",
+    "core/webdav/src/main/kotlin/voice/core/webdav/WebDavGraph.kt",
+    "core/webdav/src/main/kotlin/voice/core/webdav/WebDavWriteCondition.kt",
+    "core/webdav/src/test/kotlin/voice/core/webdav/WebDavAtomicBackupTest.kt",
+    "core/webdav/src/test/kotlin/voice/core/webdav/WebDavAutoBackupRunnerTest.kt",
+    "core/webdav/src/test/kotlin/voice/core/webdav/WebDavClientTest.kt",
+    "core/webdav/src/test/kotlin/voice/core/webdav/WebDavRemoteBookSourcesTest.kt",
+    "core/webdav/src/test/kotlin/voice/core/webdav/WebDavStoreRecoveryTest.kt",
+    "docs/architecture.md",
+    "features/bookOverview/build.gradle.kts",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/bottomSheet/EditBookBottomSheetState.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionBooks.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionCovers.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionNames.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsBackup.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsState.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfSectionFill.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfTiles.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfAddBooksDialog.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfCollectionCards.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfCollectionDialogs.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfCollectionsUi.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfDeleteFoldersDialog.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfFolderDialogState.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfFolderDragState.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfLibraryContent.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfOrganizeDialogs.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/ui/ShelfSelectionRow.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/di/BookOverviewGraph.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/overview/BookOverviewViewState.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/search/BookSearchScreen.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/search/BookSearchViewState.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/views/BookCardShared.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/views/BookOverview.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/views/CreateFolderAction.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/views/GridBooks.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/views/ListBooks.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/views/topbar/BookOverviewSearchBar.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/views/topbar/BookOverviewTopBar.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/views/topbar/TopBarTrailingIcon.kt",
+    "features/bookOverview/src/main/res/values-zh-rCN/shelf_collection_dialogs.xml",
+    "features/bookOverview/src/main/res/values-zh-rCN/shelf_collections.xml",
+    "features/bookOverview/src/main/res/values/shelf_collection_dialogs.xml",
+    "features/bookOverview/src/main/res/values/shelf_collections.xml",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionBooksTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionCoversTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionNamesTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsBackupTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsBatchDeleteTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsOrganizeTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsStoreTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfFolderImportTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfFolderMembershipTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfSectionFillTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/model/ShelfTilesTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/ui/ShelfAddBooksDialogRestorationTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/ui/ShelfAddBooksPendingTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/ui/ShelfCollectionsUiTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/ui/ShelfFolderDialogStateTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/ui/ShelfFolderDragStateTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/ui/ShelfFolderNavigationTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/collections/ui/ShelfLibraryWorkflowTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/overview/BookOverviewBooksLoadedTest.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/views/ShelfActionVisibilityTest.kt",
+    "features/cloudDrive/build.gradle.kts",
+    "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveBrowseScreen.kt",
+    "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveBrowseViewModel.kt",
+    "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveLoginChromeClient.kt",
+    "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveLoginScreen.kt",
+    "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveLoginWebViewClient.kt",
+    "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveNavEntryProvider.kt",
+    "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveSettingsScreen.kt",
+    "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveWebSession.kt",
+    "features/cloudDrive/src/test/kotlin/voice/features/cloudDrive/CloudDriveBrowseViewModelTest.kt",
+    "features/cloudDrive/src/test/kotlin/voice/features/cloudDrive/CloudDriveLoginWebViewClientTest.kt",
+    "features/cloudDrive/src/test/kotlin/voice/features/cloudDrive/QuarkWebSessionTest.kt",
+    "features/cover/src/test/kotlin/voice/features/cover/api/CoverApiTest.kt",
+    "features/folderPicker/src/main/kotlin/voice/features/folderPicker/folderPicker/FolderPickerViewModel.kt",
+    "features/folderPicker/src/test/kotlin/voice/features/folderPicker/folderPicker/FolderPickerViewModelTest.kt",
+    "features/playbackScreen/src/main/kotlin/voice/features/playbackScreen/view/Cover.kt",
+    "features/settings/src/main/kotlin/voice/features/settings/SettingsListener.kt",
+    "features/settings/src/main/kotlin/voice/features/settings/SettingsViewModel.kt",
+    "features/settings/src/main/kotlin/voice/features/settings/views/Settings.kt",
+    "features/settings/src/test/kotlin/voice/features/settings/SettingsViewModelTest.kt",
+    "features/webdav/build.gradle.kts",
+    "features/webdav/src/main/kotlin/voice/features/webdav/AutoBackupBookSelection.kt",
+    "features/webdav/src/main/kotlin/voice/features/webdav/RestoreBackupTime.kt",
+    "features/webdav/src/main/kotlin/voice/features/webdav/WebDavAutoBackupSettings.kt",
+    "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBackupCleanupScreen.kt",
+    "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBackupScreen.kt",
+    "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBackupViewModel.kt",
+    "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseScreen.kt",
+    "features/webdav/src/main/kotlin/voice/features/webdav/WebDavRestoreScreen.kt",
+    "features/webdav/src/test/kotlin/voice/features/webdav/AutoBackupBookSelectionTest.kt",
+    "features/webdav/src/test/kotlin/voice/features/webdav/RestoreBackupTimeTest.kt",
+    "features/webdav/src/test/kotlin/voice/features/webdav/WebDavBackupCleanupTest.kt",
+    "features/webdav/src/test/kotlin/voice/features/webdav/WebDavBackupMessageTest.kt",
+    "features/webdav/src/test/kotlin/voice/features/webdav/WebDavBackupSafetyTest.kt",
+    "features/webdav/src/test/kotlin/voice/features/webdav/WebDavBackupViewModelTest.kt",
+    "gradle/libs.versions.toml",
+    "navigation/src/main/kotlin/voice/navigation/Destination.kt",
+    "settings.gradle.kts"
+  ],
+  "initialDirtyFilesChanged": [
+    "app/build.gradle.kts",
+    "core/baidu/src/main/kotlin/voice/core/baidu/BaiduDriveProvider.kt",
+    "core/baidu/src/test/kotlin/voice/core/baidu/BaiduDriveProviderTest.kt",
+    "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDriveLibrary.kt",
+    "core/data/api/src/main/kotlin/voice/core/data/folders/ShelfFolderImporter.kt",
+    "core/data/impl/src/main/kotlin/voice/core/data/backup/BookmarkBackupContributor.kt",
+    "core/data/impl/src/main/kotlin/voice/core/data/repo/BookContentRepoImpl.kt",
+    "core/online/src/main/kotlin/voice/core/online/OnlinePlaybackCatalog.kt",
+    "core/online/src/main/kotlin/voice/core/online/OnlineShelfBackupContributor.kt",
+    "core/online/src/test/kotlin/voice/core/online/OnlinePlaybackCatalogTest.kt",
+    "core/playback/src/main/kotlin/voice/core/playback/PlayerController.kt",
+    "core/playback/src/main/kotlin/voice/core/playback/di/PlaybackModule.kt",
+    "core/scanner/src/main/kotlin/voice/core/scanner/BookParser.kt",
+    "core/scanner/src/main/kotlin/voice/core/scanner/ChapterParser.kt",
+    "core/scanner/src/main/kotlin/voice/core/scanner/CoverSaver.kt",
+    "core/scanner/src/main/kotlin/voice/core/scanner/CoverScanner.kt",
+    "core/scanner/src/main/kotlin/voice/core/scanner/MediaScanTrigger.kt",
+    "core/scanner/src/main/kotlin/voice/core/scanner/MediaScanner.kt",
+    "core/scanner/src/test/kotlin/voice/core/scanner/MediaScannerTest.kt",
+    "core/strings/src/main/res/values-zh-rCN/strings.xml",
+    "core/strings/src/main/res/values/strings.xml",
+    "core/tianyi/src/main/kotlin/voice/core/tianyi/TianyiDriveProvider.kt",
+    "core/tianyi/src/test/kotlin/voice/core/tianyi/TianyiDriveProviderTest.kt",
+    "core/webdav/src/main/kotlin/voice/core/webdav/WebDavBackupService.kt",
+    "core/webdav/src/main/kotlin/voice/core/webdav/WebDavClient.kt",
+    "core/webdav/src/main/kotlin/voice/core/webdav/WebDavFolders.kt",
+    "core/webdav/src/test/kotlin/voice/core/webdav/WebDavBackupDeleteTest.kt",
+    "core/webdav/src/test/kotlin/voice/core/webdav/WebDavBackupServiceTest.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsBackupContributor.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsStore.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/deleteBook/DeleteBookViewModel.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/overview/BookOverviewViewModel.kt",
+    "features/bookOverview/src/main/kotlin/voice/features/bookOverview/search/OnlineSearchSection.kt",
+    "features/bookOverview/src/test/kotlin/voice/features/bookOverview/overview/BookOverviewViewModelTest.kt",
+    "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveSettingsViewModel.kt",
+    "features/cloudDrive/src/test/kotlin/voice/features/cloudDrive/CloudDriveSessionViewModelTest.kt",
+    "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseViewModel.kt",
+    "features/webdav/src/test/kotlin/voice/features/webdav/WebDavBrowseViewModelTest.kt",
+    "features/widget/src/main/kotlin/voice/features/widget/WidgetUpdater.kt"
+  ],
+  "binaryChanges": [],
+  "coreMainFeatureImportsBefore": [],
+  "coreMainFeatureImportsCurrent": [],
+  "newCoreMainFeatureImports": [],
+  "outsideSnapshotRiskPathCount": 39,
+  "note": "Status metadata identifies files that already differed from the index or were untracked at baseline; contents are compared only with the initial ZIP. No HEAD content was used. Guarded app sections normalize line endings; their complete file byte changes remain in the main audit."
+}

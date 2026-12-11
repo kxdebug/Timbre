@@ -13,7 +13,7 @@ import voice.core.data.repo.internals.dao.BookSearchFts
 import voice.core.data.repo.internals.dao.BookmarkDao
 import voice.core.data.repo.internals.dao.ChapterDao
 import voice.core.data.repo.internals.dao.RecentBookSearchDao
-import voice.core.data.repo.internals.migrations.Migration56
+import voice.core.data.repo.internals.dao.RemoteUrlMigrationIntentDao
 
 @Database(
   entities = [
@@ -22,6 +22,7 @@ import voice.core.data.repo.internals.migrations.Migration56
     Bookmark::class,
     BookSearchFts::class,
     RecentBookSearch::class,
+    RemoteUrlMigrationIntentEntity::class,
   ],
   version = AppDb.VERSION,
   autoMigrations = [
@@ -29,7 +30,6 @@ import voice.core.data.repo.internals.migrations.Migration56
     AutoMigration(from = 52, to = 53),
     AutoMigration(from = 54, to = 55),
     AutoMigration(from = 55, to = 56),
-    AutoMigration(from = 56, to = 57, spec = Migration56::class),
     AutoMigration(from = 57, to = 58),
     AutoMigration(from = 58, to = 59),
     AutoMigration(from = 59, to = 60),
@@ -43,9 +43,10 @@ public abstract class AppDb : RoomDatabase() {
   public abstract fun bookmarkDao(): BookmarkDao
 
   public abstract fun recentBookSearchDao(): RecentBookSearchDao
+  public abstract fun remoteUrlMigrationIntentDao(): RemoteUrlMigrationIntentDao
 
   internal companion object {
-    const val VERSION = 61
+    const val VERSION = 62
     const val DATABASE_NAME = "autoBookDB"
   }
 }

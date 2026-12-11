@@ -38,9 +38,17 @@ public object OnlineUri {
     source: String,
     bookId: String,
     chapterId: String,
-  ): String {
-    return "$SCHEME://$PLAY_HOST?s=${enc(source)}&b=${enc(bookId)}&c=${enc(chapterId)}"
-  }
+  ): String = playPrefix(source, bookId) + enc(chapterId)
+
+  /**
+   * The already encoded `s=` / `b=` part of a play uri. Building a book with
+   * thousands of chapters used to encode the same source and book id twice per
+   * chapter; the prefix is computed once and shared by all of them.
+   */
+  internal fun playPrefix(
+    source: String,
+    bookId: String,
+  ): String = "$SCHEME://$PLAY_HOST?s=${enc(source)}&b=${enc(bookId)}&c="
 
   /** Returns null for uris that are not online play uris. */
   public fun parse(uri: String): OnlineChapterRef? {
@@ -60,7 +68,25 @@ public object OnlineUri {
 
   public fun isOnlineUri(uri: String): Boolean = uri.startsWith("$SCHEME://")
 
-  private fun enc(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name()).replace("+", "%20")
+  /**
+   * Chapter ids are usually plain digits and [URLEncoder] allocates a buffer
+   * per call. Anything that only consists of characters the encoder leaves
+   * untouched is returned as is, which keeps a shelf rebuild from encoding
+   * thousands of ids that never needed it.
+   */
+  internal fun enc(value: String): String {
+    if (isUrlSafe(value)) return value
+    return URLEncoder.encode(value, Charsets.UTF_8.name()).replace("+", "%20")
+  }
+
+  private fun isUrlSafe(value: String): Boolean {
+    if (value.isEmpty()) return true
+    for (c in value) {
+      val safe = c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '-' || c == '_' || c == '.' || c == '*'
+      if (!safe) return false
+    }
+    return true
+  }
 
   private fun dec(value: String): String = URLDecoder.decode(value, Charsets.UTF_8.name())
 }

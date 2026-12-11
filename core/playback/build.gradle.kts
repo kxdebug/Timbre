@@ -20,6 +20,7 @@ dependencies {
   implementation(projects.core.initializer)
   implementation(projects.core.webdav)
   implementation(projects.core.online)
+  implementation(projects.core.cloudDrive)
 
   implementation(libs.androidxCore)
   implementation(libs.coil)

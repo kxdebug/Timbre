@@ -96,7 +96,7 @@ fun BookPlayScreen(bookId: BookId) {
     onPlayClick = viewModel::playPause,
     onFastForwardClick = viewModel::fastForward,
     onRewindClick = viewModel::rewind,
-    onSeek = viewModel::seekTo,
+    onSeek = { position -> viewModel.seekTo(position, viewState.seekTarget) },
     onBookmarkClick = viewModel::onBookmarkClick,
     onBookmarkLongClick = viewModel::onBookmarkLongClick,
     onSkipSilenceClick = viewModel::toggleSkipSilence,

@@ -1,0 +1,4 @@
+user.dir=R:\
+emptyParent=R:\
+rootBuildTarget=R:\build.gradle.kts
+nestedBuildTarget=R:\\features\settings\build.gradle.kts

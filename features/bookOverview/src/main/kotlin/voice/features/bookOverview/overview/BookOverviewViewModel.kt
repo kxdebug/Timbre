@@ -11,15 +11,22 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
+import voice.core.cloudDrive.CloudDriveEntry
+import voice.core.cloudDrive.CloudDriveIndexedFolder
+import voice.core.cloudDrive.CloudDriveLibrary
+import voice.core.cloudDrive.CloudDriveMapping
+import voice.core.common.AppInfoProvider
 import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
 import voice.core.data.Book
@@ -33,6 +40,7 @@ import voice.core.data.store.CurrentBookStore
 import voice.core.data.store.DiscoverHintShownStore
 import voice.core.data.store.DiscoverPageStore
 import voice.core.data.store.GridModeStore
+import voice.core.data.store.PlayButtonLongPressHintStore
 import voice.core.data.withoutAudioFileExtension
 import voice.core.featureflag.ExperimentalPlaybackPersistenceQualifier
 import voice.core.featureflag.FeatureFlag
@@ -55,7 +63,10 @@ import voice.core.search.BookSearch
 import voice.core.ui.GridCount
 import voice.core.update.AnnouncementNotifier
 import voice.core.update.UpdateNotifier
+import voice.core.webdav.WebDavBookSource
+import voice.core.webdav.WebDavLibrary
 import voice.features.bookOverview.di.BookOverviewScope
+import voice.features.bookOverview.search.BookSearchFilter
 import voice.features.bookOverview.search.BookSearchViewState
 import voice.navigation.Destination
 import voice.navigation.Navigator
@@ -65,9 +76,14 @@ import voice.navigation.Origin
 @Inject
 class BookOverviewViewModel(
   private val repo: BookRepository,
+  private val cloudDriveLibrary: CloudDriveLibrary,
+  private val webDavLibrary: WebDavLibrary,
   private val mediaScanner: MediaScanTrigger,
   private val playStateManager: PlayStateManager,
   private val playerController: PlayerController,
+  private val appInfoProvider: AppInfoProvider,
+  @PlayButtonLongPressHintStore
+  private val playButtonLongPressHintStore: DataStore<String>,
   @CurrentBookStore
   private val currentBookStoreDataStore: DataStore<BookId?>,
   @GridModeStore
@@ -93,8 +109,11 @@ class BookOverviewViewModel(
 ) {
 
   private val scope = MainScope(dispatcherProvider)
+  private var searchPlaybackJob: Job? = null
   private var searchActive by mutableStateOf(false)
   private var query by mutableStateOf("")
+  private var searchFilter by mutableStateOf<BookSearchFilter>(BookSearchFilter.Local)
+  private var searchFilterChosenByUser by mutableStateOf(false)
 
   fun attach() {
     mediaScanner.scan()
@@ -116,25 +135,46 @@ class BookOverviewViewModel(
       .collectAsState(initial = PlayStateManager.PlayState.Paused).value
     val hasStoragePermissionBug = remember { deviceHasStoragePermissionBug.hasBug }
       .collectAsState().value
-    val localBooks = remember { repo.flow() }
-      .collectAsState(initial = emptyList()).value
+    val localBooksSnapshot = remember { repo.localFlow() }
+      .collectAsState<List<Book>, List<Book>?>(initial = null).value
     val storedOnlineBooks = remember { onlineBooksStore.data }
-      .collectAsState(initial = emptyList()).value
+      .collectAsState<List<OnlineBook>, List<OnlineBook>?>(initial = null).value
+    val booksLoaded = localBooksSnapshot != null && storedOnlineBooks != null
+    val cloudMappings = remember { cloudDriveLibrary.mappings() }.collectAsState(initial = emptyList()).value
+    val webDavSources = remember { webDavLibrary.bookSources() }.collectAsState(initial = emptyList()).value
+    val webDavMappings = remember(webDavSources) { webDavSources.map { it.toShelfMapping() } }
+    val mappings = remember(cloudMappings, webDavMappings) { cloudMappings + webDavMappings }
+    val localBooks = remember(localBooksSnapshot) { localBooksSnapshot.orEmpty().filterNot { it.id.isRemotePlaybackBook() } }
+    val onlineBooks = storedOnlineBooks.orEmpty()
     // online books live in their own store; synthesize display books so they
     // show up on the shelf and open the player like any other book. The
     // chapter lists live in per-book files and merge in as they load: the
     // cards appear immediately and their durations catch up right after
     val onlineChapterLists = remember { onlineChapterStore.loadedChapters }
       .collectAsState().value
-    // assembling the shelf list from the online records is not free and keeps
-    // the list instance stable, so the grouping below can be memoized on it
-    val books = remember(localBooks, storedOnlineBooks, onlineChapterLists) {
-      localBooks + storedOnlineBooks.map {
+    val onlineShelfBooks = remember(onlineBooks, onlineChapterLists) {
+      onlineBooks.map {
         onlinePlaybackCatalog.localBook(it, onlineChapterLists[it.key].orEmpty())
       }
     }
+    val onlineCovers = remember(onlineBooks) {
+      onlineBooks.associate {
+        BookId(OnlineUri.buildBookUri(it.source, it.bookId)) to it.cover
+      }
+    }
+    // assembling the shelf list from the online records is not free and keeps
+    // the list instance stable, so the grouping below can be memoized on it
+    val books = remember(localBooks, onlineShelfBooks) {
+      localBooks + onlineShelfBooks
+    }
     val currentBookId = remember { currentBookStoreDataStore.data }
       .collectAsState(initial = null).value
+    // null until the store answers, so a fresh install does not flash the hint
+    val hintedVersion = remember { playButtonLongPressHintStore.data }
+      .collectAsState(initial = null).value
+    val showPlayButtonLongPressHint = hintedVersion != null &&
+      hintedVersion != appInfoProvider.versionName &&
+      currentBookId != null
     val scannerActive = remember { mediaScanner.scannerActive }
       .collectAsState(initial = false).value
     // the scanner reports every analyzed chapter; sampling keeps the shelf
@@ -142,22 +182,22 @@ class BookOverviewViewModel(
     // The value that is already known is emitted before the first sampling
     // interval elapses, otherwise a shelf opened during an import stays
     // without its cards for one interval
-    val importingBooks = remember {
+    val importingBooksState = remember {
       val progress = mediaScanner.bookScanProgress
       progress
         .sample(IMPORT_PROGRESS_UPDATE_INTERVAL_MS)
         .onStart { emit(progress.value) }
-    }.collectAsState(initial = emptyMap()).value
+    }.collectAsState(initial = emptyMap())
+    val importingBooks = importingBooksState.value
     // books that could not be imported (partially): shown on their card with a
     // retry, so a failing import never stays invisible
-    val scanErrors = remember { mediaScanner.bookScanErrors }
-      .collectAsState(initial = emptyMap()).value
+    val scanErrorsState = remember { mediaScanner.bookScanErrors }
+      .collectAsState(initial = emptyMap())
+    val scanErrors = scanErrorsState.value
     // Default matches StoreModule so the shelf can paint before DataStore
     // delivers its first value instead of showing a blank Loading frame.
     val gridMode = remember { gridModeStore.data }
       .collectAsState(initial = GridMode.FOLLOW_DEVICE).value
-
-    val noBooks = !scannerActive && books.isEmpty()
 
     val discoverPageEnabled by remember { discoverPageStore.data }.collectAsState(initial = true)
     // Initialising to "already shown" avoids a flash of the hint on every cold start.
@@ -173,7 +213,12 @@ class BookOverviewViewModel(
       }
     }
 
-    val bookSearchViewState = bookSearchViewState(layoutMode)
+    val bookSearchViewState = bookSearchViewState(
+      layoutMode = layoutMode,
+      onlineShelfBooks = onlineShelfBooks,
+      onlineCovers = onlineCovers,
+      webDavMappings = webDavMappings,
+    )
     val experimentalPlaybackPersistence = experimentalPlaybackPersistenceFeatureFlag.get()
     val livePlaybackState: State<LivePlaybackState?> = if (experimentalPlaybackPersistence && currentBookId != null) {
       remember(currentBookId) {
@@ -181,12 +226,6 @@ class BookOverviewViewModel(
       }.collectAsState(null)
     } else {
       remember { mutableStateOf(null) }
-    }
-
-    val onlineCovers = remember(storedOnlineBooks) {
-      storedOnlineBooks.associate {
-        BookId(OnlineUri.buildBookUri(it.source, it.bookId)) to it.cover
-      }
     }
     // The position of the running book arrives several times per second while
     // the book flow only emits when a position is persisted. Reading it
@@ -210,65 +249,146 @@ class BookOverviewViewModel(
         }
         .toSortedMap()
     }
-    val groupedBooks = sortedBooks.mapValues { (_, categoryBooks) ->
-      categoryBooks.associate { book ->
-        book.id to book.itemViewState(
-          currentBookId = currentBookId,
-          livePlaybackState = { livePlaybackState.value },
-          livePosition = { livePosition.value },
-          importProgress = importingBooks[book.id],
-          importError = scanErrors[book.id],
-          coverOverride = onlineCovers[book.id],
-        )
+    // The lambdas read the collected states directly instead of values copied
+    // into this composition: a progress or error tick then reaches the card
+    // without waiting for a recomposition or emitting a whole new shelf.
+    val groupedBooks = remember(sortedBooks, currentBookId, livePlaybackState, livePosition) {
+      sortedBooks.mapValues { (_, categoryBooks) ->
+        categoryBooks.associate { book ->
+          book.id to book.itemViewState(
+            currentBookId = currentBookId,
+            livePlaybackState = { livePlaybackState.value },
+            livePosition = { livePosition.value },
+            importProgress = { importingBooksState.value[book.id] },
+            importError = { scanErrorsState.value[book.id] },
+            coverOverride = { onlineCovers[book.id] },
+          )
+        }
       }
     }
 
-    val booksWithPendingImports = groupedBooks.withPendingImports(
-      importingBooks = importingBooks,
-      scanErrors = scanErrors,
-    )
+    // Books the scan discovered but that are not stored yet. The set only
+    // changes when a book enters or leaves it, so a progress tick does not
+    // rebuild the shelf: the cards read their progress lazily below.
+    val pendingBookIds = remember(groupedBooks, importingBooks, scanErrors) {
+      (importingBooks.keys + scanErrors.keys).filterTo(linkedSetOf()) { bookId ->
+        !bookId.isRemotePlaybackBook() && groupedBooks.values.none { it.containsKey(bookId) }
+      }
+    }
+    // Reading the progress through the state of each placeholder keeps a tick
+    // from replacing the whole shelf, and with it the folder projections built
+    // on top of it.
+    val pendingBookStates = remember(groupedBooks, pendingBookIds) {
+      pendingBookIds.associateWith { bookId ->
+        derivedStateOf {
+          bookId.toPendingItemViewState(
+            progress = importingBooksState.value[bookId],
+            error = scanErrorsState.value[bookId],
+          )
+        }
+      }
+    }
+    val booksWithPendingImports = remember(groupedBooks, pendingBookStates) {
+      groupedBooks.withPendingImports(pendingBookStates)
+    }
 
     return BookOverviewViewState(
       layoutMode = layoutMode,
       discoverPageEnabled = discoverPageEnabled,
       showDiscoverHint = discoverPageEnabled && !discoverHintShown,
       books = booksWithPendingImports,
+      pendingBookIds = pendingBookIds,
       playButtonState = if (playState == PlayStateManager.PlayState.Playing) {
         BookOverviewViewState.PlayButtonState.Playing
       } else {
         BookOverviewViewState.PlayButtonState.Paused
       }.takeIf { currentBookId != null },
-      showAddBookHint = if (hasStoragePermissionBug) {
-        false
-      } else {
-        noBooks
-      },
-      showSearchIcon = books.isNotEmpty(),
+      cloudMappings = mappings,
+      showPlayButtonLongPressHint = showPlayButtonLongPressHint,
+      showSearchIcon = books.isNotEmpty() || mappings.isNotEmpty(),
       isLoading = scannerActive,
       searchActive = searchActive,
       searchViewState = bookSearchViewState,
       showStoragePermissionBugCard = hasStoragePermissionBug,
-      showFolderPickerIcon = false,
+      booksLoaded = booksLoaded,
     )
   }
 
   @Composable
-  private fun bookSearchViewState(layoutMode: BookOverviewLayoutMode): BookSearchViewState {
+  private fun bookSearchViewState(
+    layoutMode: BookOverviewLayoutMode,
+    onlineShelfBooks: List<Book>,
+    onlineCovers: Map<BookId, String?>,
+    webDavMappings: List<CloudDriveMapping>,
+  ): BookSearchViewState {
     return if (searchActive) {
+      val storedLocalBooks = if (query.isNotBlank() && searchFilter == BookSearchFilter.Local) {
+        remember { repo.flow() }.collectAsState<List<Book>, List<Book>?>(initial = null).value
+      } else {
+        null
+      }
+      var isRefreshingCloudFolders by remember { mutableStateOf(false) }
+      LaunchedEffect(searchActive) {
+        if (searchActive) {
+          isRefreshingCloudFolders = true
+          try {
+            cloudDriveLibrary.refreshMappedFolders()
+          } finally {
+            isRefreshingCloudFolders = false
+          }
+        }
+      }
+      val indexedCloudFolders = remember {
+        cloudDriveLibrary.indexedFolders()
+      }.collectAsState(initial = emptyList()).value
       val recentBookSearch = remember {
         recentBookSearchDao.recentBookSearches()
       }.collectAsState(initial = emptyList()).value.reversed()
       var searchBooks by remember {
         mutableStateOf(emptyList<BookOverviewItemViewState>())
       }
-      LaunchedEffect(query) {
-        searchBooks = search.search(query).map { it.toItemViewState() }
+      var searchCloudFolders by remember {
+        mutableStateOf(emptyList<CloudDriveIndexedFolder>())
       }
-      val bookSearchViewState = if (query.isNotBlank()) {
+      LaunchedEffect(query, searchFilter, storedLocalBooks, onlineShelfBooks, onlineCovers, indexedCloudFolders, webDavMappings) {
+        if (query.isNotBlank() && searchFilter == BookSearchFilter.Local) {
+          val localMatches = if (storedLocalBooks != null) {
+            BookSearch.filter(storedLocalBooks, query)
+          } else {
+            search.search(query)
+          }
+          // Shelved OnlineBook projections use isActive = false in OnlinePlaybackCatalog.
+          val onlineShelfMatches = BookSearch.filter(onlineShelfBooks, query, includeInactive = true)
+          val matchedBooks = (localMatches + onlineShelfMatches)
+            .distinctBy { it.id }
+            .map { it.toItemViewState(coverOverride = onlineCovers[it.id]) }
+          val matchedIds = matchedBooks.mapTo(mutableSetOf()) { it.id }
+          searchBooks = matchedBooks
+          searchCloudFolders = webDavMappings.filter { BookSearch.matches(query, it.entry.name, "webdav") }
+            .map { CloudDriveIndexedFolder(it.accountId, it.providerId, it.entry, parentName = null) } +
+            indexedCloudFolders.filter { folder ->
+              val folderBookId = cloudDriveLibrary.bookId(folder.accountId, folder.entry.id)
+              if (folderBookId in matchedIds) return@filter false
+              if (folder.parentName == null) {
+                BookSearch.matches(query, folder.entry.name, *cloudProviderKeywords(folder.providerId))
+              } else {
+                BookSearch.matches(query, folder.entry.name)
+              }
+            }
+        } else {
+          searchBooks = emptyList()
+          searchCloudFolders = emptyList()
+        }
+      }
+      if (query.isNotBlank()) {
         BookSearchViewState.SearchResults(
           query = query,
           books = searchBooks,
+          cloudFolders = searchCloudFolders,
+          isLoadingLocal = isRefreshingCloudFolders,
           layoutMode = layoutMode,
+          filter = searchFilter,
+          filterChosenByUser = searchFilterChosenByUser,
         )
       } else {
         BookSearchViewState.EmptySearch(
@@ -276,7 +396,6 @@ class BookOverviewViewModel(
           query = query,
         )
       }
-      bookSearchViewState
     } else {
       BookSearchViewState.EmptySearch(
         recentQueries = emptyList(),
@@ -303,7 +422,6 @@ class BookOverviewViewModel(
         },
       ),
       playButtonState = BookOverviewViewState.PlayButtonState.Paused,
-      showAddBookHint = false,
       showSearchIcon = true,
       isLoading = false,
       searchActive = false,
@@ -312,8 +430,24 @@ class BookOverviewViewModel(
         query = "",
       ),
       showStoragePermissionBugCard = false,
-      showFolderPickerIcon = false,
+      showCollections = false,
     )
+  }
+
+  fun onCloudMappingClick(mapping: CloudDriveMapping) {
+    onSearchActiveChange(false)
+    navigator.goTo(mapping.browseDestination())
+  }
+
+  suspend fun removeCloudMapping(mapping: CloudDriveMapping) {
+    if (mapping.providerId == "webdav") {
+      val source = webDavLibrary.bookSources().first().firstOrNull {
+        it.serverId == mapping.accountId.removePrefix("webdav:") && it.url == mapping.entry.id
+      } ?: return
+      webDavLibrary.removeBookSource(source)
+    } else {
+      cloudDriveLibrary.removeMapping(mapping.accountId, mapping.entry.id)
+    }
   }
 
   fun onSettingsClick() {
@@ -328,10 +462,6 @@ class BookOverviewViewModel(
     navigator.goTo(Destination.Playback(id))
   }
 
-  fun onBookFolderClick() {
-    navigator.goTo(Destination.FolderPicker)
-  }
-
   /**
    * Retries the import of a book that reported an error. The scan itself works
    * on the whole library, so retrying one book re-checks the others as well -
@@ -344,13 +474,11 @@ class BookOverviewViewModel(
     mediaScanner.scan(restartIfScanning = true)
   }
 
-  fun onAddBookClick() {
-    navigator.goTo(Destination.AddContent(Origin.Default))
-  }
-
   fun onSearchActiveChange(active: Boolean) {
     if (active && !searchActive) {
       query = ""
+      searchFilter = BookSearchFilter.Local
+      searchFilterChosenByUser = false
     }
     this.searchActive = active
   }
@@ -359,25 +487,87 @@ class BookOverviewViewModel(
     this.query = query
   }
 
+  fun onSearchFilterChange(
+    filter: BookSearchFilter,
+    byUser: Boolean = true,
+  ) {
+    if (byUser) {
+      searchFilterChosenByUser = true
+    }
+    searchFilter = filter
+  }
+
   fun onClearSearchHistory() {
     scope.launch {
       recentBookSearchDao.clear()
     }
   }
 
-  fun onSearchBookClick(id: BookId) {
-    val query = query.trim()
-    if (query.isNotBlank()) {
+  private fun recordSearchHistoryAndClose() {
+    val trimmed = query.trim()
+    if (trimmed.isNotBlank()) {
       scope.launch {
-        recentBookSearchDao.add(query)
+        recentBookSearchDao.add(trimmed)
       }
     }
     searchActive = false
-    navigator.goTo(Destination.Playback(id))
+  }
+
+  fun onSearchBookClick(id: BookId) {
+    searchPlaybackJob?.cancel()
+    val token = onlinePlaybackCatalog.pendingStartToken(id)
+    if (token == null) {
+      recordSearchHistoryAndClose()
+      navigator.goTo(Destination.Playback(id))
+      return
+    }
+    searchPlaybackJob = scope.launch {
+      var completed = false
+      try {
+        val book = onlinePlaybackCatalog.book(id) ?: return@launch
+        if (onlinePlaybackCatalog.pendingStartToken(id) != token) return@launch
+        playerController.playBook(book, autoPlay = false)
+        completed = onlinePlaybackCatalog.completePendingStart(id, token)
+        if (!completed) return@launch
+        recordSearchHistoryAndClose()
+        navigator.goTo(Destination.Playback(id))
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Logger.w(e, "Could not prepare the chapter selected from search")
+      } finally {
+        if (!completed) onlinePlaybackCatalog.cancelPendingStart(id, token)
+      }
+    }
+  }
+
+  fun onSearchCloudFolderClick(folder: CloudDriveIndexedFolder) {
+    recordSearchHistoryAndClose()
+    navigator.goTo(
+      CloudDriveMapping(folder.accountId, folder.providerId, folder.entry).browseDestination(),
+    )
   }
 
   fun playPause() {
     playerController.playPause()
+  }
+
+  /**
+   * A long press on the play button opens the player instead of toggling it:
+   * with a large library, finding the running book again is the slow part.
+   */
+  fun onPlayButtonLongClick() {
+    scope.launch {
+      val bookId = currentBookStoreDataStore.data.first() ?: return@launch
+      navigator.goTo(Destination.Playback(bookId))
+    }
+  }
+
+  /** Remembers that the hint was shown for this version, so it stays a one-off. */
+  fun onPlayButtonLongPressHintShown() {
+    scope.launch {
+      playButtonLongPressHintStore.updateData { appInfoProvider.versionName }
+    }
   }
 
   fun onPermissionBugCardClick() {
@@ -392,33 +582,20 @@ class BookOverviewViewModel(
   }
 }
 
-@Composable
 private fun Book.itemViewState(
   currentBookId: BookId?,
   livePlaybackState: () -> LivePlaybackState?,
   livePosition: () -> PlaybackPosition?,
-  importProgress: BookScanProgress?,
-  importError: BookScanError?,
-  coverOverride: String?,
-): State<BookOverviewItemViewState> {
-  if (id != currentBookId) {
-    return rememberUpdatedState(toItemViewState(importProgress, importError, coverOverride))
+  importProgress: () -> BookScanProgress?,
+  importError: () -> BookScanError?,
+  coverOverride: () -> String?,
+): State<BookOverviewItemViewState> = derivedStateOf {
+  val book = if (id == currentBookId) {
+    livePlaybackState()?.let { overlay(it) } ?: withLivePosition(livePosition())
+  } else {
+    this
   }
-  val currentPlaybackState by rememberUpdatedState(livePlaybackState)
-  val currentLivePosition by rememberUpdatedState(livePosition)
-  val currentImportProgress by rememberUpdatedState(importProgress)
-  val currentImportError by rememberUpdatedState(importError)
-  return remember(this, currentBookId) {
-    derivedStateOf {
-      val livePlayback = currentPlaybackState()
-      val book = if (livePlayback != null) {
-        overlay(livePlayback)
-      } else {
-        withLivePosition(currentLivePosition())
-      }
-      book.toItemViewState(currentImportProgress, currentImportError, coverOverride)
-    }
-  }
+  book.toItemViewState(importProgress(), importError(), coverOverride())
 }
 
 /**
@@ -450,33 +627,19 @@ private fun Book.withLivePosition(position: PlaybackPosition?): Book {
  * error instead of silently vanishing again.
  */
 private fun Map<BookOverviewCategory, Map<BookId, State<BookOverviewItemViewState>>>.withPendingImports(
-  importingBooks: Map<BookId, BookScanProgress>,
-  scanErrors: Map<BookId, BookScanError>,
+  pending: Map<BookId, State<BookOverviewItemViewState>>,
 ): Map<BookOverviewCategory, Map<BookId, State<BookOverviewItemViewState>>> {
-  val pendingBookIds = importingBooks.keys + scanErrors.keys
-  val pendingBooks = pendingBookIds.filter { bookId ->
-    values.none { it.containsKey(bookId) }
-  }
-  if (pendingBooks.isEmpty()) {
+  val current = getOrDefault(BookOverviewCategory.CURRENT, emptyMap())
+  if (pending.isEmpty()) {
     // Ensure BookOverviewCategory.CURRENT always exists in the map
-    val current = getOrDefault(BookOverviewCategory.CURRENT, emptyMap())
     return if (containsKey(BookOverviewCategory.CURRENT)) {
       this
     } else {
       this + (BookOverviewCategory.CURRENT to current)
     }
   }
-  val placeholders = pendingBooks.associateWith { bookId ->
-    mutableStateOf(
-      bookId.toPendingItemViewState(
-        progress = importingBooks[bookId],
-        error = scanErrors[bookId],
-      ),
-    )
-  }
-  val current = getOrDefault(BookOverviewCategory.CURRENT, emptyMap())
   // BookId is not Comparable, so sorting needs an explicit comparator
-  val merged = current.plus(placeholders).toSortedMap(compareBy { it.value })
+  val merged = current.plus(pending).toSortedMap(compareBy { it.value })
   return this + (BookOverviewCategory.CURRENT to merged)
 }
 
@@ -502,3 +665,26 @@ private fun BookId.toPendingItemViewState(
   )
 }
 private const val IMPORT_PROGRESS_UPDATE_INTERVAL_MS = 250L
+
+private fun cloudProviderKeywords(providerId: String): Array<String> = when (providerId) {
+  "quark" -> arrayOf("quark", "夸克", "夸克网盘")
+  "baidu" -> arrayOf("baidu", "百度", "百度网盘")
+  "tianyi" -> arrayOf("tianyi", "天翼", "天翼云盘")
+  else -> arrayOf(providerId)
+}
+
+private fun BookId.isRemotePlaybackBook(): Boolean = value.startsWith("cloud://", ignoreCase = true) ||
+  value.startsWith("http://", ignoreCase = true) ||
+  value.startsWith("https://", ignoreCase = true)
+
+private fun WebDavBookSource.toShelfMapping(): CloudDriveMapping = CloudDriveMapping(
+  accountId = "webdav:$serverId",
+  providerId = "webdav",
+  entry = CloudDriveEntry(id = url, name = displayName, isDirectory = true),
+)
+
+private fun CloudDriveMapping.browseDestination(): Destination = if (providerId == "webdav") {
+  Destination.WebDavBrowse(accountId.removePrefix("webdav:"), Origin.Default, folderUrl = entry.id)
+} else {
+  Destination.CloudDriveBrowse(accountId, Origin.Default, entry.id, entry.name)
+}

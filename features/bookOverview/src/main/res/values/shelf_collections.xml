@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <string name="shelf_collection_add_books">Add books</string>
+  <string name="shelf_collection_create">New folder</string>
+  <string name="shelf_collection_create_hint">New book folder</string>
+  <string name="shelf_collection_edit">Edit folder</string>
+  <string name="shelf_collection_name">Folder name</string>
+  <string name="shelf_collection_duplicate">A folder with this name already exists.</string>
+  <string name="shelf_collection_choose_cover">Choose cover</string>
+  <string name="shelf_collection_default_cover">Default cover</string>
+  <string name="shelf_collection_delete_many">Remove folders</string>
+  <string name="shelf_collection_more">More options</string>
+  <string name="shelf_collection_delete_many_hint">Pick the folders and cloud folders to remove. The books of a folder go back to the main shelf; a cloud folder only loses its shortcut.</string>
+  <string name="shelf_collection_delete_many_message">These folders will be deleted and their books returned to the main shelf. No books or audio files are deleted.</string>
+  <string name="shelf_collection_delete_many_mixed_message">Folders are deleted and their books return to the main shelf. Cloud folders only lose their shortcut; the files on the drive are kept.</string>
+  <string name="shelf_cloud_delete_many_message">Only the shortcuts are removed. The files on the cloud drive are kept.</string>
+  <string name="shelf_collection_back_to_selection">Back</string>
+  <plurals name="shelf_collection_delete_many_confirm">
+    <item quantity="one">Remove %d item?</item>
+    <item quantity="other">Remove %d items?</item>
+  </plurals>
+  <plurals name="shelf_collection_folders_selected">
+    <item quantity="one">%d selected</item>
+    <item quantity="other">%d selected</item>
+  </plurals>
+  <plurals name="shelf_collection_delete_selected_folders">
+    <item quantity="one">Remove %d item</item>
+    <item quantity="other">Remove %d items</item>
+  </plurals>
+  <string name="shelf_cloud_subtitle">Cloud folder</string>
+  <string name="shelf_cloud_edit_cover">Change cover</string>
+  <string name="shelf_cloud_name_readonly">The name comes from the cloud drive and can’t be changed here.</string>
+  <string name="shelf_cloud_unsupported_organize">Cloud folders can’t take shelf books</string>
+  <string name="shelf_cloud_unsupported_drop">Books can’t be moved into a cloud folder</string>
+  <string name="shelf_cloud_only">Only cloud folders are on the shelf</string>
+  <string name="shelf_cloud_only_hint">Open a cloud folder above to browse the drive and play its audio.</string>
+  <string name="shelf_collection_main">Main shelf</string>
+  <string name="shelf_collection_save">Save</string>
+  <string name="shelf_collection_cancel">Cancel</string>
+  <string name="shelf_collection_error_invalid">That name is taken, or the folder no longer exists.</string>
+  <string name="shelf_collection_error_storage">Couldn’t save your folders. Try again.</string>
+  <string name="shelf_collection_not_ready">Folders are still loading. Try again in a moment.</string>
+  <string name="shelf_collection_empty">No books in this folder</string>
+  <string name="shelf_collection_all_filed">Your books are in folders</string>
+  <string name="shelf_collection_organized_hint">Open a folder above to view and listen to your books.</string>
+  <plurals name="shelf_collection_book_count">
+    <item quantity="one">%d book</item>
+    <item quantity="other">%d books</item>
+  </plurals>
+  <string name="shelf_collection_empty_hint">Bring books together by series, author, or mood.</string>
+  <string name="shelf_collection_drag_hint">Drop on a folder to move this book</string>
+  <string name="shelf_collection_drag_hint_target">Release to move into “%1$s”</string>
+  <string name="shelf_collection_saved">Folder saved</string>
+  <string name="shelf_collection_import_local">Import a local folder</string>
+  <string name="shelf_collection_import_local_hint">A single book joins the shelf; a folder of several books becomes one shelf folder.</string>
+  <string name="shelf_collection_imported_shelf">Added to your shelf</string>
+  <plurals name="shelf_collection_imported_count">
+    <item quantity="one">Imported %1$d book into “%2$s”</item>
+    <item quantity="other">Imported %1$d books into “%2$s”</item>
+  </plurals>
+  <string name="shelf_collection_imported_default_name">Imported folder</string>
+  <string name="shelf_collection_import_empty">No audio files were found in this folder.</string>
+  <string name="shelf_collection_import_registered">This folder is already on your shelf.</string>
+  <plurals name="shelf_collection_deleted_count">
+    <item quantity="one">Folder deleted. Its book is back on the main shelf.</item>
+    <item quantity="other">Deleted %d folders. Their books are back on the main shelf.</item>
+  </plurals>
+  <plurals name="shelf_cloud_deleted_count">
+    <item quantity="one">Removed %d cloud folder shortcut. Files on the drive are kept.</item>
+    <item quantity="other">Removed %d cloud folder shortcuts. Files on the drive are kept.</item>
+  </plurals>
+  <string name="shelf_collection_deleted_mixed" tools:ignore="PluralsCandidate">Deleted %1$d folders and removed %2$d cloud folder shortcuts. Books are back on the main shelf; drive files are kept.</string>
+  <plurals name="shelf_collection_moved">
+    <item quantity="one">Moved %1$d book to %2$s</item>
+    <item quantity="other">Moved %1$d books to %2$s</item>
+  </plurals>
+  <string name="shelf_collection_load_error">Couldn’t load your folders. Please try again.</string>
+  <string name="shelf_collection_retry">Retry</string>
+  <string name="shelf_empty_title">No books on your shelf yet</string>
+  <string name="shelf_empty_player_hint">Open the player: long press play / pause\nSelect a book first</string>
+  <string name="shelf_empty_folder_hint">Create a folder: tap + at the bottom right\nPause playback to use it</string>
+  <string name="shelf_empty_drag_hint">Organize books: hold and drag a book into a shelf folder</string>
+</resources>

@@ -46,7 +46,7 @@ interface WebDavSettingsProvider {
   }
 }
 
-/** The WebDAV hub: three pages, each with its own subject. */
+/** The WebDAV hub for folder mappings, backups, and servers. */
 @Composable
 fun WebDavSettingsScreen(origin: Origin) {
   val viewModel = retain(origin.name) {

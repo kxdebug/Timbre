@@ -32,7 +32,9 @@ class DataBaseMigratorTest {
 
   @Test
   fun emptyTableLeadsToCorrectSchema() {
-    val dbName = "testDb"
+    val dbName = InstrumentationRegistry.getInstrumentation().targetContext
+      .getDatabasePath("testDb")
+      .absolutePath
     val db = helper.createDatabase(dbName, 43)
     db.execSQL(BookTable.CREATE_TABLE)
     db.execSQL(ChapterTable.CREATE_TABLE)
@@ -48,7 +50,9 @@ class DataBaseMigratorTest {
 
   @Test
   fun migrate44() {
-    val dbName = "testDb"
+    val dbName = InstrumentationRegistry.getInstrumentation().targetContext
+      .getDatabasePath("testDb")
+      .absolutePath
     val db = helper.createDatabase(dbName, 44)
 
     data class BookSetting(
@@ -118,7 +122,9 @@ class DataBaseMigratorTest {
 
   @Test
   fun migrate60() {
-    val dbName = "testDb"
+    val dbName = InstrumentationRegistry.getInstrumentation().targetContext
+      .getDatabasePath("testDb")
+      .absolutePath
     val db = helper.createDatabase(dbName, 60)
 
     val bookId = "https://nas.example.com/dav/Book/"
@@ -188,7 +194,9 @@ class DataBaseMigratorTest {
 
   @Test
   fun migrate43() {
-    val dbName = "testDb"
+    val dbName = InstrumentationRegistry.getInstrumentation().targetContext
+      .getDatabasePath("testDb")
+      .absolutePath
     val db = helper.createDatabase(dbName, 43)
     db.execSQL(BookTable.CREATE_TABLE)
     db.execSQL(ChapterTable.CREATE_TABLE)

@@ -7,12 +7,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.coVerifySequence
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.withTimeout
 import org.junit.runner.RunWith
 import voice.core.common.PlaybackIoGate
 import voice.core.data.Book
@@ -37,7 +37,10 @@ class CoverScannerTest {
     coEvery { save(any(), any(), any()) } just Runs
     coEvery { newBookCoverFile() } returns File(tmp, "cover-${Uuid.random()}.png")
     coEvery { setBookCover(any(), any()) } just Runs
+    coEvery { clearCover(any()) } just Runs
+    coEvery { markGeneratedCover(any()) } just Runs
     every { hasUserChosenCover(any()) } returns false
+    every { hasGeneratedCover(any()) } returns false
   }
   private val coverExtractor = mockk<CoverExtractor> {
     coEvery { extractCover(any(), any()) } returns false
@@ -46,129 +49,131 @@ class CoverScannerTest {
     coEvery { create(any()) } returns mockk<Bitmap>()
   }
 
-  private fun coverScanner(remoteCoverFinder: RemoteCoverFinder): CoverScanner = CoverScanner(
+  private fun coverScanner(semaphore: Semaphore = Semaphore(4)): CoverScanner = CoverScanner(
     context = mockk {
       every { filesDir } returns tmp
     },
     coverSaver = coverSaver,
     coverExtractor = coverExtractor,
     coverGenerator = coverGenerator,
-    remoteCoverFinder = remoteCoverFinder,
     playbackIoGate = PlaybackIoGate(),
-    semaphore = Semaphore(4),
+    semaphore = semaphore,
   )
 
   @Test
-  fun anAppliedFolderPictureSparesTheEmbeddedArtwork() {
-    val remoteCoverFinder = mockk<RemoteCoverFinder> {
-      coEvery { findAndSaveCover(any(), any()) } returns RemoteCoverLookup.Applied("marker")
-    }
-    val scanner = coverScanner(remoteCoverFinder)
-    val book = remoteBook()
+  fun remoteBooksNeverEnterCoverIoEvenWhenAllPermitsAreTaken() = runBlocking {
+    val scanner = coverScanner(Semaphore(1, acquiredPermits = 1))
+    val books = listOf("http://nas/book", "https://nas/book", "cloud://quark/account/book").map { book(it) }
 
-    runBlocking {
-      scanner.scan(listOf(book))
-      scanner.scan(listOf(book))
-    }
+    withTimeout(1_000) { scanner.scan(books) }
 
-    // the folder lookup runs on every scan so a picture added to the folder
-    // later still wins, and the embedded artwork is never extracted
-    coVerify(exactly = 2) { remoteCoverFinder.findAndSaveCoverIgnoringResult(book, any()) }
     coVerify(exactly = 0) { coverExtractor.extractCoverIgnoringResult(any<Uri>(), any<File>()) }
+    coVerify(exactly = 0) { coverSaver.save(any(), any(), any()) }
+    coVerify(exactly = 0) { coverSaver.clearCover(any()) }
   }
 
   @Test
-  fun aFolderWithoutPicturesFallsBackToTheEmbeddedArtwork() {
-    val remoteCoverFinder = mockk<RemoteCoverFinder> {
-      coEvery { findAndSaveCover(any(), any()) } returns RemoteCoverLookup.NoPictureInFolder
-    }
-    val scanner = coverScanner(remoteCoverFinder)
-    val book = remoteBook()
+  fun mixedLibraryStillScansLocalBooksOnly() = runBlocking {
+    val local = localBook()
 
-    runBlocking {
-      scanner.scan(listOf(book))
-    }
+    coverScanner().scan(listOf(remoteBook(), local, book("cloud://quark/account/book")))
 
-    coVerify(exactly = 1) { coverExtractor.extractCoverIgnoringResult(any<Uri>(), any<File>()) }
+    coVerify(exactly = 1) { coverExtractor.extractCoverIgnoringResult(Uri.parse(local.chapters.single().id.value), any<File>()) }
+    coVerify(exactly = 1) { coverSaver.save(local.id, any(), any()) }
   }
 
   @Test
-  fun anInconclusiveLookupIsRetriedOnTheNextScan() {
-    val remoteCoverFinder = mockk<RemoteCoverFinder> {
-      coEvery { findAndSaveCover(any(), any()) } returns RemoteCoverLookup.Inconclusive
-    }
-    val scanner = coverScanner(remoteCoverFinder)
-    val book = remoteBook()
-
-    runBlocking {
-      scanner.scan(listOf(book))
-      scanner.scan(listOf(book))
-    }
-
-    coVerify(exactly = 2) { remoteCoverFinder.findAndSaveCoverIgnoringResult(book, any()) }
-  }
-
-  @Test
-  fun theAppliedPictureMarkerIsReusedAndClearedWithTheFolderAnswer() {
-    val cover = File(tmp, "stored-cover.png").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
-    val book = remoteBook(cover = cover)
-    val appliedMarker = "https://nas.local/books/one/cover.jpg|100|200"
-    val remoteCoverFinder = mockk<RemoteCoverFinder> {
-      coEvery { findAndSaveCover(any(), any()) } returnsMany listOf(
-        RemoteCoverLookup.Applied(appliedMarker),
-        RemoteCoverLookup.Inconclusive,
-        RemoteCoverLookup.NoPictureInFolder,
-        RemoteCoverLookup.Applied(appliedMarker),
-      )
-    }
-    val scanner = coverScanner(remoteCoverFinder)
-
-    runBlocking {
-      repeat(4) { scanner.scan(listOf(book)) }
-    }
-
-    coVerifySequence {
-      // no marker yet, the lookup starts without a hint
-      remoteCoverFinder.findAndSaveCoverIgnoringResult(book, null)
-      // the applied marker is kept across an inconclusive lookup...
-      remoteCoverFinder.findAndSaveCoverIgnoringResult(book, appliedMarker)
-      // ...and only a definitive "no picture" clears it
-      remoteCoverFinder.findAndSaveCoverIgnoringResult(book, appliedMarker)
-      remoteCoverFinder.findAndSaveCoverIgnoringResult(book, null)
-    }
-  }
-
-  @Test
-  fun localBooksNeverTouchTheRemoteLookup() {
-    val remoteCoverFinder = mockk<RemoteCoverFinder>()
-    val scanner = coverScanner(remoteCoverFinder)
+  fun localBooksStillExtractEmbeddedArtwork() {
+    val scanner = coverScanner()
     val book = localBook()
 
     runBlocking {
       scanner.scan(listOf(book))
     }
 
-    coVerify(exactly = 0) { remoteCoverFinder.findAndSaveCoverIgnoringResult(any(), any()) }
     coVerify(exactly = 1) { coverExtractor.extractCoverIgnoringResult(any<Uri>(), any<File>()) }
   }
 
   @Test
-  fun aUserChosenCoverIsNeverReplacedByTheFolderPicture() {
+  fun aUserChosenLocalCoverIsNeverReplaced() {
     every { coverSaver.hasUserChosenCover(any()) } returns true
-    val remoteCoverFinder = mockk<RemoteCoverFinder> {
-      coEvery { findAndSaveCover(any(), any()) } returns RemoteCoverLookup.Applied("marker")
-    }
-    val scanner = coverScanner(remoteCoverFinder)
-    val book = remoteBook()
+    val scanner = coverScanner()
+    val book = localBook()
 
     runBlocking {
       scanner.scan(listOf(book))
       scanner.scan(listOf(book))
     }
 
-    coVerify(exactly = 0) { remoteCoverFinder.findAndSaveCoverIgnoringResult(any(), any()) }
     coVerify(exactly = 0) { coverExtractor.extractCoverIgnoringResult(any<Uri>(), any<File>()) }
     coVerify(exactly = 0) { coverSaver.setBookCover(any(), any()) }
+  }
+
+  @Test
+  fun cloudBooksGetNoDrawnCoverAndNeverReadRemoteFiles() {
+    val scanner = coverScanner()
+    val book = book("cloud://quark/account/book")
+    runBlocking { scanner.scan(listOf(book)) }
+    coVerify(exactly = 0) { coverExtractor.extractCoverIgnoringResult(any<Uri>(), any<File>()) }
+    // a streamed book shows the ui placeholder instead of a cover drawn from
+    // its name
+    coVerify(exactly = 0) { coverSaver.save(any(), any(), any()) }
+  }
+
+  @Test
+  fun anExistingCoverOfACloudBookIsPreserved() {
+    val cover = File(tmp, "drawn-cover.png").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+    val scanner = coverScanner()
+    val book = book(id = "cloud://quark/account/book", cover = cover)
+
+    runBlocking { scanner.scan(listOf(book)) }
+
+    coVerify(exactly = 0) { coverSaver.clearCover(book.id) }
+  }
+
+  @Test
+  fun aStreamedBookWithoutArtworkGetsNoDrawnCover() {
+    val scanner = coverScanner()
+    val book = remoteBook()
+
+    runBlocking { scanner.scan(listOf(book)) }
+
+    coVerify(exactly = 0) { coverSaver.save(any(), any(), any()) }
+  }
+
+  @Test
+  fun aFolderPictureOfAStreamedBookIsKept() {
+    val cover = File(tmp, "folder-picture.png").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+    val scanner = coverScanner()
+    val book = remoteBook(cover = cover)
+
+    runBlocking { scanner.scan(listOf(book)) }
+
+    // a real picture is artwork, not a drawn placeholder
+    coVerify(exactly = 0) { coverSaver.clearCover(any()) }
+  }
+
+  @Test
+  fun anExistingGeneratedCoverOfAStreamedBookIsPreserved() {
+    val cover = File(tmp, "drawn-remote-cover.png").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+    every { coverSaver.hasGeneratedCover(any()) } returns true
+    val scanner = coverScanner()
+    val book = remoteBook(cover = cover)
+
+    runBlocking { scanner.scan(listOf(book)) }
+
+    coVerify(exactly = 0) { coverSaver.clearCover(book.id) }
+  }
+
+  @Test
+  fun localBooksStillGetADrawnCover() {
+    val scanner = coverScanner()
+    val book = localBook()
+
+    runBlocking { scanner.scan(listOf(book)) }
+
+    coVerify(exactly = 1) { coverSaver.save(book.id, any(), any()) }
+    coVerify(exactly = 1) { coverSaver.markGeneratedCover(book.id) }
   }
 
   private fun remoteBook(cover: File? = null): Book = book(id = "https://nas.local/books/one", cover = cover)
@@ -212,14 +217,6 @@ class CoverScannerTest {
       chapters = chapters,
     )
   }
-
-  // the checker treats the finder's result as must-use; mockk verification
-  // lambdas are Unit-typed, so verification goes through this wrapper
-  @IgnorableReturnValue
-  private suspend fun RemoteCoverFinder.findAndSaveCoverIgnoringResult(
-    book: Book,
-    alreadyApplied: String?,
-  ): RemoteCoverLookup = findAndSaveCover(book, alreadyApplied)
 
   @IgnorableReturnValue
   private suspend fun CoverExtractor.extractCoverIgnoringResult(

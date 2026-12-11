@@ -10,7 +10,10 @@ import voice.core.logging.api.Logger
 import java.io.File
 
 @Inject
-internal class MatroskaCoverExtractor(private val context: Context) {
+internal class MatroskaCoverExtractor(
+  private val context: Context,
+  private val dataSourceFactory: voice.core.webdav.WebDavDataSourceFactory,
+) {
 
   init {
     // force static initialization of MatroskaDocTypes
@@ -30,7 +33,7 @@ internal class MatroskaCoverExtractor(private val context: Context) {
     outputFile: File,
   ): Boolean {
     return try {
-      SafSeekableDataSource(context.contentResolver, input).use { dataSource ->
+      matroskaDataSource(context, input, dataSourceFactory).use { dataSource ->
         val reader = EBMLReader(dataSource)
 
         validateHeader(dataSource, reader)
@@ -69,12 +72,12 @@ internal class MatroskaCoverExtractor(private val context: Context) {
     } catch (e: RuntimeException) {
       // jebml throws undeclared exceptions, so we need to wrap them
       Logger.w(e, "Error extracting cover from Matroska file: $input")
-      return false
+      throw e
     }
   }
 
   private fun processAttachment(
-    dataSource: SafSeekableDataSource,
+    dataSource: SeekableMatroskaDataSource,
     reader: EBMLReader,
     attachedFile: Element,
   ): AttachmentInfo? {

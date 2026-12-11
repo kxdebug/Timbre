@@ -5,11 +5,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.joinAll
@@ -18,6 +15,7 @@ import kotlinx.coroutines.sync.withPermit
 import voice.core.common.PlaybackIoGate
 import voice.core.data.BookId
 import voice.core.data.Chapter
+import voice.core.data.ChapterId
 import voice.core.data.folders.FolderType
 import voice.core.data.isAudioFile
 import voice.core.data.repo.BookContentRepo
@@ -42,6 +40,7 @@ internal class MediaScanner(
     hasRegisteredFolders: Boolean = true,
     analysisSemaphore: Semaphore = Semaphore(1),
     analysisPermits: Int = 1,
+    deactivateMissingBooks: Boolean = true,
   ) {
     // bookshelf model: every registered folder or file is exactly one book,
     // regardless of the (legacy) folder type
@@ -56,7 +55,8 @@ internal class MediaScanner(
       return
     }
 
-    contentRepo.setAllInactiveExcept(files.map { BookId(it.uri) })
+    // A failed source listing is incomplete, not evidence that its books were removed.
+    if (deactivateMissingBooks) contentRepo.setAllInactiveExcept(files.map { BookId(it.uri) })
 
     val probeFile = files.findProbeFile()
     if (probeFile != null) {
@@ -102,13 +102,15 @@ internal class MediaScanner(
       // no longer delays the import of the others. The walk goes
       // through the documents provider as well, so it waits for
       // playback before it takes an io slot.
+      val enumeratedFiles = mutableListOf<CachedDocumentFile>()
       val audioFiles = playbackIoGate.withScannerIoSlot(analysisSemaphore) {
-        bookFile.walk()
+        bookFile.walkInDisplayOrder()
+          .onEach { enumeratedFiles += it }
           .transform { if (it.isAudioFile()) emit(it) }
           .toList()
       }
-      val readError = bookFile.error
-      if (audioFiles.isEmpty() && readError != null) {
+      val readError = enumeratedFiles.firstNotNullOfOrNull { it.error }
+      if (readError != null) {
         // an unreadable folder is not an empty one. Its stored
         // chapters are kept, so the book stays on the shelf (with an
         // error on its card) instead of silently disappearing
@@ -120,8 +122,11 @@ internal class MediaScanner(
         chaptersTotal = audioFiles.size,
       )
       if (audioFiles.isNotEmpty()) {
-        val result = scan(BookEntry(bookFile, audioFiles), analysisSemaphore, analysisPermits)
-        if (result.failedChapters > 0) {
+        if (enumeratedFiles.all { it.error == null }) {
+          val _ = contentRepo.claimLegacyState(bookId, audioFiles.map { ChapterId(it.uri) })
+        }
+        val result = scan(BookEntry(bookFile, audioFiles, listingComplete = readError == null), analysisSemaphore, analysisPermits)
+        if (result.failedChapters > 0 && error == null) {
           error = BookScanError(
             bookId = bookId,
             kind = BookScanError.Kind.AnalysisFailed,
@@ -149,17 +154,21 @@ internal class MediaScanner(
   }
 
   private suspend fun List<CachedDocumentFile>.findProbeFile(): CachedDocumentFile? {
-    return asFlow()
-      // the storage permission bug only exists on the local external storage;
-      // walking a remote book would only cost a network request per folder
-      .filter { it.uri.scheme != "http" && it.uri.scheme != "https" }
-      .flatMapConcat { it.walk() }
-      .transform { child ->
-        if (child.isAudioFile() && child.uri.authority == "com.android.externalstorage.documents") {
-          emit(child)
+    for (root in this) {
+      if (root.uri.scheme in setOf("http", "https", "cloud")) continue
+      val probe = try {
+        root.walk().firstOrNull { child ->
+          child.uri.authority == "com.android.externalstorage.documents" && child.isAudioFile()
         }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Logger.w(e, "Could not enumerate a storage permission probe in $root")
+        null
       }
-      .firstOrNull()
+      if (probe != null) return probe
+    }
+    return null
   }
 
   private suspend fun scan(
@@ -173,6 +182,7 @@ internal class MediaScanner(
       entry.audioFiles,
       analysisSemaphore,
       analysisPermits,
+      preserveFileOrder = true,
     ) { progress ->
       // store every batch so the book shows up in the library and can already
       // be played while its remaining chapters are still being analyzed
@@ -182,7 +192,7 @@ internal class MediaScanner(
       file,
       parseResult.chapters,
       parseResult.firstChapterMetadata,
-      isComplete = true,
+      isComplete = entry.listingComplete,
       failedChapters = parseResult.failedChapters,
     )
     return parseResult
@@ -197,43 +207,32 @@ internal class MediaScanner(
   ) {
     if (chapters.isEmpty()) return
 
-    val content = bookParser.parseAndStore(chapters, file, firstChapterMetadata)
-
+    val _ = bookParser.parseAndStore(chapters, file, firstChapterMetadata)
     val chapterIds = chapters.map { it.id }
-    val currentChapterGone = content.currentChapter !in chapterIds
-    if (!isComplete || failedChapters > 0) {
-      // an incomplete or partially failed chapter list must only ever grow
-      // the book. Otherwise a rescan would permanently drop chapters that
-      // merely failed to analyze (flaky network, corrupt header) and silently
-      // move the stored position. Genuinely deleted files are picked up by the
-      // next fully successful scan instead.
-      if (chapterIds.size <= content.chapters.size || currentChapterGone) {
-        return
+    val _ = contentRepo.update(BookId(file.uri)) { content ->
+      val storedChapterIds = if (!isComplete || failedChapters > 0) {
+        (content.chapters + chapterIds).distinct()
+      } else {
+        chapterIds
       }
-    }
-    // The chapter the user was listening to is no longer part of the book: it
-    // was deleted remotely, or the files were renamed in bulk. Falling back to
-    // the first chapter would throw away the position in a book with hundreds
-    // of episodes, so the chapter at the same index takes over - with a rename
-    // that is the same episode, and the position survives as well.
-    val previousIndex = content.chapters.indexOf(content.currentChapter)
-    val fallbackIndex = previousIndex.coerceIn(0, chapterIds.lastIndex)
-    val currentChapter = if (currentChapterGone) chapterIds[fallbackIndex] else content.currentChapter
-    val updated = content.copy(
-      chapters = chapterIds,
-      currentChapter = currentChapter,
-      positionInChapter = content.positionInChapter,
-      isActive = true,
-    )
-    if (content != updated) {
-      validateIntegrity(updated, chapters)
-      contentRepo.put(updated)
+      val currentChapterGone = content.currentChapter !in storedChapterIds
+      val previousIndex = content.chapters.indexOf(content.currentChapter)
+      val fallbackIndex = previousIndex.coerceIn(0, storedChapterIds.lastIndex)
+      val currentChapter = if (currentChapterGone) storedChapterIds[fallbackIndex] else content.currentChapter
+      val updated = content.copy(
+        chapters = storedChapterIds,
+        currentChapter = currentChapter,
+        isActive = true,
+      )
+      if (storedChapterIds == chapterIds) validateIntegrity(updated, chapters)
+      updated
     }
   }
 
   private data class BookEntry(
     val bookFile: CachedDocumentFile,
     val audioFiles: List<CachedDocumentFile>,
+    val listingComplete: Boolean,
   )
 }
 

@@ -258,6 +258,7 @@ public class OnlineBookCacheManager(
   public val meteredConfirmation: StateFlow<OnlineCacheConfirmation?> = _meteredConfirmation
 
   init {
+    service.cacheManager = this
     scope.launch {
       for (write in storeWrites) {
         try {
@@ -360,7 +361,15 @@ public class OnlineBookCacheManager(
           forget(job.bookUri)
           continue
         }
-        start(bookRef, job)
+        val available = try {
+          service.isSourceAvailable(bookRef.source)
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          Logger.w(e, "Could not check the source of a pending online cache job")
+          false
+        }
+        if (available) start(bookRef, job)
       }
     }
   }
@@ -399,14 +408,9 @@ public class OnlineBookCacheManager(
     generations[bookId.value] = generation
     val job = jobs[bookId.value]
     job?.cancel()
-    // a cancelled download leaves the read loop at once, but a call still
-    // waiting for the response headers only aborts when its socket times out.
-    // Waiting for that would freeze the clear button for up to a minute, so
-    // the wait is bounded - a download that outlives it sees a stale
-    // generation and discards its file instead of publishing it into the
-    // directory that was just deleted.
+    // Source resolution may ignore cancellation; its generation can no longer publish.
     val _ = withTimeoutOrNull(CLEAR_WAIT_MS) { job?.join() }
-    forget(bookId.value)
+    forgetAndAwait(bookId.value)
     return withContext(dispatcherProvider.io) {
       val cleared = fileCache.clearBook(bookRef.source, bookRef.bookId)
       _states.update { it - bookId.value }
@@ -561,8 +565,10 @@ public class OnlineBookCacheManager(
     val window = chapters.drop(startOffset).take(job.count)
     val marks = MutableList(minOf(window.size, MAX_MARKS)) { OnlineCacheMark.PENDING }
     var done = 0
+    val cachedAtStart = BooleanArray(window.size)
     window.forEachIndexed { index, chapter ->
-      if (fileCache.isCached(chapterRef(bookRef, chapter))) {
+      if (fileCache.retainManually(chapterRef(bookRef, chapter))) {
+        cachedAtStart[index] = true
         done++
         if (index < marks.size) marks[index] = OnlineCacheMark.CACHED
       }
@@ -632,7 +638,14 @@ public class OnlineBookCacheManager(
         coroutineContext.ensureActive()
         if (!isCurrent(bookUri, generation)) return
         val ref = chapterRef(bookRef, chapter)
-        if (fileCache.isCached(ref)) continue
+        if (fileCache.retainManually(ref)) {
+          if (!cachedAtStart[offset]) {
+            done++
+            mark(offset, OnlineCacheMark.CACHED)
+            publish { it.copy(done = done) }
+          }
+          continue
+        }
         if (meteredNetworkChecker.isMetered() && !meteredAllowed) {
           // the network turned metered while caching: the next chapter is a
           // new data volume decision, so ask before it is downloaded
@@ -886,6 +899,20 @@ public class OnlineBookCacheManager(
     storeWrites.trySend {
       jobsStore.updateData { jobs -> jobs.filterNot { it.bookUri == bookUri } }
     }
+  }
+
+  private suspend fun forgetAndAwait(bookUri: String) {
+    val committed = CompletableDeferred<Unit>()
+    storeWrites.send {
+      try {
+        jobsStore.updateData { jobs -> jobs.filterNot { it.bookUri == bookUri } }
+        committed.complete(Unit)
+      } catch (e: Throwable) {
+        committed.completeExceptionally(e)
+        throw e
+      }
+    }
+    committed.await()
   }
 
   /**

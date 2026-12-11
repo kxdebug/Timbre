@@ -1,5 +1,6 @@
 package voice.core.online
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 
@@ -59,11 +60,22 @@ public object OnlineHlsStreams {
   ) {
     if (!isHlsUrl(stream.url)) return
     sessions[chapterUri] = Session(
-      headers = stream.headers,
+      headers = stream.headers.toMap(),
       host = hostOf(stream.url),
       domain = domainOf(stream.url),
     )
     trim()
+  }
+
+  /** Headers for a request issued by this chapter's HLS media source, including other CDN hosts. */
+  public fun headersFor(
+    chapterUri: String,
+    requestUrl: String,
+  ): Map<String, String> {
+    if (requestUrl.toHttpUrlOrNull() == null) return emptyMap()
+    val session = sessions[chapterUri] ?: return emptyMap()
+    session.lastUsedAt = System.nanoTime()
+    return session.headers
   }
 
   /**

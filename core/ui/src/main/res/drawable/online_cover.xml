@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="20dp"
+  android:height="20dp"
+  android:viewportWidth="170"
+  android:viewportHeight="170">
+
+  <path
+    android:fillColor="@color/cover_stream_backdrop"
+    android:pathData="M0,0 170,0 170,170 0,170 Z" />
+
+  <path
+    android:name="cloudLeft"
+    android:fillColor="@color/cover_stream_cloud"
+    android:pathData="M44,92 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0 Z" />
+
+  <path
+    android:name="cloudTop"
+    android:fillColor="@color/cover_stream_cloud"
+    android:pathData="M62,76 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0 Z" />
+
+  <path
+    android:name="cloudRight"
+    android:fillColor="@color/cover_stream_cloud"
+    android:pathData="M93,92 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0 Z" />
+
+  <path
+    android:name="cloudBase"
+    android:fillColor="@color/cover_stream_cloud"
+    android:pathData="M57,88 h70 a12,12 0 0 1 0,24 h-70 a12,12 0 0 1 0,-24 Z" />
+
+  <path
+    android:name="play"
+    android:fillColor="@color/cover_stream_backdrop"
+    android:strokeColor="@color/cover_stream_backdrop"
+    android:strokeWidth="2.4"
+    android:strokeLineJoin="round"
+    android:pathData="M80,80 L80,104 L101,92 Z" />
+
+</vector>

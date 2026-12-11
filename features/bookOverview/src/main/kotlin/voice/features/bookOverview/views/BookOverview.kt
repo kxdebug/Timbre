@@ -14,6 +14,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -49,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -59,21 +61,29 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
+import coil.imageLoader
+import coil.request.ImageRequest
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import voice.core.cloudDrive.CloudDriveIndexedFolder
 import voice.core.common.rootGraphAs
 import voice.core.data.BookId
 import voice.core.ui.AnnouncementDialog
+import voice.core.ui.PLAYER_COVER_DECODE_PX
 import voice.core.ui.PlayButton
 import voice.core.ui.UpdateDialog
 import voice.core.ui.VoiceTheme
 import voice.core.ui.playButtonSharedBoundsModifier
 import voice.features.bookOverview.bottomSheet.BottomSheetContent
 import voice.features.bookOverview.bottomSheet.BottomSheetItem
+import voice.features.bookOverview.collections.ui.ShelfCollectionDialogs
+import voice.features.bookOverview.collections.ui.ShelfCollectionsUi
+import voice.features.bookOverview.collections.ui.ShelfLibraryContent
+import voice.features.bookOverview.collections.ui.rememberShelfCollectionsUi
 import voice.features.bookOverview.deleteBook.DeleteBookDialog
 import voice.features.bookOverview.di.BookOverviewGraph
 import voice.features.bookOverview.discover.DiscoverContent
@@ -84,14 +94,13 @@ import voice.features.bookOverview.overview.BookOverviewCategory
 import voice.features.bookOverview.overview.BookOverviewItemViewState
 import voice.features.bookOverview.overview.BookOverviewLayoutMode
 import voice.features.bookOverview.overview.BookOverviewViewState
+import voice.features.bookOverview.search.BookSearchFilter
 import voice.features.bookOverview.search.BookSearchViewState
 import voice.features.bookOverview.views.topbar.BookOverviewTopBar
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
 import kotlin.uuid.Uuid
 import voice.core.strings.R as StringsR
-import voice.core.strings.R as StringsRParameter
-import voice.core.strings.R as StringsRParameterProvider
 
 @ContributesTo(AppScope::class)
 interface BookOverviewProvider {
@@ -122,6 +131,17 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
     bookOverviewViewModel.attach()
   }
   val viewState = bookOverviewViewModel.state()
+  val collections = if (viewState.showCollections) {
+    rememberShelfCollectionsUi(
+      store = bookGraph.shelfCollectionsStore,
+      cloudMappings = viewState.cloudMappings,
+      localFolderImporter = bookGraph.shelfLocalFolderImporter,
+      onOpenCloud = bookOverviewViewModel::onCloudMappingClick,
+      onRemoveCloud = bookOverviewViewModel::removeCloudMapping,
+    )
+  } else {
+    null
+  }
 
   val scope = rememberCoroutineScope()
 
@@ -134,26 +154,55 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
     },
   )
 
+  // Warm the player's cover decode on the tap, before the transition starts:
+  // the shelf card caches its cover at card size, so without this the player
+  // showed the placeholder while it decoded again.
+  val context = LocalContext.current
+  val imageLoader = context.imageLoader
+  val coverPrefetch: (BookId) -> Unit = { bookId ->
+    viewState.coverOf(bookId)?.let { cover ->
+      imageLoader.enqueue(
+        ImageRequest.Builder(context)
+          .data(cover)
+          .size(PLAYER_COVER_DECODE_PX, PLAYER_COVER_DECODE_PX)
+          .crossfade(false)
+          .build(),
+      )
+    }
+  }
+
   var showBottomSheet by remember { mutableStateOf(false) }
   BookOverview(
     viewState = viewState,
     onSettingsClick = bookOverviewViewModel::onSettingsClick,
-    onBookClick = bookOverviewViewModel::onBookClick,
+    onBookClick = { bookId ->
+      coverPrefetch(bookId)
+      bookOverviewViewModel.onBookClick(bookId)
+    },
     onBookLongClick = { bookId ->
       bottomSheetViewModel.bookSelected(bookId)
       showBottomSheet = true
     },
     onRetryImport = bookOverviewViewModel::retryImport,
-    onBookFolderClick = bookOverviewViewModel::onBookFolderClick,
-    onAddBookClick = bookOverviewViewModel::onAddBookClick,
     onPlayButtonClick = bookOverviewViewModel::playPause,
     onSearchActiveChange = bookOverviewViewModel::onSearchActiveChange,
     onSearchQueryChange = bookOverviewViewModel::onSearchQueryChange,
-    onSearchBookClick = bookOverviewViewModel::onSearchBookClick,
+    onSearchFilterChange = bookOverviewViewModel::onSearchFilterChange,
+    onSearchBookClick = { bookId ->
+      coverPrefetch(bookId)
+      bookOverviewViewModel.onSearchBookClick(bookId)
+    },
+    onSearchCloudFolderClick = bookOverviewViewModel::onSearchCloudFolderClick,
     onClearSearchHistory = bookOverviewViewModel::onClearSearchHistory,
     onPermissionBugCardClick = bookOverviewViewModel::onPermissionBugCardClick,
     onDiscoverHintShow = bookOverviewViewModel::onDiscoverHintShown,
+    onPlayButtonLongClick = bookOverviewViewModel::onPlayButtonLongClick,
+    onPlayButtonLongPressHintDismiss = bookOverviewViewModel::onPlayButtonLongPressHintShown,
+    collections = collections,
   )
+  if (collections != null) {
+    ShelfCollectionDialogs(collections, viewState.books.values, viewState.booksLoaded, viewState.pendingBookIds)
+  }
   val deleteBookViewState = deleteBookViewModel.state.value
   if (deleteBookViewState != null) {
     DeleteBookDialog(
@@ -272,8 +321,6 @@ internal fun BookOverview(
   onBookClick: (BookId) -> Unit,
   onBookLongClick: (BookId) -> Unit,
   onRetryImport: (BookId) -> Unit,
-  onBookFolderClick: () -> Unit,
-  onAddBookClick: () -> Unit,
   onPlayButtonClick: () -> Unit,
   onSearchActiveChange: (Boolean) -> Unit,
   onSearchQueryChange: (String) -> Unit,
@@ -282,50 +329,100 @@ internal fun BookOverview(
   onPermissionBugCardClick: () -> Unit,
   onDiscoverHintShow: () -> Unit,
   modifier: Modifier = Modifier,
+  onSearchFilterChange: (BookSearchFilter, Boolean) -> Unit = { _, _ -> },
+  onPlayButtonLongClick: () -> Unit = {},
+  onPlayButtonLongPressHintDismiss: () -> Unit = {},
+  collections: ShelfCollectionsUi? = null,
+  onSearchCloudFolderClick: (CloudDriveIndexedFolder) -> Unit = {},
 ) {
+  // One-off per app version: the hint sits above the button for five seconds
+  // and is then remembered, so an update explains the new gesture once.
+  var longPressHintVisible by remember { mutableStateOf(false) }
+  // The effect restarts on the view state, so it must read the latest callback
+  // instead of the one captured when it was launched.
+  val onLongPressHintDismiss by rememberUpdatedState(onPlayButtonLongPressHintDismiss)
+  LaunchedEffect(viewState.showPlayButtonLongPressHint) {
+    if (!viewState.showPlayButtonLongPressHint) return@LaunchedEffect
+    longPressHintVisible = true
+    delay(PLAY_BUTTON_HINT_MILLIS)
+    longPressHintVisible = false
+    onLongPressHintDismiss()
+  }
+  val pageCount = if (viewState.discoverPageEnabled) 2 else 1
+  val pagerState = rememberPagerState(pageCount = { pageCount })
+  // Disabling the discover page must return the pager to the shelf.
+  LaunchedEffect(pageCount) {
+    if (pagerState.currentPage >= pageCount) {
+      pagerState.scrollToPage(pageCount - 1)
+    }
+  }
   val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
   Scaffold(
     modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       BookOverviewTopBar(
         viewState = viewState,
-        onBookFolderClick = onBookFolderClick,
         onSettingsClick = onSettingsClick,
         onActiveChange = onSearchActiveChange,
         onQueryChange = onSearchQueryChange,
+        onSearchFilterChange = onSearchFilterChange,
         onSearchBookClick = onSearchBookClick,
+        onSearchCloudFolderClick = onSearchCloudFolderClick,
         onClearSearchHistory = onClearSearchHistory,
       )
     },
     floatingActionButton = {
-      if (viewState.playButtonState != null) {
-        PlayButton(
+      val showShelfAction = shouldShowShelfAction(
+        searchActive = viewState.searchActive,
+        currentPage = pagerState.currentPage,
+        playButtonState = viewState.playButtonState,
+      )
+      if (viewState.playButtonState != null || collections != null) {
+        Column(
           modifier = Modifier.navigationBarsPadding(),
-          playing = viewState.playButtonState == BookOverviewViewState.PlayButtonState.Playing,
-          fabSize = 56.dp,
-          iconSize = 24.dp,
-          onPlayClick = onPlayButtonClick,
-          sharedElementModifier = Modifier.playButtonSharedBoundsModifier(),
-        )
+          horizontalAlignment = Alignment.End,
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          if (longPressHintVisible) {
+            PlayButtonLongPressHint()
+          }
+          Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            // One round action next to play: a new folder on the shelf root, and
+            // "add books" while a folder is open. Nothing here scrolls away.
+            collections?.let { ui ->
+              val openFolder = ui.activeFolder
+              if (openFolder == null) {
+                CreateFolderAction(ui, visible = showShelfAction)
+              } else {
+                AddBooksToFolderAction(ui, openFolder, visible = showShelfAction)
+              }
+            }
+            viewState.playButtonState?.let { playButtonState ->
+              PlayButton(
+                playing = playButtonState == BookOverviewViewState.PlayButtonState.Playing,
+                fabSize = 56.dp,
+                iconSize = 24.dp,
+                onPlayClick = onPlayButtonClick,
+                sharedElementModifier = Modifier.playButtonSharedBoundsModifier(),
+                onLongClick = onPlayButtonLongClick,
+                onLongClickLabel = stringResource(StringsR.string.overview_play_long_press_action),
+              )
+            }
+          }
+        }
       }
     },
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
   ) { contentPadding ->
-    val pageCount = if (viewState.discoverPageEnabled) 2 else 1
-    val pagerState = rememberPagerState(pageCount = { pageCount })
-    // Turning the discover page off while it is the current page must land the
-    // pager back on the shelf instead of an out-of-range page.
-    LaunchedEffect(pageCount) {
-      if (pagerState.currentPage >= pageCount) {
-        pagerState.scrollToPage(pageCount - 1)
-      }
-    }
     val pagerScope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize()) {
       HorizontalPager(
         state = pagerState,
         modifier = Modifier.fillMaxSize(),
-        userScrollEnabled = !viewState.searchActive,
+        userScrollEnabled = !viewState.searchActive && collections?.drag?.dragging != true,
       ) { page ->
         if (page == 0) {
           Box(
@@ -337,38 +434,14 @@ internal fun BookOverview(
               .padding(contentPadding)
               .consumeWindowInsets(contentPadding),
           ) {
-            val shelfEmpty = viewState.books.values.none { it.isNotEmpty() }
-            if (shelfEmpty &&
-              !viewState.showStoragePermissionBugCard &&
-              !viewState.searchActive
-            ) {
-              // a running import is indicated by the progress on the book cards, so
-              // the shelf shouldn't stay blank while the first books are imported
-              EmptyShelf(onAddClick = onAddBookClick)
-            } else {
-              when (viewState.layoutMode) {
-                BookOverviewLayoutMode.List -> {
-                  ListBooks(
-                    books = viewState.books,
-                    onBookClick = onBookClick,
-                    onBookLongClick = onBookLongClick,
-                    onRetryImport = onRetryImport,
-                    showPermissionBugCard = viewState.showStoragePermissionBugCard,
-                    onPermissionBugCardClick = onPermissionBugCardClick,
-                  )
-                }
-                BookOverviewLayoutMode.Grid -> {
-                  GridBooks(
-                    books = viewState.books,
-                    onBookClick = onBookClick,
-                    onBookLongClick = onBookLongClick,
-                    onRetryImport = onRetryImport,
-                    showPermissionBugCard = viewState.showStoragePermissionBugCard,
-                    onPermissionBugCardClick = onPermissionBugCardClick,
-                  )
-                }
-              }
-            }
+            ShelfLibraryContent(
+              viewState = viewState,
+              collections = collections.takeUnless { viewState.searchActive },
+              onBookClick = onBookClick,
+              onBookLongClick = onBookLongClick,
+              onRetryImport = onRetryImport,
+              onPermissionBugCardClick = onPermissionBugCardClick,
+            )
           }
         } else {
           DiscoverContent(
@@ -515,8 +588,6 @@ fun BookOverviewPreview(
       onBookClick = {},
       onBookLongClick = {},
       onRetryImport = {},
-      onBookFolderClick = {},
-      onAddBookClick = {},
       onPlayButtonClick = {},
       onSearchActiveChange = {},
       onSearchQueryChange = {},
@@ -563,7 +634,6 @@ internal class BookOverviewPreviewParameterProvider : PreviewParameterProvider<B
       ),
       layoutMode = BookOverviewLayoutMode.List,
       playButtonState = BookOverviewViewState.PlayButtonState.Paused,
-      showAddBookHint = false,
       showSearchIcon = true,
       isLoading = true,
       searchActive = true,
@@ -572,7 +642,29 @@ internal class BookOverviewPreviewParameterProvider : PreviewParameterProvider<B
         query = "",
       ),
       showStoragePermissionBugCard = false,
-      showFolderPickerIcon = true,
     ),
   )
+}
+
+/** Cover of [bookId] as the shelf card shows it, used to warm the player decode. */
+private fun BookOverviewViewState.coverOf(bookId: BookId): String? =
+  books.values.firstNotNullOfOrNull { group -> group[bookId]?.value?.cover?.takeIf { it.isNotBlank() } }
+
+/** Five seconds is long enough to read one short line, short enough not to nag. */
+private const val PLAY_BUTTON_HINT_MILLIS = 5_000L
+
+/** Points at the play button: its long press opens the player. */
+@Composable
+private fun PlayButtonLongPressHint() {
+  Surface(
+    shape = RoundedCornerShape(percent = 50),
+    color = MaterialTheme.colorScheme.inverseSurface,
+    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+  ) {
+    Text(
+      text = stringResource(StringsR.string.overview_play_long_press_hint),
+      style = MaterialTheme.typography.labelMedium,
+      modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+    )
+  }
 }

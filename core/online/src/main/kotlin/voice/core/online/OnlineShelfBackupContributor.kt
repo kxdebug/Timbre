@@ -1,5 +1,6 @@
 package voice.core.online
 
+import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoSet
@@ -10,9 +11,14 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import voice.core.data.backup.BackupBookSelection
+import voice.core.data.backup.SettingsBackupContributor
+import voice.core.data.backup.SettingsBackupEntry
+import voice.core.data.backup.ShelfBackupBook
 import voice.core.data.backup.ShelfBackupContribution
 import voice.core.data.backup.ShelfBackupContributor
 import voice.core.data.backup.ShelfBackupRestore
+import voice.core.data.backup.ShelfBackupRestoredBook
 import voice.core.logging.api.Logger
 import java.util.Base64
 
@@ -52,6 +58,12 @@ private data class OnlineBackupBook(
   val skipSilence: Boolean = false,
   val playbackSpeed: Float = 1f,
   val gain: Float = 0f,
+  /**
+   * The chapter list at backup time. Without it a source that grew between
+   * backup and restore would hand the restored book its new, longer list.
+   * Empty in backups written before this existed.
+   */
+  val chapters: List<OnlineChapter> = emptyList(),
 )
 
 internal class OnlineShelfBackupContributor(
@@ -66,8 +78,21 @@ internal class OnlineShelfBackupContributor(
 
   override val id: String = "online"
 
-  override suspend fun save(): ShelfBackupContribution {
-    val books = service.shelf().first()
+  override suspend fun save(selection: BackupBookSelection): ShelfBackupContribution {
+    return saveEntries(selection, includeCovers = true)
+  }
+
+  override suspend fun saveWithoutBulkData(
+    selection: BackupBookSelection,
+    bookIds: Set<String>,
+  ): ShelfBackupContribution = saveEntries(selection, includeCovers = false)
+
+  private suspend fun saveEntries(
+    selection: BackupBookSelection,
+    includeCovers: Boolean,
+  ): ShelfBackupContribution {
+    service.playbackCatalog?.flushPositions()
+    val books = service.shelf().first().filter { selection.includes(it.backupId) }.sortedBy { it.backupId }
     val entries = books.map { book ->
       val url = remoteCoverOf(book.cover, book.coverUrl)
       OnlineBackupBook(
@@ -79,8 +104,9 @@ internal class OnlineShelfBackupContributor(
         // goes into the record; the image itself is embedded separately
         cover = url.orEmpty(),
         coverUrl = url,
-        coverImage = encodedCover(book),
+        coverImage = if (includeCovers) encodedCover(book) else null,
         addedAt = book.addedAt,
+        chapters = service.storedChapters(book.key),
         currentChapterId = book.currentChapterId,
         positionInChapter = book.positionMs,
         skipIntro = book.skipIntroMs,
@@ -97,17 +123,66 @@ internal class OnlineShelfBackupContributor(
     )
   }
 
-  override suspend fun restore(payload: JsonElement): ShelfBackupRestore {
+  override suspend fun books(): List<ShelfBackupBook> {
+    // No progress here on purpose: this list is what a backup collects its ids
+    // from, so reading a chapter list per book would cost disk for nothing.
+    return service.shelf().first().map { book ->
+      ShelfBackupBook(id = book.backupId, name = book.title, author = book.author.ifBlank { null })
+    }
+  }
+
+  override fun booksIn(payload: JsonElement): List<ShelfBackupBook> {
+    val entries = try {
+      json.decodeFromJsonElement(ListSerializer(OnlineBackupBook.serializer()), payload)
+    } catch (e: Exception) {
+      throw IllegalArgumentException("The online book section is invalid", e)
+    }
+    return entries.map { entry ->
+      ShelfBackupBook(
+        id = entry.backupId,
+        name = entry.title,
+        author = entry.author.ifBlank { null },
+        // the list the backup carried, so a restore that cannot run still
+        // tells the user which episode the book was left on
+        chapterLabel = chapterLabelOf(entry.chapters, entry.currentChapterId),
+        chapterCount = entry.chapters.size.takeIf { it > 0 },
+      )
+    }
+  }
+
+  /** The title of [chapterId] in [chapters], null when the list does not hold it. */
+  private fun chapterLabelOf(
+    chapters: List<OnlineChapter>,
+    chapterId: String,
+  ): String? {
+    if (chapterId.isBlank()) return null
+    return chapters.firstOrNull { it.id == chapterId }?.title?.takeIf { it.isNotBlank() }
+  }
+
+  override suspend fun restore(
+    payload: JsonElement,
+    selection: BackupBookSelection,
+  ): ShelfBackupRestore {
     val entries = try {
       json.decodeFromJsonElement(ListSerializer(OnlineBackupBook.serializer()), payload)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
       Logger.w(e, "Could not read the online section of the backup")
-      return ShelfBackupRestore(restored = 0, total = 0, countsAsBook = true)
+      return ShelfBackupRestore(restored = 0, total = 0, countsAsBook = true, warnings = listOf(id))
     }
+    val chosen = entries.filter { selection.includes(it.backupId) }.distinctBy { it.backupId }
     var restored = 0
-    for (entry in entries) {
+    val warnings = mutableListOf<String>()
+    val restoredBookIdMapping = mutableMapOf<String, String>()
+    val restoredBooks = mutableListOf<ShelfBackupRestoredBook>()
+    for (entry in chosen) {
+      if (entry.source.isBlank() || entry.bookId.isBlank() || !entry.playbackSpeed.isFinite() ||
+        entry.playbackSpeed <= 0 || !entry.gain.isFinite()
+      ) {
+        warnings += entry.title
+        continue
+      }
       val book = OnlineBook(
         source = entry.source,
         bookId = entry.bookId,
@@ -117,23 +192,61 @@ internal class OnlineShelfBackupContributor(
         coverUrl = remoteCoverOf(entry.cover, entry.coverUrl),
         addedAt = entry.addedAt,
         currentChapterId = entry.currentChapterId,
-        positionMs = entry.positionInChapter,
-        skipIntroMs = entry.skipIntro,
-        skipOutroMs = entry.skipOutro,
+        positionMs = entry.positionInChapter.coerceAtLeast(0L),
+        skipIntroMs = entry.skipIntro.coerceAtLeast(0L),
+        skipOutroMs = entry.skipOutro.coerceAtLeast(0L),
         skipSilence = entry.skipSilence,
         playbackSpeed = entry.playbackSpeed,
         gain = entry.gain,
       )
       try {
+        val chapterLabel = restoredChapterLabel(entry)
+        // the list goes down first so the assembled book - rebuilt after
+        // restoreShelfEntry resets the session - reads the restored version
+        service.restoreStoredChapters("${entry.source}::${entry.bookId}", entry.chapters)
         service.restoreShelfEntry(book)
         restored++
+        restoredBookIdMapping[entry.backupId] = entry.backupId
+        restoredBooks += ShelfBackupRestoredBook(
+          backupId = entry.backupId,
+          bookId = entry.backupId,
+          name = book.title,
+          chapterLabel = chapterLabel,
+        )
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
+        warnings += book.title
         Logger.w(e, "Could not restore the online book ${book.key}")
       }
     }
-    return ShelfBackupRestore(restored = restored, total = entries.size, countsAsBook = true)
+    return ShelfBackupRestore(
+      restored = restored,
+      total = chosen.size,
+      countsAsBook = true,
+      warnings = warnings,
+      restoredBookIdMapping = restoredBookIdMapping,
+      restoredBooks = restoredBooks,
+    )
+  }
+
+  /**
+   * The chapter the restored position points at, named the way the source names it.
+   *
+   * The backed-up chapter list is the one the book had when it was saved, so it
+   * is preferred over whatever this device cached. A backup written before the
+   * list travelled with it falls back to the stored list.
+   */
+  private suspend fun restoredChapterLabel(entry: OnlineBackupBook): String? {
+    val chapters = try {
+      entry.chapters.ifEmpty { service.storedChapters("${entry.source}::${entry.bookId}") }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Logger.w(e, "Could not read the restored chapter label of ${entry.source}::${entry.bookId}")
+      emptyList()
+    }
+    return chapterLabelOf(chapters, entry.currentChapterId)
   }
 
   /**
@@ -162,6 +275,7 @@ internal class OnlineShelfBackupContributor(
   private suspend fun restoredCover(entry: OnlineBackupBook): String {
     val remote = remoteCoverOf(entry.cover, entry.coverUrl).orEmpty()
     val image = entry.coverImage ?: return remote
+    if (image.length > MAX_COVER_BYTES * 4 / 3 + 4) return remote
     val bytes = runCatching { Base64.getDecoder().decode(image) }
       .onFailure { Logger.w(it, "Could not decode the cover of ${entry.source}::${entry.bookId}") }
       .getOrNull()
@@ -188,6 +302,13 @@ internal class OnlineShelfBackupContributor(
   }
 }
 
+/** The id a backup selection uses for an online book: the uri its bookmarks carry as book id. */
+private val OnlineBook.backupId: String
+  get() = OnlineUri.buildBookUri(source, bookId)
+
+private val OnlineBackupBook.backupId: String
+  get() = OnlineUri.buildBookUri(source, bookId)
+
 @ContributesTo(AppScope::class)
 public interface OnlineBackupGraph {
 
@@ -198,5 +319,21 @@ public interface OnlineBackupGraph {
     coverStore: OnlineCoverStore,
   ): ShelfBackupContributor {
     return OnlineShelfBackupContributor(service, coverStore)
+  }
+
+  /** The online prefetch options travel with the app settings; the source credentials never do. */
+  @Provides
+  @IntoSet
+  public fun onlineSettingsBackupContributor(
+    @OnlinePreloadSettingsStore preloadSettings: DataStore<OnlinePreloadSettings>,
+  ): ShelfBackupContributor {
+    return SettingsBackupContributor(
+      id = "onlineSettings",
+      entries = listOf(
+        SettingsBackupEntry("preload", preloadSettings, OnlinePreloadSettings.serializer()) {
+          it == OnlinePreloadSettings.coerce(it)
+        },
+      ),
+    )
   }
 }

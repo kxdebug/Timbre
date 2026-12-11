@@ -46,7 +46,7 @@ private const val CREATE_TABLE = """
 public class Migration35to36 : IncrementalMigration(35) {
 
   override fun migrate(db: SupportSQLiteDatabase) {
-    val entries = db.query(TABLE_NAME)
+    val entries = db.query("SELECT * FROM $TABLE_NAME")
       .mapRows {
         Holder(
           getLong(ID),

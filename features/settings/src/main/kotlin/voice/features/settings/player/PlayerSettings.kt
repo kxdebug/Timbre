@@ -25,7 +25,6 @@ import voice.core.common.rootGraphAs
 import voice.core.online.OnlinePreloadSettings
 import voice.core.ui.formatByteSize
 import voice.core.ui.icons.VoiceIcons
-import voice.features.settings.views.AutoRefreshWifiRow
 import voice.features.settings.views.AutoRewindAmountDialog
 import voice.features.settings.views.AutoRewindRow
 import voice.features.settings.views.OnlinePreloadCacheLimitRow
@@ -164,13 +163,6 @@ private fun PlayerSettings(
         BtSkipChapterRow(
           checked = viewState.btSkipToChapter,
           onCheckedChange = viewModel::setBtSkipToChapter,
-        )
-      }
-
-      item {
-        AutoRefreshWifiRow(
-          checked = viewState.autoRefreshWifi,
-          onCheckedChange = viewModel::setAutoRefreshWifi,
         )
       }
 

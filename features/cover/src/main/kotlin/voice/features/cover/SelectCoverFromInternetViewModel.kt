@@ -48,21 +48,19 @@ class SelectCoverFromInternetViewModel(
         author = content?.author ?: "",
       )
     }
-    bookNameWithAuthor ?: return ViewState.Loading("")
+    val loaded = bookNameWithAuthor ?: return ViewState.Loading("")
 
-    var query: String by remember(bookNameWithAuthor) {
-      val query = bookNameWithAuthor?.let { bookNameWithAuthor ->
-        if (bookNameWithAuthor.author == null) {
-          context.getString(StringsR.string.cover_search_query_without_author, bookNameWithAuthor.bookName)
-        } else {
-          context.getString(
-            StringsR.string.cover_search_query_with_author,
-            bookNameWithAuthor.bookName,
-            bookNameWithAuthor.author,
-          )
-        }
+    var query: String by remember(loaded) {
+      val query = if (loaded.author.isEmpty()) {
+        context.getString(StringsR.string.cover_search_query_without_author, loaded.bookName)
+      } else {
+        context.getString(
+          StringsR.string.cover_search_query_with_author,
+          loaded.bookName,
+          loaded.author,
+        )
       }
-      mutableStateOf(query ?: "")
+      mutableStateOf(query)
     }
 
     val items = remember(query) {
@@ -136,6 +134,6 @@ class SelectCoverFromInternetViewModel(
 
   private data class BookNameWithAuthor(
     val bookName: String,
-    val author: String?,
+    val author: String,
   )
 }

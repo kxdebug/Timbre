@@ -174,7 +174,7 @@ class BookmarkViewModel(
 
   fun addBookmark(name: String) {
     scope.launch {
-      val book = currentBookResolver.book(bookId) ?: return@launch
+      val book = currentBookResolver.bookAtPlaybackPosition(bookId) ?: return@launch
       val newBookmark = bookmarkRepo.addBookmarkAtBookPosition(
         book = book,
         title = name,

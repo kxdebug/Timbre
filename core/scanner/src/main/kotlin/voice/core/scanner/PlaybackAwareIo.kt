@@ -3,7 +3,6 @@ package voice.core.scanner
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 import voice.core.common.PlaybackIoGate
 
 /**
@@ -28,13 +27,17 @@ internal suspend fun <T> PlaybackIoGate.withScannerIoSlot(
   // a part of their permits can leave the pool split between them, and neither
   // ever gets the rest. Releases never take this lock, so a waiter cannot be
   // held up by a holder that is only waiting to finish.
-  acquireLock.withLock {
-    repeat(permits) { semaphore.acquire() }
-  }
+  var acquiredPermits = 0
   try {
+    acquireLock.withLock {
+      repeat(permits) {
+        semaphore.acquire()
+        acquiredPermits++
+      }
+    }
     block()
   } finally {
-    repeat(permits) { semaphore.release() }
+    repeat(acquiredPermits) { semaphore.release() }
   }
 }
 

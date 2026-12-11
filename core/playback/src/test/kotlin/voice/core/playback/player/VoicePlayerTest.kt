@@ -13,8 +13,12 @@ import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -52,6 +56,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
@@ -111,9 +116,12 @@ class VoicePlayerTest {
     coEvery { get(bookId) } answers { currentBook }
     coEvery { updateBook(any(), any()) } just Runs
   }
+  private val sessionResets = MutableSharedFlow<String>(extraBufferCapacity = 1)
   private val onlinePlaybackCatalog = mockk<OnlinePlaybackCatalog> {
+    every { sessionResets } returns this@VoicePlayerTest.sessionResets
     coEvery { book(any()) } returns null
     every { isOnlineBookId(any()) } returns false
+    every { acknowledgeSessionReset(any()) } just Runs
     coEvery { onlineCover(any()) } returns null
   }
   private val onlineChapterPrefetcher = mockk<OnlineChapterPrefetcher> {
@@ -132,7 +140,7 @@ class VoicePlayerTest {
       every { data } returns flowOf(false)
     },
     autoRewindAmountStore = autoRewindAmountStore,
-    scope = scope,
+    scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher()),
     mediaItemProvider = mediaItemProvider,
     onlinePlaybackCatalog = onlinePlaybackCatalog,
     onlineChapterPrefetcher = onlineChapterPrefetcher,
@@ -445,6 +453,28 @@ class VoicePlayerTest {
     // playlist is installed before awaitReady / seeks — otherwise
     // runUntilPlaybackState waits forever on an empty player.
     advanceUntilIdle()
+  }
+
+  @Test
+  fun `a session reset drops the stale playlist of the restored online book`() = scope.runTest {
+    setMediaItems(
+      listOf(
+        chapter(
+          ChapterMark(startMs = 0, endMs = 11_999, name = null),
+        ),
+      ),
+    )
+    player.prepare()
+    awaitReady()
+    every { onlinePlaybackCatalog.isOnlineBookId(bookId) } returns true
+    every { onlinePlaybackCatalog.keyOf(bookId) } returns "A::42"
+
+    sessionResets.emit("A::42")
+    // the player collector owns an independent scheduler, so the ack is the
+    // deterministic point at which stop + clearMediaItems have both run
+    verify(timeout = 1_000) { onlinePlaybackCatalog.acknowledgeSessionReset("A::42") }
+    assertEquals(0, player.mediaItemCount)
+    assertNull(player.currentMediaItem)
   }
 
   @Test

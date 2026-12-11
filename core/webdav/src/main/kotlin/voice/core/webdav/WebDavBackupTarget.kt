@@ -14,6 +14,8 @@ public data class WebDavBackupTarget(
   val folderUrl: String? = null,
   /** Label of the last backup that was written, offered again next time. */
   val label: String? = null,
+  /** Random id of this app install, written into every backup, see [WebDavBackup.deviceId]. */
+  val deviceId: String? = null,
 ) {
 
   /** True once a folder was picked on a server. */

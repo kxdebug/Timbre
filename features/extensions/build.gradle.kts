@@ -11,5 +11,7 @@ dependencies {
   implementation(projects.core.strings)
   implementation(projects.core.extension)
   implementation(projects.core.extensionEngine)
+  implementation(projects.core.podcast)
+  implementation(libs.datastore)
   implementation(projects.navigation)
 }

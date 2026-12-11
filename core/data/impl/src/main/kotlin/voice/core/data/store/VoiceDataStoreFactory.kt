@@ -4,11 +4,13 @@ import android.app.Application
 import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import dev.zacsweers.metro.Inject
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import java.io.File
+import kotlin.uuid.Uuid
 
 @Inject
 internal class VoiceDataStoreFactory(
@@ -22,7 +24,14 @@ internal class VoiceDataStoreFactory(
     fileName: String,
     migrations: List<DataMigration<T>> = emptyList(),
   ): DataStore<T> {
+    val file = File(context.applicationContext.filesDir, "datastore/$fileName")
     return DataStoreFactory.create(
+      corruptionHandler = ReplaceFileCorruptionHandler {
+        if (file.exists()) {
+          val _ = file.copyTo(File(file.parentFile, "${file.name}.corrupt-${Uuid.random()}"))
+        }
+        defaultValue
+      },
       migrations = migrations,
       serializer = KotlinxDataStoreSerializer(
         defaultValue = defaultValue,
@@ -30,7 +39,7 @@ internal class VoiceDataStoreFactory(
         serializer = serializer,
       ),
     ) {
-      File(context.applicationContext.filesDir, "datastore/$fileName")
+      file
     }
   }
 

@@ -1,8 +1,5 @@
 package voice.core.scanner
 
-import android.app.Application
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.SystemClock
 import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.AppScope
@@ -13,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,9 +24,9 @@ import voice.core.data.folders.FolderType
 import voice.core.data.folders.RemoteBookSources
 import voice.core.data.repo.BookRepository
 import voice.core.data.store.AnalysisParallelismStore
-import voice.core.data.store.WebDavAutoRefreshWifiStore
 import voice.core.documentfile.CachedDocumentFile
 import voice.core.logging.api.Logger
+import voice.core.webdav.WebDavLibrary
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.measureTime
 
@@ -42,10 +40,9 @@ internal constructor(
   private val coverScanner: CoverScanner,
   private val bookRepo: BookRepository,
   private val scanProgressReporter: ScanProgressReporter,
-  @WebDavAutoRefreshWifiStore private val autoRefreshWifiStore: DataStore<Boolean>,
   @AnalysisParallelismStore private val analysisParallelismStore: DataStore<Int>,
   @MediaAnalysisSemaphore private val analysisSemaphore: Semaphore,
-  private val application: Application,
+  private val webDavLibrary: WebDavLibrary,
 ) {
 
   public val scannerActive: Flow<Boolean>
@@ -73,27 +70,30 @@ internal constructor(
 
   private var lastScanCompletedAt: Long? = null
 
-  /** Starts the app-start refresh when the network policy allows it. */
+  /** Starts the app-start refresh of local folders. */
   public fun automaticScan() {
     scope.launch {
-      // The first shelf composition assembles every book, which reads the
+      try {
+        webDavLibrary.recoverPendingMigrations()
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Logger.w(e, "Could not recover pending WebDAV migrations")
+        return@launch
+      }
+      // The first shelf composition assembles local books, which reads the
       // content table and then every chapter row. The scan does the same
       // warm-up, but only after its own start-up delay - by then the first
       // frame has already paid for both queries. Starting it here overlaps
       // the read with the activity/DI start-up instead.
       warmUpLibraryCaches()
-      val wifiOnly = autoRefreshWifiStore.data.first()
-      if (!wifiOnly || isWifiConnected()) {
-        scan()
-      } else {
-        Logger.i("Skipping automatic library refresh because Wi-Fi is unavailable")
-      }
+      scan()
     }
   }
 
   private suspend fun warmUpLibraryCaches() {
     try {
-      val books = bookRepo.all()
+      val books = bookRepo.localBooks()
       Logger.i("warmed up the book cache with ${books.size} books before the first frame")
     } catch (e: CancellationException) {
       throw e
@@ -140,109 +140,118 @@ internal constructor(
       scanProgressReporter.beginScan()
 
       try {
-        // load the books and their chapters into the caches while we are in the
-        // background. Playback reads them on the main thread, where a cold
-        // cache of a big library would block for a noticeable time.
-        measureTime {
-          try {
-            val books = bookRepo.all()
-            Logger.i("warmed up the book cache with ${books.size} books")
-          } catch (e: CancellationException) {
-            throw e
-          } catch (e: Exception) {
-            Logger.w(e, "Could not warm up the book cache")
-          }
-        }.also {
-          Logger.i("warming up the book cache took $it")
-        }
-        // covers must not wait for the import: the shelf should show the real
-        // folder picture while chapters are still being parsed. The order is
-        // deterministic: 1. books already in the library get their covers
-        // BEFORE any audio work starts. 2. the import runs, and while it
-        // parses, a cover pass repeats every few seconds - the import stores
-        // a book's row as soon as its first chapter batch lands, so a newly
-        // imported book is covered within moments of appearing, never last.
-        // 3. one final pass after the import catches the last finishers; an
-        // already applied picture is skipped by its marker.
-        coverScanner.scan(bookRepo.all())
-        measureTime {
-          audiobookFolders.migrateLegacyFolders()
-          val localFolders: Map<FolderType, List<CachedDocumentFile>> = audiobookFolders.all()
-            .first()
-            .mapValues { (_, documentFilesWithUri) ->
-              documentFilesWithUri.map { it.documentFile }
+        webDavLibrary.withStableLibrary {
+          coroutineScope {
+            // load the books and their chapters into the caches while we are in the
+            // background. Playback reads them on the main thread, where a cold
+            // cache of a big library would block for a noticeable time.
+            measureTime {
+              try {
+                val books = bookRepo.localBooks()
+                Logger.i("warmed up the book cache with ${books.size} books")
+              } catch (e: CancellationException) {
+                throw e
+              } catch (e: Exception) {
+                Logger.w(e, "Could not warm up the book cache")
+              }
+            }.also {
+              Logger.i("warming up the book cache took $it")
             }
-          // remote books (e.g. webdav) join the scan so they stay active and
-          // are (re)scanned alongside the local ones. A broken remote source
-          // must not take the whole scan (and with it the local books) down.
-          val remoteBooks = try {
-            remoteBookSources.books().first().map { it.documentFile }
-          } catch (e: CancellationException) {
-            throw e
-          } catch (e: Exception) {
-            Logger.w(e, "Could not load the remote book sources")
-            emptyList()
+            // covers must not wait for the import: the shelf should show the real
+            // folder picture while chapters are still being parsed. The order is
+            // deterministic: 1. books already in the library get their covers
+            // BEFORE any audio work starts. 2. the import runs, and while it
+            // parses, a cover pass repeats every few seconds - the import stores
+            // a book's row as soon as its first chapter batch lands, so a newly
+            // imported book is covered within moments of appearing, never last.
+            // 3. one final pass after the import catches the last finishers; an
+            // already applied picture is skipped by its marker.
+            coverScanner.scan(bookRepo.localBooks())
+            measureTime {
+              audiobookFolders.migrateLegacyFolders()
+              val localSnapshot = audiobookFolders.snapshot().first()
+              val localFolders = localSnapshot.folders.mapValues { (_, documentFilesWithUri) ->
+                documentFilesWithUri.map { it.documentFile }
+              }
+              val scanFolders = resolveScanFolders(localFolders, remoteBookSources)
+              val hasRegisteredFolders = localSnapshot.registeredUris.values.any { it.isNotEmpty() }
+              // the user's import parallelism decides how many permits one chapter
+              // analysis takes out of the shared analysis semaphore; reading it per
+              // scan keeps a changed setting effective from the next import on
+              val analysisPermits =
+                analysisPermitsFor(analysisParallelismStore.data.first())
+              val importJob = launch {
+                scanner.scan(
+                  folders = scanFolders.folders,
+                  hasRegisteredFolders = hasRegisteredFolders,
+                  deactivateMissingBooks = localSnapshot.isComplete && scanFolders.deactivateMissingBooks,
+                  analysisSemaphore = analysisSemaphore,
+                  analysisPermits = analysisPermits,
+                )
+              }
+              while (importJob.isActive) {
+                coverScanner.scan(bookRepo.localBooks())
+                delay(COVER_LOOKUP_POLL_MILLIS)
+              }
+              importJob.join()
+            }.also {
+              Logger.i("scan took $it")
+            }
+            // determinate chapter progress is done; the cover lookup has no
+            // progress so the cards show their normal look while it runs
+            scanProgressReporter.finish()
+            coverScanner.scan(bookRepo.localBooks())
           }
-          val folders: Map<FolderType, List<CachedDocumentFile>> = if (remoteBooks.isEmpty()) {
-            localFolders
-          } else {
-            localFolders + (
-              FolderType.SingleFolder to
-                (localFolders[FolderType.SingleFolder].orEmpty() + remoteBooks)
-              )
-          }
-          // registrations (datastore) can outlive their accessibility
-          // (persisted uri permissions): an empty listing with registered
-          // folders must not deactivate the whole library, so the scanner is
-          // told and skips the deactivation instead.
-          val hasRegisteredFolders = audiobookFolders.hasAnyFolders()
-          // the user's import parallelism decides how many permits one chapter
-          // analysis takes out of the shared analysis semaphore; reading it per
-          // scan keeps a changed setting effective from the next import on
-          val analysisPermits =
-            analysisPermitsFor(analysisParallelismStore.data.first())
-          val importJob = launch {
-            scanner.scan(
-              folders = folders,
-              hasRegisteredFolders = hasRegisteredFolders,
-              analysisSemaphore = analysisSemaphore,
-              analysisPermits = analysisPermits,
-            )
-          }
-          while (importJob.isActive) {
-            coverScanner.scan(bookRepo.all())
-            delay(COVER_LOOKUP_POLL_MILLIS)
-          }
-          importJob.join()
-        }.also {
-          Logger.i("scan took $it")
         }
-        // determinate chapter progress is done; the cover lookup has no
-        // progress so the cards show their normal look while it runs
-        scanProgressReporter.finish()
-        coverScanner.scan(bookRepo.all())
+        if (scanGeneration.get() == generation) {
+          lastScanCompletedAt = SystemClock.elapsedRealtime()
+        }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Logger.w(e, "Could not complete the library scan")
       } finally {
         if (scanGeneration.get() == generation) {
           scanProgressReporter.finish()
           scannerActive.value = false
-          lastScanCompletedAt = SystemClock.elapsedRealtime()
         }
       }
     }
-  }
-
-  private fun isWifiConnected(): Boolean {
-    val connectivityManager = application.getSystemService(ConnectivityManager::class.java)
-      ?: return false
-    val network = connectivityManager.activeNetwork ?: return false
-    val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
-    return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
   }
 
   private fun skippedRecently(): Boolean {
     val lastScanCompletedAt = lastScanCompletedAt ?: return false
     return SystemClock.elapsedRealtime() - lastScanCompletedAt < MIN_SCAN_INTERVAL_MS
   }
+}
+
+internal data class ScanFolders(
+  val folders: Map<FolderType, List<CachedDocumentFile>>,
+  val deactivateMissingBooks: Boolean,
+)
+
+internal suspend fun resolveScanFolders(
+  localFolders: Map<FolderType, List<CachedDocumentFile>>,
+  remoteBookSources: RemoteBookSources,
+): ScanFolders {
+  val remoteBooks = try {
+    remoteBookSources.books().first().map { it.documentFile }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (e: Exception) {
+    Logger.w(e, "Could not load the remote book sources; preserving existing books")
+    // Keep scanning local files, but an incomplete snapshot cannot prove deletion.
+    return ScanFolders(localFolders, deactivateMissingBooks = false)
+  }
+  val folders = if (remoteBooks.isEmpty()) {
+    localFolders
+  } else {
+    localFolders + (
+      FolderType.SingleFolder to
+        (localFolders[FolderType.SingleFolder].orEmpty() + remoteBooks)
+      )
+  }
+  return ScanFolders(folders, deactivateMissingBooks = true)
 }
 
 private const val MIN_SCAN_INTERVAL_MS = 10 * 60 * 1000L

@@ -18,19 +18,32 @@ internal data class RealCachedDocumentFile(
   @Volatile
   private var contentResolved = false
 
+  @Volatile
+  override var error: Throwable? = null
+    private set
+
   private suspend fun content(): FileContents? {
     if (!contentResolved) {
-      content = preFilledContent ?: FileContents.query(context, uri)
-      contentResolved = true
+      try {
+        content = preFilledContent ?: FileContents.query(context, uri)
+        contentResolved = true
+        error = null
+      } catch (e: Exception) {
+        error = e
+        throw e
+      }
     }
     return content
   }
 
   override suspend fun children(): List<CachedDocumentFile> {
-    return if (isDirectory()) {
-      parseContents(uri, context)
-    } else {
-      emptyList()
+    return try {
+      val children = if (isDirectory()) parseContents(uri, context) else emptyList()
+      error = null
+      children
+    } catch (e: Exception) {
+      error = e
+      throw e
     }
   }
 

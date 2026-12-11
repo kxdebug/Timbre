@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import voice.core.data.Book
 import voice.core.data.BookContent
 import voice.core.data.BookId
@@ -90,12 +93,23 @@ public class OnlinePlaybackCatalog(
 ) {
 
   private val stateLock = Any()
+  private val positionWriteMutex = Mutex()
 
   /** Chapter the user tapped in the search dialog, keyed by [OnlineBookRef.key]. */
   private val pendingStarts = mutableMapOf<String, String>()
 
   /** Last known playback position per book key, so re-assembly resumes. */
   private val positions = mutableMapOf<String, OnlinePosition>()
+
+  /** Invalidates position writes queued before a restore, removal or explicit start. */
+  private val positionEpochs = mutableMapOf<String, Long>()
+
+  /**
+   * Books whose old player session is still being torn down after a restore.
+   * The player keeps reporting its pre-restore chapter until it processes the
+   * reset, so those writes must not overwrite the just-restored position.
+   */
+  private val positionWriteBlocked = mutableSetOf<String>()
 
   /**
    * The position that was last written to the shelf store, keyed by book key.
@@ -185,6 +199,17 @@ public class OnlinePlaybackCatalog(
    */
   private val measuredDurations = ConcurrentHashMap<String, Long>()
 
+  /**
+   * Last shelf representation built per online book. Every shelf emission used
+   * to rebuild all online books, re-encoding every chapter id: a 1600 chapter
+   * book turned leaving the player into a several hundred millisecond main
+   * thread stall. Entries are dropped as soon as the record or its chapter
+   * list changes.
+   */
+  private val localBookCache = object : LinkedHashMap<String, LocalBookEntry>(16, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, LocalBookEntry>): Boolean = size > LOCAL_BOOK_CACHE_SIZE
+  }
+
   private val _playbackErrors = MutableSharedFlow<OnlinePlaybackError>(extraBufferCapacity = 1)
 
   /** Playback resolution failures, deduplicated, for the UI to surface. */
@@ -192,6 +217,69 @@ public class OnlinePlaybackCatalog(
 
   private var lastErrorKey: String? = null
   private var lastErrorAt = 0L
+
+  init {
+    service.playbackCatalog = this
+  }
+
+  internal suspend fun withPositionWriteLock(update: suspend () -> Unit) {
+    positionWriteMutex.withLock { update() }
+  }
+
+  /**
+   * Keys whose playback session was just reset (a restore or a shelf removal
+   * rewrote the book underneath the player). The player listens and drops its
+   * stale playlist, so the next open reassembles from the restored data
+   * instead of showing what was assembled before.
+   */
+  private val _sessionResets = MutableSharedFlow<String>(extraBufferCapacity = 8)
+  public val sessionResets: SharedFlow<String> = _sessionResets
+
+  internal fun invalidateAllChapters() {
+    assembledBooks.clear()
+    pendingBooks.replaceAll { _, book -> book.copy(chapters = emptyList()) }
+  }
+
+  internal fun invalidateChapters(source: String, bookId: String) {
+    val key = OnlineBookRef(source, bookId).key
+    assembledBooks.remove(key)
+    pendingBooks[key]?.let { pending -> pendingBooks[key] = pending.copy(chapters = emptyList()) }
+  }
+
+  internal suspend fun resetSessionPosition(key: String) {
+    val playerListening = _sessionResets.subscriptionCount.value > 0
+    synchronized(stateLock) {
+      positionEpochs[key] = (positionEpochs[key] ?: 0L) + 1L
+      if (playerListening) positionWriteBlocked += key
+      pendingStarts.remove(key)
+      positions.remove(key)
+      persistedPositions.remove(key)
+      lastPositionPersistAt.remove(key)
+      localBookCache.remove(key)
+    }
+    pendingBooks.remove(key)
+    assembledBooks.remove(key)
+    _settingsVersion.update { it + 1 }
+    // suspend rather than tryEmit: restoring many online books at once must
+    // not drop a key behind the bounded replay buffer, because its stale
+    // playlist would then survive the restore unnoticed
+    _sessionResets.emit(key)
+  }
+
+  /**
+   * Called by the player after it dropped the stale playlist of a reset book.
+   * Until then every position report belongs to the pre-restore session.
+   */
+  public fun acknowledgeSessionReset(key: String) {
+    synchronized(stateLock) {
+      positionWriteBlocked.remove(key)
+    }
+  }
+
+  /** The catalog key a playback [bookId] addresses, or null when it is not online. */
+  public fun keyOf(bookId: BookId): String? {
+    return OnlineUri.parseBookUri(bookId.value)?.key
+  }
 
   /** True when [bookId] addresses a book of the online source. */
   public fun isOnlineBookId(bookId: BookId): Boolean {
@@ -292,8 +380,9 @@ public class OnlinePlaybackCatalog(
   public suspend fun refreshChapters(bookId: BookId): OnlineChapterRefreshResult {
     val bookRef = OnlineUri.parseBookUri(bookId.value)
       ?: return OnlineChapterRefreshResult.Failed(null)
-    val shelf = runCatching { service.shelfBook(bookRef.key) }.getOrNull()
-      ?: return OnlineChapterRefreshResult.Failed(null)
+    if (runCatching { service.shelfBook(bookRef.key) }.getOrNull() == null) {
+      return OnlineChapterRefreshResult.Failed(null)
+    }
     val fresh = try {
       service.refreshChapters(bookRef.source, bookRef.bookId)
     } catch (e: CancellationException) {
@@ -302,14 +391,31 @@ public class OnlinePlaybackCatalog(
       Logger.w("Online chapter refresh failed for ${bookRef.key}: $e")
       return OnlineChapterRefreshResult.Failed(e.message)
     }
+    return applyRefreshedChapters(bookRef, fresh)
+  }
+
+  /** Applies an already-fetched chapter list without re-calling [OnlineSourceService.refreshChapters]. */
+  public suspend fun applyChapters(
+    bookId: BookId,
+    chapters: List<OnlineChapter>,
+  ): OnlineChapterRefreshResult {
+    val bookRef = OnlineUri.parseBookUri(bookId.value)
+      ?: return OnlineChapterRefreshResult.Failed(null)
+    if (runCatching { service.shelfBook(bookRef.key) }.getOrNull() == null) {
+      return OnlineChapterRefreshResult.Failed(null)
+    }
+    return applyRefreshedChapters(bookRef, chapters)
+  }
+
+  private suspend fun applyRefreshedChapters(
+    bookRef: OnlineBookRef,
+    fresh: List<OnlineChapter>,
+  ): OnlineChapterRefreshResult {
     if (fresh.isEmpty()) {
       return OnlineChapterRefreshResult.Failed(null)
     }
     var added = 0
     val freshIds = fresh.map { it.id }.toSet()
-    // the chapter the user was listening to may have vanished from the
-    // source: reset the stored position instead of pointing at nothing
-    val positionSurvives = shelf.currentChapterId.isBlank() || shelf.currentChapterId in freshIds
     // merged against the freshest stored list under the store lock, so a
     // duration measured while the refresh ran is not rolled back
     runCatching {
@@ -331,32 +437,42 @@ public class OnlinePlaybackCatalog(
       Logger.w("Failed to persist refreshed online chapters of ${bookRef.key}: $it")
       return OnlineChapterRefreshResult.Failed(it.message)
     }
-    runCatching {
-      booksStore.updateData { books ->
-        books.map { book ->
-          if (book.key != bookRef.key) {
-            book
-          } else {
-            book.copy(
-              currentChapterId = if (positionSurvives) shelf.currentChapterId else "",
-              positionMs = if (positionSurvives) shelf.positionMs else 0L,
-            )
+    try {
+      positionWriteMutex.withLock {
+        var committed: OnlinePosition? = null
+        booksStore.updateData { books ->
+          books.map { book ->
+            if (book.key != bookRef.key) {
+              book
+            } else {
+              val latest = synchronized(stateLock) { positions[bookRef.key] }
+                ?: OnlinePosition(book.currentChapterId, book.positionMs)
+              val position = if (latest.chapterId.isBlank() || latest.chapterId in freshIds) latest else OnlinePosition("", 0L)
+              committed = position
+              book.copy(currentChapterId = position.chapterId, positionMs = position.positionMs)
+            }
           }
         }
+        synchronized(stateLock) {
+          committed?.let { persistedPositions[bookRef.key] = it }
+          val live = positions[bookRef.key]
+          if (live != null && live.chapterId !in freshIds) {
+            positions.remove(bookRef.key)
+            positionEpochs[bookRef.key] = (positionEpochs[bookRef.key] ?: 0L) + 1L
+          }
+          if (pendingStarts[bookRef.key]?.let { it !in freshIds } == true) pendingStarts.remove(bookRef.key)
+        }
       }
-    }.onFailure {
-      Logger.w("Failed to persist the refreshed online position of ${bookRef.key}: $it")
-      return OnlineChapterRefreshResult.Failed(it.message)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Logger.w("Failed to persist the refreshed online position of ${bookRef.key}: $e")
+      return OnlineChapterRefreshResult.Failed(e.message)
     }
     // the session copies hold the previous chapter list: drop them so the
     // next assembly reads the refreshed shelf entry
     assembledBooks.remove(bookRef.key)
     pendingBooks.remove(bookRef.key)
-    if (!positionSurvives) {
-      synchronized(stateLock) {
-        positions.remove(bookRef.key)
-      }
-    }
     return if (added > 0) {
       OnlineChapterRefreshResult.Updated(added = added, total = fresh.size)
     } else {
@@ -370,9 +486,47 @@ public class OnlinePlaybackCatalog(
     bookId: String,
     chapterId: String,
   ) {
+    val key = OnlineBookRef(source, bookId).key
     synchronized(stateLock) {
-      pendingStarts[OnlineBookRef(source, bookId).key] = chapterId
-      positions.remove(OnlineBookRef(source, bookId).key)
+      pendingStarts[key] = chapterId
+      positionWriteBlocked.remove(key)
+      positions.remove(key)
+      positionEpochs[key] = (positionEpochs[key] ?: 0L) + 1L
+    }
+  }
+
+  public fun hasPendingStart(bookId: BookId): Boolean = pendingStartToken(bookId) != null
+
+  public fun pendingStartToken(bookId: BookId): Long? {
+    val bookRef = OnlineUri.parseBookUri(bookId.value) ?: return null
+    return synchronized(stateLock) {
+      if (bookRef.key in pendingStarts) positionEpochs[bookRef.key] else null
+    }
+  }
+
+  /** Called only after the controller installed and sought the selected book. */
+  public fun completePendingStart(
+    bookId: BookId,
+    token: Long,
+  ): Boolean {
+    val bookRef = OnlineUri.parseBookUri(bookId.value) ?: return false
+    synchronized(stateLock) {
+      if (positionEpochs[bookRef.key] != token) return false
+      val chapter = pendingStarts.remove(bookRef.key) ?: return false
+      positionWriteBlocked.remove(bookRef.key)
+      positions[bookRef.key] = OnlinePosition(chapter, 0L)
+    }
+    persistPosition(bookRef, token)
+    return true
+  }
+
+  public fun cancelPendingStart(
+    bookId: BookId,
+    token: Long,
+  ) {
+    val bookRef = OnlineUri.parseBookUri(bookId.value) ?: return
+    synchronized(stateLock) {
+      if (positionEpochs[bookRef.key] == token) pendingStarts.remove(bookRef.key)
     }
   }
 
@@ -394,22 +548,21 @@ public class OnlinePlaybackCatalog(
   ) {
     val bookRef = OnlineUri.parseBookUri(bookId.value) ?: return
     val chapterRef = OnlineUri.parse(chapterId.value) ?: return
+    if (chapterRef.source != bookRef.source || chapterRef.bookId != bookRef.bookId) return
     val position = OnlinePosition(chapterRef.chapterId, positionMs)
-    val shouldPersist = synchronized(stateLock) {
-      pendingStarts.remove(bookRef.key)
+    val persistenceEpoch = synchronized(stateLock) {
+      if (bookRef.key in pendingStarts || bookRef.key in positionWriteBlocked) return
       positions[bookRef.key] = position
       val persisted = persistedPositions[bookRef.key]
-      if (persisted == position) {
-        false
+      val due = SystemClock.elapsedRealtime() - (lastPositionPersistAt[bookRef.key] ?: 0L) >= POSITION_PERSIST_INTERVAL_MS
+      if (persisted != position && (due || persisted?.chapterId != position.chapterId)) {
+        positionEpochs[bookRef.key] ?: 0L
       } else {
-        val due = SystemClock.elapsedRealtime() - (lastPositionPersistAt[bookRef.key] ?: 0L) >= POSITION_PERSIST_INTERVAL_MS
-        // a chapter change is persisted immediately, a position change at most
-        // once per interval: a killed process then loses a few seconds at most
-        due || persisted?.chapterId != position.chapterId
+        null
       }
     }
-    if (shouldPersist) {
-      persistPosition(bookRef, position)
+    if (persistenceEpoch != null) {
+      persistPosition(bookRef, persistenceEpoch)
     }
     if (durationMs > 0L) {
       // the player parsed the whole file: its duration is the ground truth
@@ -424,35 +577,68 @@ public class OnlinePlaybackCatalog(
     }
   }
 
-  /**
-   * Writes [position] into the shelf entry of [bookRef] off the caller thread.
-   * Books that only live in the search stash have no shelf entry: the update
-   * is a no-op for them (and DataStore skips the disk write when nothing
-   * changed).
-   */
+  /** Writes the newest session position, serialized with restores and forced flushes. */
   private fun persistPosition(
     bookRef: OnlineBookRef,
-    position: OnlinePosition,
+    epoch: Long,
   ) {
     persistenceScope.launch {
       try {
-        booksStore.updateData { books ->
-          books.map { book ->
-            if (book.key == bookRef.key) {
-              book.copy(currentChapterId = position.chapterId, positionMs = position.positionMs)
-            } else {
-              book
-            }
-          }
-        }
-        synchronized(stateLock) {
-          persistedPositions[bookRef.key] = position
-          lastPositionPersistAt[bookRef.key] = SystemClock.elapsedRealtime()
+        positionWriteMutex.withLock {
+          writeCurrentPosition(bookRef.key, epoch)
         }
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
         Logger.w("Failed to persist the online playback position of ${bookRef.key}: $e")
+      }
+    }
+  }
+
+  /** Persists the latest positions and returns after the store commits; failures propagate. */
+  public suspend fun flushPositions(bookId: BookId? = null) {
+    val key = bookId?.let { OnlineUri.parseBookUri(it.value)?.key ?: return }
+    withContext(Dispatchers.IO) {
+      positionWriteMutex.withLock {
+        val keys = synchronized(stateLock) {
+          if (key == null) positions.keys.toList() else listOf(key)
+        }
+        for (bookKey in keys) writeCurrentPosition(bookKey)
+      }
+    }
+  }
+
+  /** Caller holds positionWriteMutex until DataStore commits. */
+  private suspend fun writeCurrentPosition(
+    key: String,
+    expectedEpoch: Long? = null,
+  ) {
+    val snapshot = synchronized(stateLock) {
+      val epoch = positionEpochs[key] ?: 0L
+      if (expectedEpoch != null && epoch != expectedEpoch) return
+      val position = positions[key] ?: return
+      if (persistedPositions[key] == position) return
+      position to epoch
+    }
+    val (position, epoch) = snapshot
+    var committed = false
+    booksStore.updateData { books ->
+      synchronized(stateLock) {
+        if ((positionEpochs[key] ?: 0L) != epoch) return@updateData books
+        books.map { book ->
+          if (book.key == key) {
+            committed = true
+            book.copy(currentChapterId = position.chapterId, positionMs = position.positionMs)
+          } else {
+            book
+          }
+        }
+      }
+    }
+    synchronized(stateLock) {
+      if (committed && (positionEpochs[key] ?: 0L) == epoch) {
+        persistedPositions[key] = position
+        lastPositionPersistAt[key] = SystemClock.elapsedRealtime()
       }
     }
   }
@@ -506,23 +692,31 @@ public class OnlinePlaybackCatalog(
     return service.shelfBook(bookRef.key)?.cover?.takeIf { it.isNotBlank() }
   }
 
-  /** Synthesizes the [Book] of an online book, or null when [bookId] is not one. */
+  /**
+   * Synthesizes the [Book] of an online book, or null when [bookId] is not one.
+   *
+   * The chapter list of a long book is thousands of uris plus objects; building
+   * it on the caller's dispatcher (the player composes this on main) froze the
+   * navigation transition and left both screens drawn at once. The mapping now
+   * runs off the main thread.
+   */
   public suspend fun book(bookId: BookId): Book? {
     val assembled = assembleOnline(bookId) ?: return null
-    val dataChapters = assembled.chapters.map { chapter ->
-      val uri = OnlineUri.build(assembled.bookRef.source, assembled.bookRef.bookId, chapter.id)
-      Chapter(
-        id = ChapterId(uri),
-        name = chapter.title,
-        // prefer a duration measured from the actual stream; sources that do
-        // not report one fall back to a placeholder so the player never clips
-        // the chapter away - it gets corrected after the first play
-        duration = measuredDurations[uri]
-          ?: (chapter.durationSeconds.takeIf { it > 0 }?.let { it * 1_000L } ?: PLACEHOLDER_CHAPTER_DURATION_MS),
-        fileLastModified = Instant.EPOCH,
-        fileSize = 0,
-        markData = emptyList(),
-      )
+    val chapterPrefix = OnlineUri.playPrefix(assembled.bookRef.source, assembled.bookRef.bookId)
+    val dataChapters = withContext(Dispatchers.Default) {
+      assembled.chapters.map { chapter ->
+        val uri = chapterPrefix + OnlineUri.enc(chapter.id)
+        Chapter(
+          id = ChapterId(uri),
+          name = chapter.title,
+          // Unknown duration keeps an open-ended mark until playback measures the stream.
+          duration = measuredDurations[uri]
+            ?: (chapter.durationSeconds.takeIf { it > 0 }?.let { it * 1_000L } ?: 0L),
+          fileLastModified = Instant.EPOCH,
+          fileSize = 0,
+          markData = emptyList(),
+        )
+      }
     }
     return Book(assembled.content, dataChapters)
   }
@@ -559,7 +753,13 @@ public class OnlinePlaybackCatalog(
     }
     if (chapters.isEmpty()) return null
 
-    val chapterIds = chapters.map { ChapterId(OnlineUri.build(bookRef.source, bookRef.bookId, it.id)) }
+    // one encoded prefix for the whole book, built off the caller's thread:
+    // this runs when the player screen composes, and a 1600 chapter book froze
+    // the navigation transition for a few hundred milliseconds
+    val chapterPrefix = OnlineUri.playPrefix(bookRef.source, bookRef.bookId)
+    val chapterIds = withContext(Dispatchers.Default) {
+      chapters.map { ChapterId(chapterPrefix + OnlineUri.enc(it.id)) }
+    }
     val (startIndex, startPosition) = synchronized(stateLock) {
       val pendingIndex = pendingStarts[bookRef.key]
         ?.let { pending -> chapters.indexOfFirst { it.id == pending } }
@@ -663,12 +863,33 @@ public class OnlinePlaybackCatalog(
     onlineBook: OnlineBook,
     chapters: List<OnlineChapter> = emptyList(),
   ): Book {
+    synchronized(stateLock) {
+      val cached = localBookCache[onlineBook.key]
+      if (cached != null && cached.onlineBook == onlineBook &&
+        (cached.chapters === chapters || cached.chapters == chapters)
+      ) {
+        return cached.book
+      }
+    }
+    val book = buildLocalBook(onlineBook, chapters)
+    synchronized(stateLock) {
+      localBookCache[onlineBook.key] = LocalBookEntry(onlineBook, chapters, book)
+    }
+    return book
+  }
+
+  private fun buildLocalBook(
+    onlineBook: OnlineBook,
+    chapters: List<OnlineChapter>,
+  ): Book {
     val bookRef = OnlineBookRef(onlineBook.source, onlineBook.bookId)
     val bookId = BookId(OnlineUri.buildBookUri(onlineBook.source, onlineBook.bookId))
     val chapterList = chapters.ifEmpty { onlineBook.chapters }.ifEmpty {
       listOf(OnlineChapter(id = onlineBook.bookId, title = onlineBook.title, durationSeconds = 0, order = 1))
     }
-    val chapterIds = chapterList.map { ChapterId(OnlineUri.build(bookRef.source, bookRef.bookId, it.id)) }
+    // encoded once for the whole book instead of twice per chapter
+    val chapterPrefix = OnlineUri.playPrefix(bookRef.source, bookRef.bookId)
+    val chapterIds = chapterList.map { ChapterId(chapterPrefix + OnlineUri.enc(it.id)) }
     // the persisted position feeds the shelf card progress; without it a
     // resumed book would always show "not started" until it was played again
     val persistedIndex = onlineBook.currentChapterId.takeIf { it.isNotBlank() }
@@ -696,12 +917,12 @@ public class OnlinePlaybackCatalog(
       skipOutro = onlineBook.skipOutroMs,
     )
     val dataChapters = chapterList.map { chapter ->
-      val uri = OnlineUri.build(bookRef.source, bookRef.bookId, chapter.id)
+      val uri = chapterPrefix + OnlineUri.enc(chapter.id)
       Chapter(
         id = ChapterId(uri),
         name = chapter.title,
         duration = measuredDurations[uri]
-          ?: (chapter.durationSeconds.takeIf { it > 0 }?.let { it * 1_000L } ?: PLACEHOLDER_CHAPTER_DURATION_MS),
+          ?: (chapter.durationSeconds.takeIf { it > 0 }?.let { it * 1_000L } ?: 0L),
         fileLastModified = Instant.EPOCH,
         fileSize = 0,
         markData = emptyList(),
@@ -1034,17 +1255,25 @@ public class OnlinePlaybackCatalog(
 
   private data class CachedStreamUrl(val stream: ResolvedStream)
 
+  private class LocalBookEntry(
+    val onlineBook: OnlineBook,
+    val chapters: List<OnlineChapter>,
+    val book: Book,
+  )
+
   public companion object {
 
     /** When the position of a book was persisted last, so writes can be throttled. */
     private const val POSITION_PERSIST_INTERVAL_MS = 3_000L
     private const val ERROR_DEDUPE_MS = 30_000L
-    private const val PLACEHOLDER_CHAPTER_DURATION_MS = 30 * 60_000L
 
     /** Resolved urls kept for seeks; the lru drops the oldest beyond this. */
     private const val MAX_CACHED_STREAM_URLS = 16
 
     /** Session stash is user-tap driven; the cap only guards runaway growth. */
     private const val STASH_CAP = 64
+
+    /** Shelf card caches; one entry per online book, evicted lru beyond this. */
+    private const val LOCAL_BOOK_CACHE_SIZE = 32
   }
 }

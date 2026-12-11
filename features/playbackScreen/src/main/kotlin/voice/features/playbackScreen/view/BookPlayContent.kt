@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import voice.core.data.BookId
@@ -30,6 +32,11 @@ internal fun BookPlayContent(
   onCurrentChapterClick: () -> Unit,
   useLandscapeLayout: Boolean,
 ) {
+  val seekTarget = viewState.seekTarget
+  val currentSeekTarget = rememberUpdatedState(seekTarget)
+  val seek = { position: Duration ->
+    if (currentSeekTarget.value == seekTarget) onSeek(position)
+  }
   if (useLandscapeLayout) {
     Row(Modifier.padding(contentPadding)) {
       CoverRow(
@@ -61,11 +68,13 @@ internal fun BookPlayContent(
         if (viewState.isLive) {
           LiveRow()
         } else {
-          SliderRow(
-            duration = viewState.duration,
-            playedTime = viewState.playedTime,
-            onSeek = onSeek,
-          )
+          key(seekTarget) {
+            SliderRow(
+              duration = viewState.duration,
+              playedTime = viewState.playedTime,
+              onSeek = seek,
+            )
+          }
         }
         Spacer(modifier = Modifier.size(16.dp))
         PlaybackRow(
@@ -104,11 +113,13 @@ internal fun BookPlayContent(
       if (viewState.isLive) {
         LiveRow()
       } else {
-        SliderRow(
-          duration = viewState.duration,
-          playedTime = viewState.playedTime,
-          onSeek = onSeek,
-        )
+        key(seekTarget) {
+          SliderRow(
+            duration = viewState.duration,
+            playedTime = viewState.playedTime,
+            onSeek = seek,
+          )
+        }
       }
       Spacer(modifier = Modifier.size(16.dp))
       PlaybackRow(

@@ -36,11 +36,12 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import voice.core.data.BookId
+import voice.core.ui.coverPlaceholder
 import voice.core.ui.sharedCoverElementModifier
+import voice.features.bookOverview.collections.ui.ShelfFolderDragState
 import voice.features.bookOverview.overview.BookOverviewCategory
 import voice.features.bookOverview.overview.BookOverviewItemViewState
 import kotlin.math.roundToInt
-import voice.core.ui.R as UiR
 
 @Composable
 internal fun GridBooks(
@@ -50,13 +51,15 @@ internal fun GridBooks(
   onRetryImport: (BookId) -> Unit,
   showPermissionBugCard: Boolean,
   onPermissionBugCardClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  drag: ShelfFolderDragState? = null,
 ) {
-  val cellCount = gridColumnCount()
   LazyVerticalGrid(
-    columns = GridCells.Fixed(cellCount),
+    modifier = modifier,
+    columns = GridCells.Adaptive(160.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
-    contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 4.dp),
+    contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 88.dp),
   ) {
     if (showPermissionBugCard) {
       item(
@@ -87,13 +90,12 @@ internal fun GridBooks(
           onBookClick = onBookClick,
           onBookLongClick = onBookLongClick,
           onRetryImport = onRetryImport,
+          drag = drag,
         )
       }
-      item(
-        span = { GridItemSpan(maxLineSpan) },
-      ) {
-        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
-      }
+    }
+    item(span = { GridItemSpan(maxLineSpan) }) {
+      Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
     }
   }
 }
@@ -104,11 +106,13 @@ internal fun GridBook(
   onBookClick: (BookId) -> Unit,
   onBookLongClick: (BookId) -> Unit,
   onRetryImport: (BookId) -> Unit,
+  drag: ShelfFolderDragState? = null,
 ) {
   BookCard(
     bookId = book.id,
     onBookClick = onBookClick,
     onBookLongClick = onBookLongClick,
+    drag = drag,
   ) {
     Column {
       val importProgress = book.importProgress
@@ -138,8 +142,8 @@ internal fun GridBook(
               .size(coverSizePx)
               .crossfade(false)
               .build(),
-            placeholder = painterResource(id = UiR.drawable.album_art),
-            error = painterResource(id = UiR.drawable.album_art),
+            placeholder = painterResource(id = coverPlaceholder(book.id)),
+            error = painterResource(id = coverPlaceholder(book.id)),
             contentDescription = null,
           )
         }

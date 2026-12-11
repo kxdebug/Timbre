@@ -7,6 +7,7 @@ import androidx.compose.runtime.produceState
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -14,7 +15,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
-import voice.core.scanner.MediaScanTrigger
 import voice.core.webdav.WebDavLibrary
 import voice.core.webdav.WebDavProbeResult
 import voice.core.webdav.WebDavServer
@@ -42,6 +42,7 @@ data class WebDavServerDialog(
   val trustAllCertificates: Boolean,
   val testing: Boolean = false,
   val testOutcome: WebDavTestOutcome? = null,
+  val saving: Boolean = false,
 )
 
 data class WebDavServersViewState(
@@ -54,7 +55,6 @@ data class WebDavServersViewState(
 @AssistedInject
 class WebDavServersViewModel(
   private val webDavLibrary: WebDavLibrary,
-  private val mediaScanTrigger: MediaScanTrigger,
   dispatcherProvider: DispatcherProvider,
   private val navigator: Navigator,
   @Assisted
@@ -64,6 +64,8 @@ class WebDavServersViewModel(
   private val scope = MainScope(dispatcherProvider)
 
   private val dialog = MutableStateFlow<WebDavServerDialog?>(null)
+  private var dialogSession = 0L
+  private var connectionGeneration = 0L
 
   private val deleteCandidate = MutableStateFlow<WebDavServer?>(null)
 
@@ -88,6 +90,7 @@ class WebDavServersViewModel(
   }
 
   fun addServer() {
+    invalidateDialog()
     dialog.value = WebDavServerDialog(
       existingId = null,
       name = "",
@@ -99,6 +102,7 @@ class WebDavServersViewModel(
   }
 
   fun editServer(server: WebDavServer) {
+    invalidateDialog()
     dialog.value = WebDavServerDialog(
       existingId = server.id,
       name = server.name,
@@ -110,11 +114,28 @@ class WebDavServersViewModel(
   }
 
   fun dismissDialog() {
+    invalidateDialog()
     dialog.value = null
   }
 
+  private fun invalidateDialog() {
+    dialogSession++
+    connectionGeneration++
+  }
+
   fun updateDialog(update: (WebDavServerDialog) -> WebDavServerDialog) {
-    dialog.update { it?.let(update) }
+    val current = dialog.value ?: return
+    if (current.saving) return
+    val updated = update(current)
+    val credentialsChanged = current.existingId != updated.existingId || current.url != updated.url ||
+      current.username != updated.username || current.password != updated.password ||
+      current.trustAllCertificates != updated.trustAllCertificates
+    if (credentialsChanged) {
+      connectionGeneration++
+      dialog.value = updated.copy(testing = false, testOutcome = null)
+    } else {
+      dialog.value = updated
+    }
   }
 
   fun requestDelete(server: WebDavServer) {
@@ -130,35 +151,54 @@ class WebDavServersViewModel(
     deleteCandidate.value = null
     scope.launch {
       webDavLibrary.deleteServer(candidate.id)
-      mediaScanTrigger.scan(restartIfScanning = true)
     }
   }
 
   fun testConnection() {
     val current = dialog.value ?: return
-    updateDialog {
-      it.copy(testing = true, testOutcome = null)
-    }
+    if (current.testing || current.saving) return
+    val session = dialogSession
+    val generation = ++connectionGeneration
+    dialog.value = current.copy(testing = true, testOutcome = null)
     scope.launch {
       val outcome = try {
-        when (val result = webDavLibrary.testConnection(current.url, current.username, current.password, current.trustAllCertificates)) {
+        val result = if (current.existingId != null && current.password.isBlank()) {
+          webDavLibrary.testConnectionWithSavedPassword(
+            serverId = current.existingId,
+            baseUrl = current.url,
+            username = current.username,
+            trustAllCertificates = current.trustAllCertificates,
+          )
+        } else {
+          webDavLibrary.testConnection(current.url, current.username, current.password, current.trustAllCertificates)
+        }
+        when (result) {
           is WebDavProbeResult.Success -> if (result.rangeSupported) WebDavTestOutcome.Success else WebDavTestOutcome.RangeMissing
           WebDavProbeResult.AuthError -> WebDavTestOutcome.AuthError
           WebDavProbeResult.CertificateError -> WebDavTestOutcome.CertificateError
           WebDavProbeResult.NetworkError -> WebDavTestOutcome.NetworkError
           is WebDavProbeResult.Other -> WebDavTestOutcome.InvalidAddress
         }
+      } catch (e: CancellationException) {
+        if (session == dialogSession && generation == connectionGeneration) {
+          dialog.update { it?.copy(testing = false) }
+        }
+        throw e
       } catch (_: Exception) {
         WebDavTestOutcome.InvalidAddress
       }
-      updateDialog {
-        it.copy(testing = false, testOutcome = outcome)
+      if (session == dialogSession && generation == connectionGeneration) {
+        dialog.update { it?.copy(testing = false, testOutcome = outcome) }
       }
     }
   }
 
   fun save() {
     val current = dialog.value ?: return
+    if (current.saving) return
+    val session = dialogSession
+    connectionGeneration++
+    dialog.value = current.copy(saving = true, testing = false, testOutcome = null)
     scope.launch {
       val outcome = try {
         webDavLibrary.saveServer(
@@ -169,8 +209,10 @@ class WebDavServersViewModel(
           trustAllCertificates = current.trustAllCertificates,
           existingId = current.existingId,
         )
-        mediaScanTrigger.scan(restartIfScanning = true)
         null
+      } catch (e: CancellationException) {
+        if (session == dialogSession) dialog.update { it?.copy(saving = false) }
+        throw e
       } catch (_: IllegalArgumentException) {
         if (current.password.isBlank() && current.existingId == null) {
           WebDavTestOutcome.MissingPassword
@@ -180,10 +222,11 @@ class WebDavServersViewModel(
       } catch (_: Exception) {
         WebDavTestOutcome.SaveError
       }
+      if (session != dialogSession) return@launch
       if (outcome == null) {
-        dialog.value = null
+        dismissDialog()
       } else {
-        updateDialog { it.copy(testing = false, testOutcome = outcome) }
+        dialog.update { it?.copy(saving = false, testOutcome = outcome) }
       }
     }
   }
@@ -193,6 +236,7 @@ class WebDavServersViewModel(
   }
 
   fun back() {
+    dismissDialog()
     navigator.goBack()
   }
 

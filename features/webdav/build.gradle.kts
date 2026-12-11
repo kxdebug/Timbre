@@ -8,8 +8,10 @@ dependencies {
   implementation(projects.core.ui)
   implementation(projects.core.common)
   implementation(projects.core.strings)
-  implementation(projects.core.scanner)
+  implementation(projects.core.playback)
   implementation(projects.core.data.api)
   implementation(projects.core.webdav)
   implementation(projects.navigation)
+
+  testImplementation(libs.molecule)
 }

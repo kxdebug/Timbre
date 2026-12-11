@@ -15,22 +15,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import voice.core.cloudDrive.CloudDriveIndexedFolder
 import voice.core.data.BookId
 import voice.core.ui.VoiceTheme
 import voice.features.bookOverview.overview.BookOverviewLayoutMode
 import voice.features.bookOverview.overview.BookOverviewViewState
+import voice.features.bookOverview.search.BookSearchFilter
 import voice.features.bookOverview.search.BookSearchViewState
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
 internal fun BookOverviewTopBar(
   viewState: BookOverviewViewState,
-  onBookFolderClick: () -> Unit,
   onSettingsClick: () -> Unit,
   onActiveChange: (Boolean) -> Unit,
   onQueryChange: (String) -> Unit,
+  onSearchFilterChange: (BookSearchFilter, Boolean) -> Unit,
   onSearchBookClick: (BookId) -> Unit,
   onClearSearchHistory: () -> Unit,
+  onSearchCloudFolderClick: (CloudDriveIndexedFolder) -> Unit = {},
 ) {
   Column {
     val horizontalPadding by animateDpAsState(
@@ -40,14 +43,13 @@ internal fun BookOverviewTopBar(
     BookOverviewSearchBar(
       horizontalPadding = horizontalPadding,
       onQueryChange = onQueryChange,
+      onFilterChange = onSearchFilterChange,
       onActiveChange = onActiveChange,
-      onBookFolderClick = onBookFolderClick,
       onSettingsClick = onSettingsClick,
       onSearchBookClick = onSearchBookClick,
+      onSearchCloudFolderClick = onSearchCloudFolderClick,
       onClearSearchHistory = onClearSearchHistory,
       searchActive = viewState.searchActive,
-      showAddBookHint = viewState.showAddBookHint,
-      showFolderPickerIcon = viewState.showFolderPickerIcon,
       searchViewState = viewState.searchViewState,
     )
     var showLoading by remember { mutableStateOf(false) }
@@ -76,7 +78,6 @@ private fun BookOverviewTopBarPreview() {
         books = emptyMap(),
         layoutMode = BookOverviewLayoutMode.List,
         playButtonState = BookOverviewViewState.PlayButtonState.Paused,
-        showAddBookHint = true,
         showSearchIcon = true,
         isLoading = true,
         searchActive = true,
@@ -85,12 +86,11 @@ private fun BookOverviewTopBarPreview() {
           query = "",
         ),
         showStoragePermissionBugCard = false,
-        showFolderPickerIcon = true,
       ),
-      onBookFolderClick = {},
       onSettingsClick = {},
       onActiveChange = {},
       onQueryChange = {},
+      onSearchFilterChange = { _, _ -> },
       onSearchBookClick = {},
       onClearSearchHistory = {},
     )

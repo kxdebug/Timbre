@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import voice.core.common.AppInfoProvider
 import voice.core.common.DispatcherProvider
 import voice.core.data.store.UpdateDismissedStore
@@ -28,6 +29,7 @@ import voice.core.data.store.UpdateLastCheckStore
  */
 internal const val AUTO_UPDATE_ENABLED = true
 
+@Serializable
 data class UpdateAvailable(
   val versionName: String,
   /** The release notes (markdown) of the new version, or null when unknown. */
@@ -39,9 +41,10 @@ data class UpdateAvailable(
 class UpdateNotifier(
   private val updateChecker: UpdateChecker,
   private val appInfoProvider: AppInfoProvider,
-  private val dispatcherProvider: DispatcherProvider,
+  dispatcherProvider: DispatcherProvider,
   @UpdateLastCheckStore private val lastCheckStore: DataStore<Int>,
   @UpdateDismissedStore private val dismissedStore: DataStore<String>,
+  @AvailableUpdateStore private val availableUpdateStore: DataStore<UpdateAvailable?>,
 ) {
 
   private val scope = CoroutineScope(SupervisorJob() + dispatcherProvider.io)
@@ -78,6 +81,13 @@ class UpdateNotifier(
   }
 
   private suspend fun checkIfDue() {
+    val current = appInfoProvider.versionName
+    val cached = availableUpdateStore.data.first()
+    _update.value = cached?.takeIf { isNewer(current, it.versionName) }
+    if (cached != null && _update.value == null) {
+      availableUpdateStore.updateData { null }
+    }
+
     val today = (System.currentTimeMillis() / MILLIS_PER_DAY).toInt()
     val lastChecked = lastCheckStore.data.first()
     if (today - lastChecked < 1) {
@@ -88,13 +98,15 @@ class UpdateNotifier(
     lastCheckStore.updateData { today }
 
     val latest = updateChecker.latestRelease() ?: return
-    val current = appInfoProvider.versionName
-    if (!isNewer(current, latest.versionName)) {
+    val available = latest.takeIf { isNewer(current, it.versionName) }
+      ?.let { UpdateAvailable(it.versionName, it.releaseNotes) }
+    availableUpdateStore.updateData { available }
+    _update.value = available
+    if (available == null) {
+      _prompt.value = null
       return
     }
-    val available = UpdateAvailable(latest.versionName, latest.releaseNotes)
-    _update.value = available
-    if (latest.versionName == dismissedStore.data.first()) {
+    if (available.versionName == dismissedStore.data.first()) {
       // the user saw this release and pressed cancel, so the popup stays
       // quiet until a newer one is published — but update (the version row)
       // still reports the release as available

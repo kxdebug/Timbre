@@ -1,0 +1,950 @@
+{
+  "counts": {
+    "P2": 77,
+    "P1": 10,
+    "P3": 7
+  },
+  "total": 94,
+  "findings": [
+    {
+      "id": "APP-01",
+      "severity": "P2",
+      "title": "快捷方式启动后，配置重建会重新执行播放动作",
+      "part": "app-build",
+      "report": "parts/app-build.md",
+      "source": "app/src/main/kotlin/voice/app/MainActivity.kt",
+      "line": 103,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "APP-02",
+      "severity": "P2",
+      "title": "新模块生成器没有拒绝已存在的模块，会覆盖其构建配置",
+      "part": "app-build",
+      "report": "parts/app-build.md",
+      "source": "scripts/new_module.main.kts",
+      "line": 28,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "DATA-01",
+      "severity": "P1",
+      "title": "旧表仍保存状态的数据库直接升级会永久删除进度与书签",
+      "part": "data",
+      "report": "parts/data.md",
+      "source": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration56.kt",
+      "line": 6,
+      "evidence": "SQLite schema 模型 + 静态迁移链"
+    },
+    {
+      "id": "DATA-02",
+      "severity": "P1",
+      "title": "扫描直接写入旧 BookContent 快照，可覆盖刚保存的播放进度",
+      "part": "data",
+      "report": "parts/data.md",
+      "source": "core/data/impl/src/main/kotlin/voice/core/data/repo/BookContentRepoImpl.kt",
+      "line": 90,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "DATA-03",
+      "severity": "P2",
+      "title": "损坏的通用 DataStore 文件会造成持久启动失败，默认值无法恢复",
+      "part": "data",
+      "report": "parts/data.md",
+      "source": "core/data/impl/src/main/kotlin/voice/core/data/store/KotlinxDataStoreSerializer.kt",
+      "line": 18,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "DATA-04",
+      "severity": "P2",
+      "title": "旧版本迁移链存在注册缺口及必然失败的 SQL",
+      "part": "data",
+      "report": "parts/data.md",
+      "source": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration32to34.kt",
+      "line": 36,
+      "evidence": "SQLite SQL 运行 + 静态注册图"
+    },
+    {
+      "id": "DATA-05",
+      "severity": "P2",
+      "title": "书签恢复丢弃已经成功解析的书籍映射，导致本可恢复的书签被跳过",
+      "part": "data",
+      "report": "parts/data.md",
+      "source": "core/data/impl/src/main/kotlin/voice/core/data/backup/BookmarkBackupContributor.kt",
+      "line": 63,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "DATA-06",
+      "severity": "P2",
+      "title": "持续订阅书架列表不会看到单独的章节更新",
+      "part": "data",
+      "report": "parts/data.md",
+      "source": "core/data/impl/src/main/kotlin/voice/core/data/repo/BookRepositoryImpl.kt",
+      "line": 62,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "DATA-07",
+      "severity": "P2",
+      "title": "书签查询只按章节过滤，重叠书籍会串用书签并错误去重",
+      "part": "data",
+      "report": "parts/data.md",
+      "source": "core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/BookmarkDao.kt",
+      "line": 19,
+      "evidence": "SQLite SQL 运行 + 静态入口"
+    },
+    {
+      "id": "SCN-01",
+      "severity": "P1",
+      "title": "取消获取多个许可时泄漏共享信号量，后续扫描可能永久等待",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/PlaybackAwareIo.kt",
+      "line": 31,
+      "evidence": "当前许可函数 JVM 运行（空闲门禁桩）"
+    },
+    {
+      "id": "SCN-02",
+      "severity": "P1",
+      "title": "MP4 声明长度在验证文件边界前直接分配，可由极小损坏文件触发 OOM",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/mp4/Mp4BoxParser.kt",
+      "line": 107,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-03",
+      "severity": "P1",
+      "title": "SAF 查询失败被转换为成功空目录，旧目录迁移会永久清空注册",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/documentfile/src/main/kotlin/voice/core/documentfile/ParseContents.kt",
+      "line": 50,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-04",
+      "severity": "P2",
+      "title": "仅部分 SAF 授权丢失时仍停用已注册书",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/MediaScanner.kt",
+      "line": 51,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-05",
+      "severity": "P2",
+      "title": "子目录枚举失败未上报，成功的剩余章节会覆盖完整旧列表",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/MediaScanner.kt",
+      "line": 112,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-06",
+      "severity": "P2",
+      "title": "部分分析失败时仅比较章节数，新增较多章节仍会删除失败旧章",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/MediaScanner.kt",
+      "line": 206,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-07",
+      "severity": "P2",
+      "title": "批次末项失败时未刷写章节行，整本书因悬空引用从书架消失",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/ChapterParser.kt",
+      "line": 130,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-08",
+      "severity": "P2",
+      "title": "SAF 的不透明 document ID 被当作章节文件名排序",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/ChapterParser.kt",
+      "line": 100,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-09",
+      "severity": "P2",
+      "title": "MP4 章节 track ID 被当作轨道顺序索引，合法非连续 ID 的章节丢失",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/mp4/ChapterTrackProcessor.kt",
+      "line": 20,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-10",
+      "severity": "P2",
+      "title": "MP4 章节文本读取未处理短读，正常网络分片也会破坏章节名",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/mp4/ChapterTrackProcessor.kt",
+      "line": 53,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-11",
+      "severity": "P2",
+      "title": "WebDAV Matroska 元数据与封面仍走 ContentResolver，远端文件永远无法解析",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/matroska/SafSeekableDataSource.kt",
+      "line": 27,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SCN-12",
+      "severity": "P2",
+      "title": "暂时的内嵌封面读取失败被永久缓存为无封面",
+      "part": "scanner",
+      "report": "parts/scanner.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/CoverScanner.kt",
+      "line": 142,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PB-01",
+      "severity": "P1",
+      "title": "服务销毁时同步等待进度写入，形成主线程恢复死锁",
+      "part": "playback",
+      "report": "parts/playback.md",
+      "source": "core/playback/src/main/kotlin/voice/core/playback/session/PlaybackService.kt",
+      "line": 59,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PB-02",
+      "severity": "P2",
+      "title": "HLS 重建/刷新改成 HTTP URI 后绕过专用鉴权数据源",
+      "part": "playback",
+      "report": "parts/playback.md",
+      "source": "core/playback/src/main/kotlin/voice/core/playback/session/OnlineHlsMediaSourceFactory.kt",
+      "line": 55,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PB-03",
+      "severity": "P2",
+      "title": "章节刷新数量不变时跳过同步，继续播放旧章节队列",
+      "part": "playback",
+      "report": "parts/playback.md",
+      "source": "core/playback/src/main/kotlin/voice/core/playback/session/BookPlaylistSynchronizer.kt",
+      "line": 136,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PB-04",
+      "severity": "P2",
+      "title": "媒体库公布可播放的章节项，但播放器只接受书项",
+      "part": "playback",
+      "report": "parts/playback.md",
+      "source": "core/playback/src/main/kotlin/voice/core/playback/player/VoicePlayer.kt",
+      "line": 613,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PB-05",
+      "severity": "P2",
+      "title": "暂停自动回退在挂起后读取新播放项，可能回退另一书的进度",
+      "part": "playback",
+      "report": "parts/playback.md",
+      "source": "core/playback/src/main/kotlin/voice/core/playback/player/VoicePlayer.kt",
+      "line": 479,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PB-06",
+      "severity": "P2",
+      "title": "首次媒体控制器连接失败后永久复用失败的 Deferred",
+      "part": "playback",
+      "report": "parts/playback.md",
+      "source": "core/playback/src/main/kotlin/voice/core/playback/PlayerController.kt",
+      "line": 79,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PB-07",
+      "severity": "P2",
+      "title": "未播放时选章先解析保存章，消耗错误章节的源配额并延迟真正选章",
+      "part": "playback",
+      "report": "parts/playback.md",
+      "source": "core/playback/src/main/kotlin/voice/core/playback/player/VoicePlayer.kt",
+      "line": 649,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PB-08",
+      "severity": "P2",
+      "title": "WebDAV 预取同步下载不响应协程取消，关闭预取/切书仍下载旧大文件",
+      "part": "playback",
+      "report": "parts/playback.md",
+      "source": "core/playback/src/main/kotlin/voice/core/playback/prefetch/PrefetchScheduler.kt",
+      "line": 211,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PB-09",
+      "severity": "P2",
+      "title": "在线未知时长使用有限占位 clip，超过 30 分钟的音频被截断",
+      "part": "playback",
+      "report": "parts/playback.md",
+      "source": "core/playback/src/main/kotlin/voice/core/playback/session/MediaItemProvider.kt",
+      "line": 294,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-01",
+      "severity": "P1",
+      "title": "普通音频与缓存下载仍用 URL 前缀决定是否发送服务器令牌",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlineStreamingDataSource.kt",
+      "line": 249,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-02",
+      "severity": "P1",
+      "title": "点段 ID 使删除对象越出单书目录，可能误删旁书缓存和应用持久数据",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlineChapterFileCache.kt",
+      "line": 185,
+      "evidence": "JDK 路径/删除模型 + 静态入口"
+    },
+    {
+      "id": "OL-03",
+      "severity": "P2",
+      "title": "源忽略 Range 返回 200 时，拖动进度从文件头读取而非目标偏移",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlineStreamingDataSource.kt",
+      "line": 67,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-04",
+      "severity": "P2",
+      "title": "目录刷新完成时会把请求开始前的旧播放进度写回",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlinePlaybackCatalog.kt",
+      "line": 352,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-05",
+      "severity": "P2",
+      "title": "同进程恢复备份后，会话旧位置仍覆盖已恢复的位置",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlineSourceService.kt",
+      "line": 331,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-06",
+      "severity": "P2",
+      "title": "仅使用扩展源时，进程重启不会恢复未完成缓存任务",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/ResumeOnlineCachingOnAppStart.kt",
+      "line": 37,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-07",
+      "severity": "P2",
+      "title": "从搜索详情移除书架记录不会停止或清理该书缓存",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlineSourceService.kt",
+      "line": 366,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-08",
+      "severity": "P2",
+      "title": "手动缓存包含已预读章节时，没有把它提升为不会自动淘汰的手动文件",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlineBookCacheManager.kt",
+      "line": 634,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-09",
+      "severity": "P2",
+      "title": "自动预读链只在开始时检查 Wi-Fi，间隔期间切到计费网络仍下载下一章",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlineAutoPrefetcher.kt",
+      "line": 195,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-10",
+      "severity": "P2",
+      "title": "HLS 历史会话累积后，当前章节的跨域分片/密钥丢失必需请求头",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlineHlsStreams.kt",
+      "line": 87,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-11",
+      "severity": "P2",
+      "title": "下载器在 Job 完成后才取消 socket，不能在取消开始时打断阻塞请求",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlineChapterDownloader.kt",
+      "line": 196,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "OL-12",
+      "severity": "P3",
+      "title": "暂停与退出的强制保存没有传入在线 catalog，最终几秒位置不会补落盘",
+      "part": "online",
+      "report": "parts/online.md",
+      "source": "core/online/src/main/kotlin/voice/core/online/OnlinePlaybackCatalog.kt",
+      "line": 417,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "EXT-01",
+      "severity": "P2",
+      "title": "带数据的 ZIP 目录项绕过单项和总解压预算",
+      "part": "extension",
+      "report": "parts/extension.md",
+      "source": "core/extension-engine/src/main/kotlin/voice/core/extension/engine/JdrArchive.kt",
+      "line": 165,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "EXT-02",
+      "severity": "P2",
+      "title": "更新文件切换与注册表提交之间没有恢复协议，中断可留下不可用的已安装包",
+      "part": "extension",
+      "report": "parts/extension.md",
+      "source": "core/extension/src/main/kotlin/voice/core/extension/ExtensionManager.kt",
+      "line": 118,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "EXT-03",
+      "severity": "P2",
+      "title": "原始 POST 请求体固定 application/octet-stream，覆盖脚本指定的 Content-Type",
+      "part": "extension",
+      "report": "parts/extension.md",
+      "source": "core/extension-engine/src/main/kotlin/voice/core/extension/engine/SandboxHttp.kt",
+      "line": 83,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "EXT-04",
+      "severity": "P2",
+      "title": "把多个 Set-Cookie 用逗号合并，破坏扩展读取认证 Cookie 的边界",
+      "part": "extension",
+      "report": "parts/extension.md",
+      "source": "core/extension-engine/src/main/kotlin/voice/core/extension/engine/SandboxHttp.kt",
+      "line": 125,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "CLOUD-01",
+      "severity": "P2",
+      "title": "百度的缓存路径被复用后，稳定目录 ID 会指向另一个目录",
+      "part": "cloud",
+      "report": "parts/cloud.md",
+      "source": "core/baidu/src/main/kotlin/voice/core/baidu/BaiduDriveProvider.kt",
+      "line": 118,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "CLOUD-02",
+      "severity": "P2",
+      "title": "天翼把损坏或截断的目录响应当成成功的空/部分列表",
+      "part": "cloud",
+      "report": "parts/cloud.md",
+      "source": "core/tianyi/src/main/kotlin/voice/core/tianyi/TianyiDriveProvider.kt",
+      "line": 185,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "CLOUD-03",
+      "severity": "P2",
+      "title": "天翼家庭空间接口失败会删除已缓存的家庭目录搜索树",
+      "part": "cloud",
+      "report": "parts/cloud.md",
+      "source": "core/tianyi/src/main/kotlin/voice/core/tianyi/TianyiDriveProvider.kt",
+      "line": 135,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "CLOUD-04",
+      "severity": "P2",
+      "title": "退出登录会被返回操作取消，在途解析时凭据仍保持有效",
+      "part": "cloud",
+      "report": "parts/cloud.md",
+      "source": "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveSettingsViewModel.kt",
+      "line": 93,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "CLOUD-05",
+      "severity": "P3",
+      "title": "没有子目录的映射始终绕过一分钟索引刷新节流",
+      "part": "cloud",
+      "report": "parts/cloud.md",
+      "source": "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDriveLibrary.kt",
+      "line": 62,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WD-T01",
+      "severity": "P1",
+      "title": "跨域重定向后的 Digest 挑战会取得原服务器的认证响应",
+      "part": "webdav-transport",
+      "report": "parts/webdav-transport.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavDigestAuthenticator.kt",
+      "line": 29,
+      "evidence": "当前鉴权器源码 + OkHttp JVM 运行"
+    },
+    {
+      "id": "WD-T02",
+      "severity": "P2",
+      "title": "关闭已启用的播放缓存后仍继续写盘，且逐出停止",
+      "part": "webdav-transport",
+      "report": "parts/webdav-transport.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavPlaybackCache.kt",
+      "line": 78,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WD-T03",
+      "severity": "P2",
+      "title": "无法解密服务器口令会被当成注册已删除，返回成功空书源",
+      "part": "webdav-transport",
+      "report": "parts/webdav-transport.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavFolders.kt",
+      "line": 112,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WD-T04",
+      "severity": "P2",
+      "title": "DAV 的逐资源错误被当作成功目录快照，可能覆盖书源展开记录",
+      "part": "webdav-transport",
+      "report": "parts/webdav-transport.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/MultiStatusParser.kt",
+      "line": 50,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WD-T05",
+      "severity": "P2",
+      "title": "206 的 Content-Range 不校验，错误区间会进入持久播放缓存",
+      "part": "webdav-transport",
+      "report": "parts/webdav-transport.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavDataSource.kt",
+      "line": 129,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WD-T06",
+      "severity": "P2",
+      "title": "进程重启后直接清缓存不触及已有磁盘内容",
+      "part": "webdav-transport",
+      "report": "parts/webdav-transport.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavPlaybackCache.kt",
+      "line": 102,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WD-T07",
+      "severity": "P2",
+      "title": "修改服务器地址时未迁移排除列表，手动移除的书重新出现",
+      "part": "webdav-transport",
+      "report": "parts/webdav-transport.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavLibrary.kt",
+      "line": 192,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BAK-01",
+      "severity": "P1",
+      "title": "清理没有绑定已确认的普通文件，可能递归删除同名目录",
+      "part": "backup",
+      "report": "parts/backup.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavBackupService.kt",
+      "line": 763,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BAK-02",
+      "severity": "P2",
+      "title": "多个备份身份可以映射到同一本地书，后写入的条目覆盖前一个",
+      "part": "backup",
+      "report": "parts/backup.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavBackupService.kt",
+      "line": 711,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BAK-03",
+      "severity": "P2",
+      "title": "单书恢复分两次提交，后半失败仍改变进度却被计作未恢复",
+      "part": "backup",
+      "report": "parts/backup.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavBackupService.kt",
+      "line": 951,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WEBDAV-UI-01",
+      "severity": "P2",
+      "title": "WebDAV 密码以普通文本显示，且使用普通文本输入语义",
+      "part": "webdav-ui",
+      "report": "parts/webdav-ui.md",
+      "source": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavServersScreen.kt",
+      "line": 211,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WEBDAV-UI-02",
+      "severity": "P2",
+      "title": "保存没有在途保护，重复点击会创建多个服务器或并发迁移同一服务器",
+      "part": "webdav-ui",
+      "report": "parts/webdav-ui.md",
+      "source": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavServersViewModel.kt",
+      "line": 160,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WEBDAV-UI-03",
+      "severity": "P2",
+      "title": "旧连接测试结果会写入另一个配置或新打开的对话框",
+      "part": "webdav-ui",
+      "report": "parts/webdav-ui.md",
+      "source": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavServersViewModel.kt",
+      "line": 154,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WEBDAV-UI-04",
+      "severity": "P2",
+      "title": "编辑服务器时“留空保留密码”与测试连接的行为不一致",
+      "part": "webdav-ui",
+      "report": "parts/webdav-ui.md",
+      "source": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavServersViewModel.kt",
+      "line": 144,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WEBDAV-UI-05",
+      "severity": "P2",
+      "title": "普通浏览和备份目录选择的旧列表可以覆盖后发导航",
+      "part": "webdav-ui",
+      "report": "parts/webdav-ui.md",
+      "source": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseViewModel.kt",
+      "line": 111,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WEBDAV-UI-06",
+      "severity": "P2",
+      "title": "普通浏览的上级导航可以越过配置根目录，导入后缺少可用凭据",
+      "part": "webdav-ui",
+      "report": "parts/webdav-ui.md",
+      "source": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseViewModel.kt",
+      "line": 143,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WEBDAV-UI-07",
+      "severity": "P3",
+      "title": "备份目录仍在加载时，提交按钮会保存上一层目录",
+      "part": "webdav-ui",
+      "report": "parts/webdav-ui.md",
+      "source": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBackupFolderScreen.kt",
+      "line": 104,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "WEBDAV-UI-08",
+      "severity": "P3",
+      "title": "清除缓存后用量不会刷新，界面继续显示已删除的占用",
+      "part": "webdav-ui",
+      "report": "parts/webdav-ui.md",
+      "source": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavCacheViewModel.kt",
+      "line": 66,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BSH-01",
+      "severity": "P2",
+      "title": "未知时长章节使仍在收听的书被分入已完成或未开始",
+      "part": "bookshelf",
+      "report": "parts/bookshelf.md",
+      "source": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/overview/BookOverviewCategory.kt",
+      "line": 29,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BSH-02",
+      "severity": "P2",
+      "title": "修改同一 NAS 地址只迁移书 ID，文件夹成员键遗留旧地址",
+      "part": "bookshelf",
+      "report": "parts/bookshelf.md",
+      "source": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavLibrary.kt",
+      "line": 89,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BSH-03",
+      "severity": "P2",
+      "title": "实际 UI 的文件夹重排没有进入备份，恢复后回到创建顺序",
+      "part": "bookshelf",
+      "report": "parts/bookshelf.md",
+      "source": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsBackupContributor.kt",
+      "line": 55,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BSH-04",
+      "severity": "P2",
+      "title": "在搜索详情移出在线书后未清文件夹成员，重新收藏自动回旧文件夹",
+      "part": "bookshelf",
+      "report": "parts/bookshelf.md",
+      "source": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/search/OnlineSearchSection.kt",
+      "line": 342,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BSH-05",
+      "severity": "P2",
+      "title": "在线搜索结果不去重，重复结果触发 Compose 重复 key 崩溃",
+      "part": "bookshelf",
+      "report": "parts/bookshelf.md",
+      "source": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/search/OnlineSearchSection.kt",
+      "line": 198,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BSH-06",
+      "severity": "P2",
+      "title": "勾选删除本地音频时在主线程同步调用 SAF 删除，慢 provider 可卡死界面",
+      "part": "bookshelf",
+      "report": "parts/bookshelf.md",
+      "source": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/deleteBook/DeleteBookViewModel.kt",
+      "line": 147,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "BSH-07",
+      "severity": "P2",
+      "title": "搜索/发现中再选当前在线书的其它集只写待播标记，已加载队列不跳章",
+      "part": "bookshelf",
+      "report": "parts/bookshelf.md",
+      "source": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/search/OnlineSearchSection.kt",
+      "line": 316,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PUI-01",
+      "severity": "P2",
+      "title": "拖动进度跨越自然换章后，松手会 seek 新章节",
+      "part": "player-ui",
+      "report": "parts/player-ui.md",
+      "source": "features/playbackScreen/src/main/kotlin/voice/features/playbackScreen/BookPlayViewModel.kt",
+      "line": 546,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PUI-02",
+      "severity": "P2",
+      "title": "在线缓冲使用 isPlaying 作为播放意图，出现“显示播放，点击却暂停”",
+      "part": "player-ui",
+      "report": "parts/player-ui.md",
+      "source": "features/playbackScreen/src/main/kotlin/voice/features/playbackScreen/BookPlayViewModel.kt",
+      "line": 209,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PUI-03",
+      "severity": "P2",
+      "title": "Widget 从无书变为有书后，播放键和进度仍可能保持隐藏",
+      "part": "player-ui",
+      "report": "parts/player-ui.md",
+      "source": "features/widget/src/main/kotlin/voice/features/widget/WidgetUpdater.kt",
+      "line": 185,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PUI-04",
+      "severity": "P2",
+      "title": "暂停时在同章 seek，Widget 过滤掉位置更新后长期显示旧进度",
+      "part": "player-ui",
+      "report": "parts/player-ui.md",
+      "source": "features/widget/src/main/kotlin/voice/features/widget/TriggerWidgetOnChange.kt",
+      "line": 79,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PUI-05",
+      "severity": "P2",
+      "title": "冷启动 Widget 广播结束时异步更新仍未完成，进程可被回收",
+      "part": "player-ui",
+      "report": "parts/player-ui.md",
+      "source": "features/widget/src/main/kotlin/voice/app/features/widget/BaseWidgetProvider.kt",
+      "line": 31,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PUI-06",
+      "severity": "P3",
+      "title": "添加书签的键盘完成操作不关闭对话框，容易重复保存",
+      "part": "player-ui",
+      "report": "parts/player-ui.md",
+      "source": "features/bookmark/src/main/kotlin/voice/features/bookmark/dialogs/AddBookmarkDialog.kt",
+      "line": 55,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "PUI-07",
+      "severity": "P3",
+      "title": "默认持久化模式下新增书签使用旧 BookContent，时间落后界面进度",
+      "part": "player-ui",
+      "report": "parts/player-ui.md",
+      "source": "features/bookmark/src/main/kotlin/voice/features/bookmark/BookmarkViewModel.kt",
+      "line": 177,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SET-01",
+      "severity": "P2",
+      "title": "裁剪缓存键忽略选区，重选同一图片会保存上一次的裁剪",
+      "part": "settings",
+      "report": "parts/settings.md",
+      "source": "features/cover/src/main/kotlin/voice/features/cover/crop/CropTransformation.kt",
+      "line": 14,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SET-02",
+      "severity": "P2",
+      "title": "离开书源导入页后，旧导入完成仍会强制导航",
+      "part": "settings",
+      "report": "parts/settings.md",
+      "source": "features/folderPicker/src/main/kotlin/voice/features/folderPicker/addcontent/AddContentViewModel.kt",
+      "line": 34,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SET-03",
+      "severity": "P2",
+      "title": "封面保存失败后仍切换引用并删除旧封面，失败操作会丢掉原图",
+      "part": "settings",
+      "report": "parts/settings.md",
+      "source": "core/scanner/src/main/kotlin/voice/core/scanner/CoverSaver.kt",
+      "line": 86,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SHUI-01",
+      "severity": "P2",
+      "title": "持久化功能开关在首值加载前回退，播放器的一次性读取会固定使用错误值",
+      "part": "shared-ui",
+      "report": "parts/shared-ui.md",
+      "source": "core/featureflag/src/main/kotlin/voice/core/featureflag/FeatureFlagFactory.kt",
+      "line": 25,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SHUI-02",
+      "severity": "P2",
+      "title": "卸载确认错误承诺书架扩展书籍仍可播放",
+      "part": "shared-ui",
+      "report": "parts/shared-ui.md",
+      "source": "core/strings/src/main/res/values-zh-rCN/strings.xml",
+      "line": 512,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SHUI-03",
+      "severity": "P2",
+      "title": "评价星级控件没有读屏可辨认的数值和选中状态",
+      "part": "shared-ui",
+      "report": "parts/shared-ui.md",
+      "source": "features/review/play/src/main/kotlin/voice/features/review/AskForReviewDialog.kt",
+      "line": 59,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SHUI-04",
+      "severity": "P3",
+      "title": "中文数字转换失败时跳过下一字，合法标题排序会丢失区分信息",
+      "part": "shared-ui",
+      "report": "parts/shared-ui.md",
+      "source": "core/common/src/main/kotlin/voice/core/common/comparator/ChineseNumeralNormalizer.kt",
+      "line": 50,
+      "evidence": "静态源码与调用链确认"
+    },
+    {
+      "id": "SV-01",
+      "severity": "P2",
+      "title": "摇晃续时成功后没有注销加速度传感器",
+      "part": "services",
+      "report": "parts/services.md",
+      "source": "core/sleeptimer/impl/src/main/kotlin/voice/core/sleeptimer/ShakeDetectorImpl.kt",
+      "line": 19,
+      "evidence": "当前源码 + Seismic + Android 契约桩运行"
+    },
+    {
+      "id": "SV-02",
+      "severity": "P2",
+      "title": "应用未重启时切换系统时区，自动睡眠定时仍按旧时区判断",
+      "part": "services",
+      "report": "parts/services.md",
+      "source": "core/sleeptimer/impl/src/main/kotlin/voice/core/sleeptimer/AutoEnableSleepTimer.kt",
+      "line": 57,
+      "evidence": "Java Clock + 当前时间区间函数模型"
+    },
+    {
+      "id": "SV-03",
+      "severity": "P2",
+      "title": "主站成功清空公告后，镜像回退重新显示已撤回公告",
+      "part": "services",
+      "report": "parts/services.md",
+      "source": "core/update/src/main/kotlin/voice/core/update/AnnouncementChecker.kt",
+      "line": 26,
+      "evidence": "当前源码 + 合成 HTTP 连接运行"
+    },
+    {
+      "id": "SV-04",
+      "severity": "P2",
+      "title": "更新信息仅在内存，持久化每日节流令同日重启后设置页失去更新入口",
+      "part": "services",
+      "report": "parts/services.md",
+      "source": "core/update/src/main/kotlin/voice/core/update/UpdateNotifier.kt",
+      "line": 81,
+      "evidence": "静态源码与调用链确认"
+    }
+  ]
+}

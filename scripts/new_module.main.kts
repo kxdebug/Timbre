@@ -12,9 +12,25 @@ class NewFeatureModule : CliktCommand() {
 
   private val name: String by argument("The new module name, i.e. :unicorn:wings")
     .validate { name ->
-      val valid = name.startsWith(":") && name.all { it.isLetter() || it == ':' }
+      val segments = name.removePrefix(":").split(":")
+      val valid = name.startsWith(":") && segments.all { segment ->
+        segment.isNotEmpty() && segment.all { it.isLetter() }
+      }
       if (!valid) {
         fail("Invalid module name")
+      }
+      if (File(segments.joinToString("/")).exists()) {
+        fail("Module path already exists: $name")
+      }
+      val settingsGradle = File("settings.gradle.kts")
+      if (!settingsGradle.isFile) {
+        fail("Run this command from the repository root")
+      }
+      val included = Regex("""\binclude\s*\(([^)]*)\)""").findAll(settingsGradle.readText()).any { include ->
+        Regex("""["']${Regex.escape(name)}["']""").containsMatchIn(include.groupValues[1])
+      }
+      if (included) {
+        fail("Module is already registered: $name")
       }
     }
   private val components: List<String> by lazy {
@@ -25,8 +41,8 @@ class NewFeatureModule : CliktCommand() {
   override fun run() {
     val moduleRoot = File(components.joinToString(separator = "/"))
 
+    check(moduleRoot.mkdirs()) { "Module path already exists or cannot be created: $name" }
     val buildGradle = File(moduleRoot, "build.gradle.kts")
-    buildGradle.parentFile?.mkdirs()
     buildGradle.writeText(gradleContent())
 
     val packageName = components.joinToString(separator = ".")

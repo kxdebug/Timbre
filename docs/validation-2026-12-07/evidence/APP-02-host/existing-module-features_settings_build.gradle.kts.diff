@@ -1,0 +1,27 @@
+--- before/features/settings/build.gradle.kts
++++ after/features/settings/build.gradle.kts
+@@ -1,23 +1,7 @@
+ plugins {
+   id("voice.library")
+-  id("voice.compose")
+-  alias(libs.plugins.metro)
+ }
+ 
+ dependencies {
+-  implementation(projects.core.common)
+-  implementation(projects.navigation)
+-  implementation(projects.core.strings)
+-  implementation(projects.core.featureflag)
+-  implementation(projects.core.playback)
+-  implementation(projects.core.ui)
+-  implementation(projects.core.remoteconfig.api)
+-  implementation(projects.core.data.api)
+-  implementation(projects.core.online)
+-  implementation(projects.core.update)
+-
+-  implementation(libs.androidxCore)
+-
+-  testImplementation(libs.molecule)
+-  testImplementation(libs.turbine)
++  // todo
+ }

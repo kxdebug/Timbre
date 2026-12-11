@@ -26,13 +26,11 @@ enum class BookOverviewCategory(
 
 val Book.category: BookOverviewCategory
   get() {
-    return if (position == 0L) {
-      BookOverviewCategory.NOT_STARTED
-    } else {
-      if (position >= duration - SECONDS.toMillis(5)) {
-        BookOverviewCategory.FINISHED
-      } else {
-        BookOverviewCategory.CURRENT
-      }
+    return when {
+      content.currentChapterIndex == 0 && content.positionInChapter == 0L -> BookOverviewCategory.NOT_STARTED
+      content.currentChapterIndex == chapters.lastIndex &&
+        currentChapter.duration > 0L &&
+        content.positionInChapter >= currentChapter.duration - SECONDS.toMillis(5) -> BookOverviewCategory.FINISHED
+      else -> BookOverviewCategory.CURRENT
     }
   }

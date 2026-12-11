@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import voice.app.features.widget.BaseWidgetProvider
 import voice.core.data.Book
 import voice.core.data.BookId
@@ -41,6 +42,7 @@ import voice.core.playback.notification.MainActivityIntentProvider
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.playback.receiver.WidgetButtonReceiver
 import voice.core.ui.UNKNOWN_TIME_LABEL
+import voice.core.ui.coverPlaceholder
 import voice.core.ui.dpToPxRounded
 import voice.core.strings.R as StringsR
 import voice.core.ui.R as UiR
@@ -80,7 +82,11 @@ class WidgetUpdater(
   )
 
   fun update() {
-    scope.launch {
+    scope.launch { updateAndWait() }
+  }
+
+  suspend fun updateAndWait() {
+    withContext(Dispatchers.IO) {
       updateMutex.withLock {
         val content = currentBookStore.data.first()?.let { loadContent(it) }
         val componentName = ComponentName(this@WidgetUpdater.context, BaseWidgetProvider::class.java)
@@ -182,6 +188,8 @@ class WidgetUpdater(
     compact: Boolean,
   ) {
     val book = content.book
+    remoteViews.setViewVisibility(R.id.playPause, View.VISIBLE)
+    remoteViews.setViewVisibility(R.id.progress, View.VISIBLE)
     val playPausePI = WidgetButtonReceiver.pendingIntent(context, WidgetButtonReceiver.Action.PlayPause)
     remoteViews.setOnClickPendingIntent(R.id.playPause, playPausePI)
 
@@ -240,6 +248,7 @@ class WidgetUpdater(
 
     val coverFile = book.content.cover
     val coverSize = context.dpToPxRounded(COVER_SIZE_DP)
+    val placeholder = coverPlaceholder(book.id)
     // The ticker rebuilds the card every 2s while playing; reusing the decoded
     // cover keeps that cadence from becoming a decode loop.
     val bitmap = if (coverFile != null && coverFile == cachedCoverFile && cachedCoverBitmap != null) {
@@ -253,8 +262,8 @@ class WidgetUpdater(
             ImageRequest.Builder(context)
               .data(cover)
               .size(coverSize, coverSize)
-              .fallback(UiR.drawable.album_art)
-              .error(UiR.drawable.album_art)
+              .fallback(placeholder)
+              .error(placeholder)
               .allowHardware(false)
               .build(),
           )
@@ -268,7 +277,7 @@ class WidgetUpdater(
     if (bitmap != null) {
       remoteViews.setImageViewBitmap(R.id.imageView, bitmap)
     } else {
-      remoteViews.setImageViewResource(R.id.imageView, UiR.drawable.album_art)
+      remoteViews.setImageViewResource(R.id.imageView, placeholder)
     }
 
     // Some launchers (Mi Home among them) paint an opaque plate behind the
@@ -286,6 +295,11 @@ class WidgetUpdater(
       remoteViews.setViewVisibility(R.id.total, View.GONE)
       remoteViews.setViewVisibility(R.id.rewind, View.GONE)
       remoteViews.setViewVisibility(R.id.fastForward, View.GONE)
+    } else {
+      remoteViews.setViewVisibility(R.id.elapsed, View.VISIBLE)
+      remoteViews.setViewVisibility(R.id.total, View.VISIBLE)
+      remoteViews.setViewVisibility(R.id.rewind, View.VISIBLE)
+      remoteViews.setViewVisibility(R.id.fastForward, View.VISIBLE)
     }
     remoteViews.setOnClickPendingIntent(R.id.wholeWidget, wholeWidgetClickIntent())
   }

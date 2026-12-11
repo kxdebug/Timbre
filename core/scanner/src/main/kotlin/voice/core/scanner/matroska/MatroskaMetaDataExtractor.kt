@@ -10,14 +10,17 @@ import voice.core.data.MarkData
 import java.util.Locale
 
 internal class MatroskaMetaDataExtractor(
-  private val dataSource: SafSeekableDataSource,
+  private val dataSource: SeekableMatroskaDataSource,
   private val reader: EBMLReader,
 ) : AutoCloseable {
 
   @Inject
-  class Factory(private val context: Context) {
+  class Factory(
+    private val context: Context,
+    private val dataSourceFactory: voice.core.webdav.WebDavDataSourceFactory,
+  ) {
     fun create(uri: Uri): MatroskaMetaDataExtractor {
-      val dataSource = SafSeekableDataSource(context.contentResolver, uri)
+      val dataSource = matroskaDataSource(context, uri, dataSourceFactory)
       val reader = EBMLReader(dataSource)
       return MatroskaMetaDataExtractor(dataSource, reader)
     }

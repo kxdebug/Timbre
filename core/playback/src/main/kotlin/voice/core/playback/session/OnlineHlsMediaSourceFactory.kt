@@ -30,9 +30,18 @@ import voice.core.online.OnlineUri
  */
 internal class OnlineHlsMediaSourceFactory(
   private val progressive: MediaSource.Factory,
-  private val hls: HlsMediaSource.Factory,
+  private val hlsForChapter: (String) -> HlsMediaSource.Factory,
   private val catalog: OnlinePlaybackCatalog,
 ) : MediaSource.Factory {
+
+  constructor(
+    progressive: MediaSource.Factory,
+    hls: HlsMediaSource.Factory,
+    catalog: OnlinePlaybackCatalog,
+  ) : this(progressive, { hls }, catalog)
+
+  private var drmSessionManagerProvider: DrmSessionManagerProvider? = null
+  private var loadErrorHandlingPolicy: LoadErrorHandlingPolicy? = null
 
   @Suppress("DEPRECATION")
   override fun getSupportedTypes(): IntArray {
@@ -41,18 +50,19 @@ internal class OnlineHlsMediaSourceFactory(
 
   override fun setDrmSessionManagerProvider(drmSessionManagerProvider: DrmSessionManagerProvider): MediaSource.Factory {
     progressive.setDrmSessionManagerProvider(drmSessionManagerProvider)
-    hls.setDrmSessionManagerProvider(drmSessionManagerProvider)
+    this.drmSessionManagerProvider = drmSessionManagerProvider
     return this
   }
 
   override fun setLoadErrorHandlingPolicy(loadErrorHandlingPolicy: LoadErrorHandlingPolicy): MediaSource.Factory {
     progressive.setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
-    hls.setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
+    this.loadErrorHandlingPolicy = loadErrorHandlingPolicy
     return this
   }
 
   override fun createMediaSource(mediaItem: MediaItem): MediaSource {
-    val chapterUri = mediaItem.localConfiguration?.uri?.toString()
+    val chapterUri = mediaItem.localConfiguration?.uri?.toString()?.takeIf(OnlineUri::isOnlineUri)
+      ?: mediaItem.mediaId.toMediaIdOrNull()?.realChapterId?.value?.takeIf(OnlineUri::isOnlineUri)
     val ref = chapterUri?.let(OnlineUri::parse)
       ?: return progressive.createMediaSource(mediaItem)
     val stream = catalog.peekStreamUrl(ref)
@@ -62,6 +72,9 @@ internal class OnlineHlsMediaSourceFactory(
     }
     OnlineHlsStreams.remember(chapterUri, stream)
     OnlineHlsStreams.markHandled(chapterUri)
+    val hls = hlsForChapter(chapterUri)
+    drmSessionManagerProvider?.let { hls.setDrmSessionManagerProvider(it) }
+    loadErrorHandlingPolicy?.let { hls.setLoadErrorHandlingPolicy(it) }
     return hls.createMediaSource(hlsMediaItem(mediaItem, stream.url))
   }
 

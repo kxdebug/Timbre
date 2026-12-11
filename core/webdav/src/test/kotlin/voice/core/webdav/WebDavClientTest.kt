@@ -9,6 +9,7 @@ import mockwebserver3.RecordedRequest
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -85,6 +86,51 @@ class WebDavClientTest {
   }
 
   @Test
+  fun totalCachedResourcesAreBoundedAcrossDirectories() = runTest {
+    val body = largeListingBody(10_001)
+    server.dispatcher = object : Dispatcher() {
+      override fun dispatch(request: RecordedRequest): MockResponse = MockResponse.Builder().code(207).body(body).build()
+    }
+    val config = newServer()
+    val first = server.url("/dav/first/").toString()
+    val second = server.url("/dav/second/").toString()
+
+    assertEquals(10_001, client.list(config, "secret", first).size)
+    assertEquals(10_001, client.list(config, "secret", second).size)
+    assertEquals(10_001, client.list(config, "secret", second).size)
+    assertEquals(2, server.requestCount)
+    assertEquals(10_001, client.list(config, "secret", first).size)
+    assertEquals(3, server.requestCount, "The older listing must be evicted even with only two cached directories")
+  }
+
+  @Test
+  fun oversizedDirectoryIsReturnedWithoutCachingOrEvictingSmallListings() = runTest {
+    val large = largeListingBody(20_001).replace("/dav/", "/dav/large/")
+    val smallBody = propfindBody().replace("/dav/", "/dav/small/")
+    server.enqueue(MockResponse.Builder().code(207).body(smallBody).build())
+    repeat(2) { server.enqueue(MockResponse.Builder().code(207).body(large).build()) }
+    server.enqueue(MockResponse.Builder().code(207).body(smallBody).build())
+    val config = newServer()
+    val small = server.url("/dav/small/").toString()
+    val largeUrl = server.url("/dav/large/").toString()
+
+    assertEquals(2, client.list(config, "secret", small).size)
+    repeat(2) { assertEquals(20_001, client.list(config, "secret", largeUrl).size) }
+    assertEquals(2, client.list(config, "secret", small).size)
+    assertEquals(3, server.requestCount)
+  }
+
+  private fun largeListingBody(count: Int): String = buildString {
+    append("<d:multistatus xmlns:d=\"DAV:\">")
+    repeat(count) { index ->
+      append(
+        "<d:response><d:href>/dav/audio$index.mp3</d:href><d:propstat><d:prop><d:getcontentlength>1</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>",
+      )
+    }
+    append("</d:multistatus>")
+  }
+
+  @Test
   fun listingsAreScopedPerServer() = runTest {
     repeat(2) {
       server.enqueue(
@@ -118,10 +164,59 @@ class WebDavClientTest {
     val url = server.url("/dav").toString()
 
     client.list(serverConfig, "secret", url).let { check(it.isNotEmpty()) }
-    client.invalidateListingsForServer(serverConfig.id)
+    client.invalidateListingsForServer(serverConfig)
     client.list(serverConfig, "secret", url).let { check(it.isNotEmpty()) }
 
     assertEquals(expected = 2, actual = server.requestCount)
+  }
+
+  @Test
+  fun learnedDigestDoesNotLeakIntoAnotherServerOnTheSameOrigin() = runTest {
+    // A connection test builds a synthetic record; two different servers sharing an
+    // origin must still learn their authentication scheme independently.
+    server.enqueue(
+      MockResponse.Builder()
+        .code(401)
+        .addHeader("WWW-Authenticate", "Digest realm=\"dav\", nonce=\"abc\", qop=\"auth\"")
+        .build(),
+    )
+    server.enqueue(
+      MockResponse.Builder()
+        .code(207)
+        .body(propfindBody())
+        .build(),
+    )
+    val digestServer = newServer().copy(id = "probe")
+
+    client.list(digestServer, "secret", server.url("/dav").toString()).let { check(it.isNotEmpty()) }
+    assertEquals(expected = null, client.preemptiveAuthHeader(digestServer, "secret"))
+
+    // A different id on a different origin keeps its pre-emptive Basic header.
+    val otherServer = digestServer.copy(id = "other", baseUrl = "https://elsewhere.example/dav")
+    assertEquals(
+      expected = "Basic ${java.util.Base64.getEncoder().encodeToString("user:secret".toByteArray())}",
+      actual = client.preemptiveAuthHeader(otherServer, "secret"),
+    )
+  }
+
+  @Test
+  fun oversizedMultistatusBodyIsRejectedInsteadOfBuffered() = runTest {
+    // The listing is read fully into memory, so a huge or hostile body has to be refused.
+    server.dispatcher = object : Dispatcher() {
+      override fun dispatch(request: RecordedRequest): MockResponse {
+        val filler = "x".repeat(9 * 1024 * 1024)
+        return MockResponse.Builder()
+          .code(207)
+          .body("<multistatus xmlns=\"DAV:\"><response><href>/dav/$filler</href></response></multistatus>")
+          .build()
+      }
+    }
+    val serverConfig = newServer()
+
+    val failure = assertFailsWith<IOException> {
+      client.list(serverConfig, "secret", server.url("/dav/").toString())
+    }
+    assertTrue(failure.message.orEmpty().contains("exceeds the size limit"), "unexpected message: ${failure.message}")
   }
 
   @Test
@@ -255,6 +350,41 @@ class WebDavClientTest {
 
     // first contact costs pre-emptive Basic + Digest retry; once learned the
     // client sends a bare request straight into the Digest handshake
+    assertEquals(expected = 4, actual = server.requestCount)
+    val authorizations = List(4) { server.takeRequest().headers["Authorization"].orEmpty() }
+    assertTrue(authorizations[0].startsWith("Basic "))
+    assertTrue(authorizations[1].startsWith("Digest "))
+    assertEquals(expected = "", actual = authorizations[2])
+    assertTrue(authorizations[3].startsWith("Digest "))
+  }
+
+  @Test
+  fun `fresh backup listing does not send Basic after learning Digest`() = runTest {
+    val nonce = "fixed-nonce"
+    server.dispatcher = object : Dispatcher() {
+      override fun dispatch(request: RecordedRequest): MockResponse {
+        val authorization = request.headers["Authorization"].orEmpty()
+        return if (authorization.startsWith("Digest ")) {
+          MockResponse.Builder()
+            .code(207)
+            .body(propfindBody())
+            .build()
+        } else {
+          MockResponse.Builder()
+            .code(401)
+            .setHeader(
+              "WWW-Authenticate",
+              "Digest realm=\"dav\", nonce=\"$nonce\", qop=\"auth\", algorithm=MD5",
+            )
+            .build()
+        }
+      }
+    }
+    val serverConfig = newServer()
+
+    client.list(serverConfig, "secret", server.url("/dav/initial/").toString()).let { check(it.isNotEmpty()) }
+    client.listBackupResources(serverConfig, "secret", server.url("/dav/backups/").toString()).let { check(it.isNotEmpty()) }
+
     assertEquals(expected = 4, actual = server.requestCount)
     val authorizations = List(4) { server.takeRequest().headers["Authorization"].orEmpty() }
     assertTrue(authorizations[0].startsWith("Basic "))

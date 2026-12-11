@@ -1,0 +1,785 @@
+{
+  "method": "build26 actual source ZIP verified against all 1088 artifact-binding entries; current bytes verified against initial-ZIP-rooted capture; never HEAD",
+  "sourceArchive": {
+    "path": ".device-validation/review-fixes-20261207/round6-recovery-integrated-source.zip",
+    "sha256": "774e1770f1a391fbfb3500c342ffd759e90f4932508783fea042b792d347063e",
+    "bytes": 10508738,
+    "matchesDeclaredSha256": true,
+    "entries": 1088,
+    "everyEntryMatchesAuditSha256AndBytes": true
+  },
+  "currentAudit": "baseline-diff-audit-round8-mutation-pre58",
+  "changedPaths": 50,
+  "records": [
+    {
+      "path": "app/src/androidTest/java/voice/app/ScannerFaultDocumentsProvider.java",
+      "category": "test",
+      "previous": {
+        "path": "app/src/androidTest/java/voice/app/ScannerFaultDocumentsProvider.java",
+        "sha256": "87660644893dd74bd3ad55c483ac74f125eb8a12d629740970fe958b275b77cc",
+        "bytes": 9149
+      },
+      "current": {
+        "sha256": "e41568847255f4ffa5a5c0a2f7953b7b2fc0e1e3532081d3ec9cb8b94c2e2673",
+        "bytes": 9429,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 242,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "app/src/androidTest/kotlin/voice/app/BookshelfRemoteMigrationFixtures.kt",
+      "category": "test",
+      "previous": {
+        "path": "app/src/androidTest/kotlin/voice/app/BookshelfRemoteMigrationFixtures.kt",
+        "sha256": "05db43f2be2b2001eb30918c153001308df8cfaddf18dc0ab8efa663387d6784",
+        "bytes": 9300
+      },
+      "current": {
+        "sha256": "d6f7ae08b4c919821494737803a27df6dce2ac30650c2a5a801e8b45d138dd61",
+        "bytes": 9473,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 256,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "app/src/androidTest/kotlin/voice/app/ScannerDeviceFixtures.kt",
+      "category": "test",
+      "previous": {
+        "path": "app/src/androidTest/kotlin/voice/app/ScannerDeviceFixtures.kt",
+        "sha256": "32edcb7f8b2d2a3966aad82667d656582fd7bc5da7e4f4515e50a2a387285d90",
+        "bytes": 4518
+      },
+      "current": {
+        "sha256": "fc6cb2d3c1a4ab163967be80e39b727087bc1f83b741557780c4172a8a0881f6",
+        "bytes": 4605,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 123,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "app/src/androidTest/kotlin/voice/app/ScannerOrderingRegressionDeviceTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "d74413136f88f0995deff37d4f2acab28960eb0c16691d128826d7a168353fbb",
+        "bytes": 10689,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 234,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "app/src/androidTest/kotlin/voice/app/WebDavDeviceFixtures.kt",
+      "category": "test",
+      "previous": {
+        "path": "app/src/androidTest/kotlin/voice/app/WebDavDeviceFixtures.kt",
+        "sha256": "f9508b3c54bdd0b0960e6e9b147e1c25f33c8f7b6833c6bdae73ffadf4198e0c",
+        "bytes": 9383
+      },
+      "current": {
+        "sha256": "e3e046d3d6c7ea0de90433abfecee440ae306ac4061dce9e82b29e190f3ae53d",
+        "bytes": 10715,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 281,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "app/src/test/kotlin/voice/app/WebDavDeletionMigrationRaceRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "6c7093dbd4d4c757945d4aac3cae51f43acf4e2b11911e15b6a2d858fdbf35ce",
+        "bytes": 18738,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 430,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "app/src/test/kotlin/voice/app/WebDavGroupedImportGateRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "b1243542e90f66d660409b943dd3fb70fe5b5d61f40541a7140e15ff4051249c",
+        "bytes": 7844,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 185,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "app/src/test/kotlin/voice/app/WebDavRetargetAfterShelfFailureRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "433de12e855e7389920a85e6b34d5ab558acf0cce0874d7728d3c15365c4b38c",
+        "bytes": 15463,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 355,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "app/src/test/kotlin/voice/app/WebDavStaleWriterRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "dca9629a79cff8346d0157268507c934a295ec1593a26dfd09bf6c0eb2ebfa58",
+        "bytes": 8671,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 197,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/common/src/main/kotlin/voice/core/common/RemoteLibraryMutationGate.kt",
+      "category": "production",
+      "previous": null,
+      "current": {
+        "sha256": "6735552347349a389d1c44051cd1443bcfe3feaf6260754974bdbfc1fa9b478c",
+        "bytes": 609,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 17,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/ChapterRepo.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/data/api/src/main/kotlin/voice/core/data/repo/ChapterRepo.kt",
+        "sha256": "38cc982c5029ce5e77e77b5f3a1b3a757f923382ebb044e8e08c90217e5563e6",
+        "bytes": 1101
+      },
+      "current": {
+        "sha256": "4ab58b0d0a2d71165a789aea9c5d0e89718ab6b87dec369102e9650aa704eff3",
+        "bytes": 1311,
+        "kind": "text",
+        "crlfCount": 36,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigration.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigration.kt",
+        "sha256": "b1373a40a791195461298da87318d0e55fc3df2b95a32c93525f54f46946458c",
+        "bytes": 769
+      },
+      "current": {
+        "sha256": "e234744fe9f63c70dd08864af34c28f15579add3d8e9dfb1d60b59f5ceba3f30",
+        "bytes": 1458,
+        "kind": "text",
+        "crlfCount": 33,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationIntent.kt",
+      "category": "production",
+      "previous": null,
+      "current": {
+        "sha256": "fbd748ee90a31c5a80780c555deafcbde700a9b79c55a8431ce538cf21a62716",
+        "bytes": 292,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 10,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/BookContentDao.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/BookContentDao.kt",
+        "sha256": "ceca1dc3a386fc71c10e885f0b48e20b566474ad06f4e1c4af3672c37a9fbd78",
+        "bytes": 1267
+      },
+      "current": {
+        "sha256": "ac13235ecf5688c16453178c930b98f0b1fac43b8e62e0c749494f12d4095ac9",
+        "bytes": 1358,
+        "kind": "text",
+        "crlfCount": 54,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/ChapterDao.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/ChapterDao.kt",
+        "sha256": "46a158a4c3f6a0d7f275fef5083499c76ee676391b75a71ebc7af487efae2252",
+        "bytes": 725
+      },
+      "current": {
+        "sha256": "feaadac990d62b700d337dc04c93d829e305da601d98ef8c4ea0f67bd189a946",
+        "bytes": 936,
+        "kind": "text",
+        "crlfCount": 27,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/62.json",
+      "category": "other",
+      "previous": null,
+      "current": {
+        "sha256": "b962b5182325ef768293d152bdc09df7992e1b5cd7bbb9dbf7954b6c811c244b",
+        "bytes": 12374,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 380,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/BookContentRepoImpl.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/BookContentRepoImpl.kt",
+        "sha256": "780091e01d9ae6e4db848a6bfe9f55df14219b31f540051e316174a9879f2517",
+        "bytes": 5539
+      },
+      "current": {
+        "sha256": "1fd3d534023807be0067bd23fe61d7297147cbd98ed41f53263b941a02ecb763",
+        "bytes": 5823,
+        "kind": "text",
+        "crlfCount": 177,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/ChapterRepoImpl.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/ChapterRepoImpl.kt",
+        "sha256": "3db6d5585b5975697e51b54162d4fea446e7c22f89d0e6761b6b943bbb2edeb0",
+        "bytes": 3196
+      },
+      "current": {
+        "sha256": "477d5cc2e03de308f30749ba848465cfd3ccd6a0a79c0812604f88f591058e6d",
+        "bytes": 3936,
+        "kind": "text",
+        "crlfCount": 110,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationImpl.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationImpl.kt",
+        "sha256": "554ed7add4cbb818bb17f3d796d51c00375c20c90bd49f3d056ee0a2c40dafe3",
+        "bytes": 6699
+      },
+      "current": {
+        "sha256": "cedfac987021e9216eea05a99b1f4df5785086a56c8398999bf8852b825b23bf",
+        "bytes": 11507,
+        "kind": "text",
+        "crlfCount": 317,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/AppDb.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/AppDb.kt",
+        "sha256": "5cd2a29ef9ac2d4e232db7884e32b1d6060770ba32b9cf2ec79fa877471ac42e",
+        "bytes": 1531
+      },
+      "current": {
+        "sha256": "4790c99cd650c41bfa64c9679518c23314c67f61a8ec178c02dee73657878362",
+        "bytes": 1728,
+        "kind": "text",
+        "crlfCount": 52,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/RemoteUrlMigrationIntentEntity.kt",
+      "category": "production",
+      "previous": null,
+      "current": {
+        "sha256": "147cb49647b8c110019ec63ae7047f9d8b1a79f89d86dbfeb700631d55d87ea7",
+        "bytes": 708,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 26,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/dao/RemoteUrlMigrationIntentDao.kt",
+      "category": "production",
+      "previous": null,
+      "current": {
+        "sha256": "9df388d54431b4c59c861c0d63dfe123780ed59c3aa38662cd14c1ff9d0674d2",
+        "bytes": 518,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 14,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration61.kt",
+      "category": "production",
+      "previous": null,
+      "current": {
+        "sha256": "94759214f3abb0e1f09975f4da4c42e01a0cb35be2c9b5f380067b018779a003",
+        "bytes": 907,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 26,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/test/kotlin/voice/core/data/regression/ExistingRowUpdateRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "fcf2276946c10f0404824f91089aea3ed5c05a38102529a0f9a307b81c05eb18",
+        "bytes": 5520,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 124,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/test/kotlin/voice/core/data/regression/RemoteMigrationUpgradeRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "bf3a0dfa427a78d81ba5078a1a409466778b920dfc9f425db0279d635f4baa50",
+        "bytes": 12133,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 303,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/test/kotlin/voice/core/data/repo/RemoteUrlMigrationCrossOwnerRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "32a45e9e0eb4e996890be960a58ed14b670f81cf1134c82a70e3777171c4fb28",
+        "bytes": 7679,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 196,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/data/impl/src/test/kotlin/voice/core/data/repo/RemoteUrlMigrationDurableRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "c68ce9c0acb280371c0b6c19c5a9ccfd3c33192f1b5e7da6b92426d136b9f9aa",
+        "bytes": 23852,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 584,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/documentfile/src/main/kotlin/voice/core/documentfile/FileContents.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/documentfile/src/main/kotlin/voice/core/documentfile/FileContents.kt",
+        "sha256": "1d56bd6c879a7ab3fbbf3a2ffdb0b428d104371279d68bfb69f8fd92a2ca4e72",
+        "bytes": 2317
+      },
+      "current": {
+        "sha256": "41953ced5e51f6374c464bc05f8190c064bdfdcb0ff76ac978174727d7a65f50",
+        "bytes": 2316,
+        "kind": "text",
+        "crlfCount": 79,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/documentfile/src/test/kotlin/voice/core/documentfile/SafFailureRegressionTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "core/documentfile/src/test/kotlin/voice/core/documentfile/SafFailureRegressionTest.kt",
+        "sha256": "e5da0223bdfd95761dd498c2a0b6ec3953aff20b6017a197963c681d0daa9475",
+        "bytes": 4678
+      },
+      "current": {
+        "sha256": "0d08abdea83cbe03621984c84a0b226104aa1a7c3c33b3e1752b1584fa7c9ec5",
+        "bytes": 6334,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 162,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/extension/src/main/kotlin/voice/core/extension/ExtensionStore.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/extension/src/main/kotlin/voice/core/extension/ExtensionStore.kt",
+        "sha256": "c90a27b8ab8c1f5b8de9425248875ba508703ecb0f98dc488d0b4ce4c54e579f",
+        "bytes": 3760
+      },
+      "current": {
+        "sha256": "af5a77ad45ea6ae739379eb98dac3729b3be7a69f76c45469dfcd61484f26e1f",
+        "bytes": 4097,
+        "kind": "text",
+        "crlfCount": 113,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/extension/src/test/kotlin/voice/core/extension/ExtensionCorruptRegistryRecoveryRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "363c63b6f1ff33666a77a59f92671a47f298aeba6632a217e06b9305601f4c9c",
+        "bytes": 9761,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 207,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/extension/src/test/kotlin/voice/core/extension/ExtensionRegistryReadSafetyTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "68e685e25ca85d61326384dbeb6cb7499cd2523da98a68412924d16110abe2dd",
+        "bytes": 8525,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 207,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/playback/src/main/kotlin/voice/core/playback/player/DurationInconsistenciesUpdater.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/playback/src/main/kotlin/voice/core/playback/player/DurationInconsistenciesUpdater.kt",
+        "sha256": "31af588693f5c0e22453e7eafadd7cc26250bb1840dd848043076f08fba9a929",
+        "bytes": 3412
+      },
+      "current": {
+        "sha256": "3b9c86191771299f47ab273a964fe830ee6561b872346c41ba3f0fcd77b5fae7",
+        "bytes": 3457,
+        "kind": "text",
+        "crlfCount": 96,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/playback/src/main/kotlin/voice/core/playback/player/VoicePlayer.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/playback/src/main/kotlin/voice/core/playback/player/VoicePlayer.kt",
+        "sha256": "5414af0a564e6bcec837f64ad1037ce48971548fb081fbeb0cde557015308f4a",
+        "bytes": 36194
+      },
+      "current": {
+        "sha256": "2ebe20cb41a3f562ac67a5f94274ce146d4a2ca76ed6143f3ce9be1d3f003c28",
+        "bytes": 36437,
+        "kind": "text",
+        "crlfCount": 908,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/playback/src/test/kotlin/voice/core/playback/player/DurationInconsistenciesUpdaterTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "core/playback/src/test/kotlin/voice/core/playback/player/DurationInconsistenciesUpdaterTest.kt",
+        "sha256": "a70184b9b8b366e7bde2c6399ebbcac26789093129e316bd5ed24ec70cf6e2bc",
+        "bytes": 5032
+      },
+      "current": {
+        "sha256": "633873c126021a491aa50631b34face9b376769c46e4493a5cbc4ba03e6487c8",
+        "bytes": 5147,
+        "kind": "text",
+        "crlfCount": 168,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/playback/src/test/kotlin/voice/core/playback/player/SameBookChapterCancellationRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "d467d505988111002192ac197068fe3b5f7ad76f4a6423f3ac9b542dd6d57e98",
+        "bytes": 9968,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 249,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/MediaScanTrigger.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/scanner/src/main/kotlin/voice/core/scanner/MediaScanTrigger.kt",
+        "sha256": "efc60e7b3c5b6bb1d2698934827c3025b82a2b0a439281c752ab6db522d5915a",
+        "bytes": 11028
+      },
+      "current": {
+        "sha256": "b9c5f389be43769b3a2d2d1cc9857928fc03cea847fd7b8509b43ec9acab4c57",
+        "bytes": 11675,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 282,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/scanner/src/test/kotlin/voice/core/scanner/ScannerRegistrationRegressionTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "core/scanner/src/test/kotlin/voice/core/scanner/ScannerRegistrationRegressionTest.kt",
+        "sha256": "2935032c260aa602bb16571c544e2812d60b627e5181e11afa24e3090653a5c7",
+        "bytes": 8172
+      },
+      "current": {
+        "sha256": "33936210b2fa0302158ce8edff14dd2dfc4b320754d15838a044dcec296412a1",
+        "bytes": 8454,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 174,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/scanner/src/test/kotlin/voice/core/scanner/ScannerSharedGateRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "e2f64bde4597c0c1ab632d59a8b717dab3e9e5cf6675c0c63792140b03ea8817",
+        "bytes": 8687,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 235,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/sleeptimer/impl/src/test/kotlin/voice/core/sleeptimer/AutoEnableSleepTimerTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "core/sleeptimer/impl/src/test/kotlin/voice/core/sleeptimer/AutoEnableSleepTimerTest.kt",
+        "sha256": "5888155faef6055b1e36d78d3be4fd88ed08d24be961a0d2235a0be9e6a9cb03",
+        "bytes": 3147
+      },
+      "current": {
+        "sha256": "48401d575f403dd186341f717587608ea0d093a55a0db87dbe4bd6fc9a1c9bd3",
+        "bytes": 3227,
+        "kind": "text",
+        "crlfCount": 91,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/update/src/main/kotlin/voice/core/update/UpdateNotifier.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/update/src/main/kotlin/voice/core/update/UpdateNotifier.kt",
+        "sha256": "94beb9357640da88c73feda8ada9ef2b698a261e729f11b89163c00690f1c771",
+        "bytes": 5629
+      },
+      "current": {
+        "sha256": "42a0d81ef30daf3be52842b3bb371e3b3b4eb7a04b935010ec9234601be01dba",
+        "bytes": 5617,
+        "kind": "text",
+        "crlfCount": 159,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavLibrary.kt",
+      "category": "production",
+      "previous": {
+        "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavLibrary.kt",
+        "sha256": "4f53854ad0ef51e1afb65c9421bf6d2baf35aa9c890581f0b528be2908e95e02",
+        "bytes": 8536
+      },
+      "current": {
+        "sha256": "6ccc8027cc3444a78da56ecb31c1dfa1aab38f0158b86b1245b121ddd6126147",
+        "bytes": 13066,
+        "kind": "text",
+        "crlfCount": 354,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/webdav/src/test/kotlin/voice/core/webdav/WebDavLibraryCrossOwnerRegressionTest.kt",
+      "category": "test",
+      "previous": null,
+      "current": {
+        "sha256": "dd2341494158bf353dabe2466b4031c6150a3dacff8610e1acc1a061ff899819",
+        "bytes": 12708,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 333,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "core/webdav/src/test/kotlin/voice/core/webdav/WebDavSourceRegressionTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "core/webdav/src/test/kotlin/voice/core/webdav/WebDavSourceRegressionTest.kt",
+        "sha256": "006afc961e097a8c7ccbf22213fcf945e2095ff6d6854cfe6c583db708a32986",
+        "bytes": 5034
+      },
+      "current": {
+        "sha256": "2dda9ffd1cc9024479a5b088f3889a461ab212aad22b3a7297be19c03f1f48e2",
+        "bytes": 6315,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 152,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "features/bookOverview/src/test/kotlin/voice/features/bookOverview/deleteBook/SlowSafDeletionRegressionTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "features/bookOverview/src/test/kotlin/voice/features/bookOverview/deleteBook/SlowSafDeletionRegressionTest.kt",
+        "sha256": "1f6670a6f100ae723e5504a85594bc11ac7e8a112ec03a53ee08088fa17424c3",
+        "bytes": 9529
+      },
+      "current": {
+        "sha256": "2036a2a2174680075fe702d905f3870daa896d7ac66cdfba6732ac1b5b0c60b1",
+        "bytes": 11082,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 274,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "features/bookOverview/src/test/kotlin/voice/features/bookOverview/overview/BookOverviewViewModelTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "features/bookOverview/src/test/kotlin/voice/features/bookOverview/overview/BookOverviewViewModelTest.kt",
+        "sha256": "3bc0a343ece6799bd51696c1af217a99d909776a6c76029e05eadefde45f6268",
+        "bytes": 38286
+      },
+      "current": {
+        "sha256": "1caa7f5aaec7fd0d3f9b8e8fe3470d8321194c881166e1f4ce26fb59b0f5790b",
+        "bytes": 38349,
+        "kind": "text",
+        "crlfCount": 876,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "features/cloudDrive/src/test/kotlin/voice/features/cloudDrive/CloudDriveSessionViewModelTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "features/cloudDrive/src/test/kotlin/voice/features/cloudDrive/CloudDriveSessionViewModelTest.kt",
+        "sha256": "33b284a3352351d3bfa1af693a4d0e80e3569567c5d0984ff66ee7d5a6ca3eaa",
+        "bytes": 4540
+      },
+      "current": {
+        "sha256": "1da186943e8ba2f17ae589d952f00ea257adc6510851fe9a8aaf6aa376a5ffbb",
+        "bytes": 4548,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 107,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseViewModel.kt",
+      "category": "production",
+      "previous": {
+        "path": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseViewModel.kt",
+        "sha256": "32cc28dc3d039bb878d0e53150efe4896b9ac4c95a949497e0164236b08c51b1",
+        "bytes": 8972
+      },
+      "current": {
+        "sha256": "d1ac7845bcce2e8dc514500664b07133cb858f5ed4176f167049d2f72b20fb24",
+        "bytes": 8755,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 269,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "features/webdav/src/test/kotlin/voice/features/webdav/WebDavBrowseNavigationRegressionTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "features/webdav/src/test/kotlin/voice/features/webdav/WebDavBrowseNavigationRegressionTest.kt",
+        "sha256": "68c5e2d3eca0d2c4793893b6a119ccd5be10eb2e2f3b8e4a28c84e53ed710b4e",
+        "bytes": 6431
+      },
+      "current": {
+        "sha256": "e4915541161ad44ecb437b7f50146c433992b426adb20e0dc05d4a551302e9a4",
+        "bytes": 6274,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 162,
+        "utf8Bom": false
+      }
+    },
+    {
+      "path": "features/webdav/src/test/kotlin/voice/features/webdav/WebDavBrowseViewModelTest.kt",
+      "category": "test",
+      "previous": {
+        "path": "features/webdav/src/test/kotlin/voice/features/webdav/WebDavBrowseViewModelTest.kt",
+        "sha256": "60ace28d353e9b2e670ed00d5856d387301ae6b214b9eccfa3d5ea93b9865e87",
+        "bytes": 16631
+      },
+      "current": {
+        "sha256": "7517e1eee28f0f3e0365cddaf9a6d9d1d39b77478e17e3800049a55bb0edb405",
+        "bytes": 16888,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 380,
+        "utf8Bom": false
+      }
+    }
+  ]
+}

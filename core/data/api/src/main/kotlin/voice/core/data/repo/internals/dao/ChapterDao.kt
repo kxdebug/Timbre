@@ -16,6 +16,13 @@ public interface ChapterDao {
   @Query("SELECT * FROM chapters2 WHERE id IN (:ids)")
   public suspend fun chapters(ids: List<ChapterId>): List<Chapter>
 
+  @Query("UPDATE chapters2 SET duration = :duration WHERE id = :id AND duration = :expectedDuration")
+  public suspend fun updateDurationIfPresent(
+    id: ChapterId,
+    expectedDuration: Long,
+    duration: Long,
+  ): Int
+
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   public suspend fun insert(chapter: Chapter)
 

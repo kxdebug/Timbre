@@ -10,6 +10,7 @@ import voice.core.data.BookId
 import voice.core.data.Bookmark
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
+import voice.core.data.folders.ShelfFolderImporter
 import voice.core.data.repo.internals.AppDb
 import java.time.Instant
 import kotlin.test.Test
@@ -79,7 +80,25 @@ class RemoteUrlMigrationTest {
         ),
       )
 
-      RemoteUrlMigrationImpl(db, repo).migrate(oldRoot, newRoot)
+      val migratedPrefixes = mutableListOf<Pair<String, String>>()
+      val folders = object : ShelfFolderImporter {
+        override suspend fun importBooks(
+          folderName: String,
+          bookIds: Collection<BookId>,
+          registerSource: suspend () -> Unit,
+        ): Unit = error("Unexpected import")
+
+        override suspend fun forgetBooks(bookIds: Collection<BookId>): Unit = error("Unexpected removal")
+
+        override suspend fun migrateRemoteUrls(
+          oldPrefix: String,
+          newPrefix: String,
+        ) {
+          migratedPrefixes += oldPrefix to newPrefix
+        }
+      }
+      RemoteUrlMigrationImpl(db, repo, folders).migrate(oldRoot, newRoot)
+      assertEquals(listOf(oldRoot to newRoot), migratedPrefixes)
 
       val newBook = repo.get(BookId("$newRoot/book"))
       assertNotNull(newBook)

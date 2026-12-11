@@ -19,6 +19,9 @@ public interface BookContentDao {
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   public suspend fun insertAll(contents: List<BookContent>)
 
+  @androidx.room.Update
+  public suspend fun updateExisting(content: BookContent): Int
+
   @Query("SELECT * FROM content2")
   public suspend fun all(): List<BookContent>
 

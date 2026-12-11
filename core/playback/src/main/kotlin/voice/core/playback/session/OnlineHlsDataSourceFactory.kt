@@ -19,7 +19,10 @@ import voice.core.online.OnlineStreamAuthProvider
  * to happen here, per request, by looking the url up in
  * [OnlineHlsStreams].
  */
-internal fun hlsDataSourceFactory(auth: OnlineStreamAuthProvider): DataSource.Factory {
+internal fun hlsDataSourceFactory(
+  auth: OnlineStreamAuthProvider,
+  chapterUri: String,
+): DataSource.Factory {
   val upstream = DefaultHttpDataSource.Factory()
     .setAllowCrossProtocolRedirects(true)
     .setConnectTimeoutMs(CONNECT_TIMEOUT_MS)
@@ -28,7 +31,7 @@ internal fun hlsDataSourceFactory(auth: OnlineStreamAuthProvider): DataSource.Fa
     upstream,
     ResolvingDataSource.Resolver { dataSpec ->
       val url = dataSpec.uri.toString()
-      val headers = LinkedHashMap(OnlineHlsStreams.headersFor(url))
+      val headers = LinkedHashMap(OnlineHlsStreams.headersFor(chapterUri, url))
       // the app's own bearer token only goes to the configured server, and a
       // header the source script set explicitly wins over it
       if (headers.keys.none { it.equals("Authorization", ignoreCase = true) }) {

@@ -5,6 +5,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +22,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
@@ -45,6 +48,48 @@ class OnlinePlaybackCatalogTest {
   )
 
   private fun bookId(): BookId = BookId(OnlineUri.buildBookUri(SOURCE, BOOK_ID))
+
+  @Test
+  fun `resetting a session announces the key so the player can drop its playlist`() = runTest {
+    val resets = mutableListOf<String>()
+    backgroundScope.launch { catalog.sessionResets.collect { resets += it } }
+    testScheduler.runCurrent() // the collector must subscribe before the emit
+    catalog.resetSessionPosition(shelfBook().key)
+    testScheduler.runCurrent()
+    assertEquals(listOf(shelfBook().key), resets)
+    // the player side resolves the key it holds through this lookup
+    assertEquals(shelfBook().key, catalog.keyOf(bookId()))
+    assertEquals(null, catalog.keyOf(BookId("https://example.com/a")))
+  }
+
+  @Test
+  fun `stale position reports cannot overwrite a restore until the player resets`() = runTest {
+    val store = FakeBooksStore(listOf(shelfBook().copy(currentChapterId = "c2", positionMs = 42_000L)))
+    val catalog = OnlinePlaybackCatalog(service, store, chapterStore)
+    backgroundScope.launch { catalog.sessionResets.collect {} }
+    testScheduler.runCurrent()
+
+    catalog.resetSessionPosition("A::$BOOK_ID")
+    // the old player is still on c3 while it tears down: this must not win
+    catalog.updatePosition(
+      bookId = bookId(),
+      chapterId = ChapterId(OnlineUri.build(SOURCE, BOOK_ID, "c3")),
+      positionMs = 5_000L,
+    )
+    catalog.flushPositions(bookId())
+    assertEquals("c2", store.data.first().single().currentChapterId)
+    assertEquals(42_000L, store.data.first().single().positionMs)
+
+    catalog.acknowledgeSessionReset("A::$BOOK_ID")
+    catalog.updatePosition(
+      bookId = bookId(),
+      chapterId = ChapterId(OnlineUri.build(SOURCE, BOOK_ID, "c3")),
+      positionMs = 5_000L,
+    )
+    catalog.flushPositions(bookId())
+    assertEquals("c3", store.data.first().single().currentChapterId)
+    assertEquals(5_000L, store.data.first().single().positionMs)
+  }
 
   @Test
   fun `book uri round trip`() {
@@ -78,9 +123,9 @@ class OnlinePlaybackCatalogTest {
       book.content.currentChapter.value,
     )
     assertEquals(1_800_000L, book.chapters[0].duration)
-    // an unknown duration falls back to a generous default so the player
-    // never believes the chapter is over after a second
-    assertEquals(30 * 60_000L, book.chapters[2].duration)
+    assertEquals(0L, book.chapters[2].duration)
+    assertEquals(listOf("c1", "c2", "c3"), book.chapters.map { OnlineUri.parse(it.id.value)?.chapterId })
+    assertEquals(Long.MAX_VALUE, book.chapters[2].chapterMarks.single().endMs)
     assertEquals(0L, book.content.positionInChapter)
   }
 
@@ -171,7 +216,7 @@ class OnlinePlaybackCatalogTest {
 
     // a measurement for source B must not leak into source A books
     catalog.recordMeasuredDuration("B", BOOK_ID, "c3", 120_000L)
-    assertEquals(30 * 60_000L, assertNotNull(catalog.book(thirdPartyId)).chapters[2].duration)
+    assertEquals(0L, assertNotNull(catalog.book(thirdPartyId)).chapters[2].duration)
 
     catalog.recordMeasuredDuration("A", BOOK_ID, "c3", 90_000L)
     catalog.stashForPlayback(shelfBook().copy(source = "A"))
@@ -456,6 +501,20 @@ class OnlinePlaybackCatalogTest {
     )
     assertEquals(OnlineUri.build(SOURCE, BOOK_ID, "c2"), book.content.currentChapter.value)
     assertEquals(42_000L, book.content.positionInChapter)
+  }
+
+  @Test
+  fun `localBook reuses the built shelf book until the record or chapters change`() {
+    val book = shelfBook()
+    val chapters = book.chapters
+
+    val first = catalog.localBook(book, chapters)
+    val second = catalog.localBook(book.copy(), chapters)
+    assertSame(first, second, "unchanged record and chapter list must not rebuild the book")
+
+    val rebuilt = catalog.localBook(book, chapters + OnlineChapter(id = "c9", title = "第9集", durationSeconds = 60))
+    assertNotSame(first, rebuilt, "a changed chapter list must rebuild the book")
+    assertEquals(chapters.size + 1, rebuilt.content.chapters.size)
   }
 
   @Test

@@ -8,6 +8,10 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import voice.core.data.repo.BookContentRepo
+import voice.core.data.repo.BookContentRepoImpl
+import voice.core.data.repo.ChapterRepo
+import voice.core.data.repo.LegacyStateClaimer
 import voice.core.data.repo.internals.dao.BookContentDao
 import voice.core.data.repo.internals.dao.BookmarkDao
 import voice.core.data.repo.internals.dao.ChapterDao
@@ -38,6 +42,15 @@ public interface PersistenceModule {
       .addMigrations(*migrations.toTypedArray())
       .build()
   }
+
+  @Provides
+  @SingleIn(AppScope::class)
+  private fun bookContentRepo(
+    dao: BookContentDao,
+    appDb: AppDb,
+    context: Context,
+    chapterRepo: ChapterRepo,
+  ): BookContentRepo = BookContentRepoImpl(dao, LegacyStateClaimer(context, appDb, chapterRepo))
 
   @Provides
   private fun bindRoomDatabase(appDb: AppDb): RoomDatabase = appDb

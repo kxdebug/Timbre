@@ -4,7 +4,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -27,7 +29,9 @@ import kotlin.coroutines.resumeWithException
  * The http bridge source scripts use. Options and the response cross the JS
  * boundary as JSON strings:
  * options = `{params?, headers?, body?, json?, form?, timeoutMs?}`,
- * response = `{status, headers, body}`.
+ * response = `{status, headers, setCookies, body}`. `setCookies` preserves
+ * each original Set-Cookie value. The legacy scalar contains parsed cookie
+ * pairs separated by semicolons; attributes remain in `setCookies`.
  */
 public fun interface SandboxHttp {
 
@@ -81,8 +85,11 @@ public class OkHttpSandboxHttp(baseClient: OkHttpClient) : SandboxHttp {
         form.build()
       }
       options["body"] != null -> {
+        val contentType = options["headers"]?.jsonObject?.entries
+          ?.lastOrNull { (name, _) -> name.equals("Content-Type", ignoreCase = true) }
+          ?.value?.jsonPrimitive?.content ?: "application/octet-stream"
         options["body"]?.jsonPrimitive?.content
-          ?.toRequestBody("application/octet-stream".toMediaType())
+          ?.toRequestBody(contentType.toMediaType())
       }
       method.equals("POST", ignoreCase = true) -> ByteArray(0).toRequestBody(null)
       else -> null
@@ -120,18 +127,26 @@ public class OkHttpSandboxHttp(baseClient: OkHttpClient) : SandboxHttp {
           source.request(MAX_RESPONSE_BYTES + 1)
           check(source.buffer.size <= MAX_RESPONSE_BYTES) { "响应超过 ${MAX_RESPONSE_BYTES / 1024 / 1024}MB 上限: $url" }
           val text = source.readUtf8()
+          val setCookies = response.headers.values("Set-Cookie")
           val headers = buildJsonObject {
-            // duplicate header names (set-cookie!) are joined, not overwritten
             val merged = LinkedHashMap<String, String>()
             response.headers.forEach { (name, value) ->
               val key = name.lowercase()
-              merged[key] = merged[key]?.let { "$it, $value" } ?: value
+              if (key != "set-cookie") {
+                merged[key] = merged[key]?.let { "$it, $value" } ?: value
+              }
+            }
+            if (setCookies.isNotEmpty()) {
+              merged["set-cookie"] = setCookies.mapNotNull { value ->
+                okhttp3.Cookie.parse(response.request.url, value)?.let { "${it.name}=${it.value}" }
+              }.joinToString("; ")
             }
             merged.forEach { (name, value) -> put(name, value) }
           }
           buildJsonObject {
             put("status", response.code)
             put("headers", headers)
+            put("setCookies", JsonArray(setCookies.map { JsonPrimitive(it) }))
             put("body", text)
           }.toString()
         }

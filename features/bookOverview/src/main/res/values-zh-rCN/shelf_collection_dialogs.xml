@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="shelf_dialog_add_title">添加书籍到文件夹</string>
+  <string name="shelf_dialog_search_books">搜索书名或作者</string>
+  <string name="shelf_dialog_select_all">全选</string>
+  <string name="shelf_dialog_clear_selection">取消全选</string>
+  <string name="shelf_dialog_clear_search">清空搜索</string>
+  <string name="shelf_dialog_empty_add">没有其他可添加的书籍</string>
+  <string name="shelf_dialog_empty_search">没有匹配的书籍</string>
+  <string name="shelf_dialog_main_shelf">主书架</string>
+  <string name="shelf_dialog_moving">正在添加书籍…</string>
+  <string name="shelf_dialog_working">正在更新文件夹…</string>
+  <string name="shelf_dialog_importing_local">正在导入本地文件夹…</string>
+  <string name="shelf_dialog_folder_name_invalid">请输入不超过 %1$d 个字符的文件夹名称，且不能包含换行或控制字符。</string>
+  <plurals name="shelf_dialog_selected_count">
+    <item quantity="other">已选择 %d 本</item>
+  </plurals>
+  <plurals name="shelf_dialog_add_selected">
+    <item quantity="other">添加 %d 本到此文件夹</item>
+  </plurals>
+  <string name="shelf_menu_reorder">排序</string>
+  <string name="shelf_menu_import">批量导入</string>
+  <string name="shelf_menu_export">批量导出</string>
+  <string name="shelf_menu_move">批量移动</string>
+  <string name="shelf_menu_merge">合并文件夹</string>
+  <string name="shelf_dialog_reorder_title">排序书架行</string>
+  <string name="shelf_dialog_reorder_hint">上下移动文件夹和网盘目录，确认后保存。</string>
+  <string name="shelf_dialog_move_up">上移</string>
+  <string name="shelf_dialog_move_down">下移</string>
+  <string name="shelf_dialog_next">下一步</string>
+  <string name="shelf_dialog_import_title">导入到文件夹</string>
+  <string name="shelf_dialog_import_hint">先选文件夹，再挑选要放进去的书。</string>
+  <string name="shelf_dialog_export_pick_title">从文件夹导出</string>
+  <string name="shelf_dialog_export_pick_hint">选一个文件夹，把里面的书移回主书架。</string>
+  <string name="shelf_dialog_move_pick_title">移动文件夹</string>
+  <string name="shelf_dialog_move_pick_hint">该文件夹里的书会一起移动。</string>
+  <string name="shelf_dialog_move_target_title">移动到</string>
+  <string name="shelf_dialog_move_target_hint">选择要移入的文件夹，或主书架。</string>
+  <string name="shelf_dialog_merge_pick_title">合并文件夹</string>
+  <string name="shelf_dialog_merge_pick_hint">勾选要合并的文件夹，再选择保留哪一个。</string>
+  <string name="shelf_dialog_merge_target_title">保留哪个文件夹</string>
+  <string name="shelf_dialog_merge_target_hint">保留的文件夹会接收其余文件夹里的所有书。</string>
+  <string name="shelf_dialog_merge_confirm_message">其余文件夹将被删除，其中的书会移入“%1$s”。不会删除任何书籍或音频文件。</string>
+  <string name="shelf_dialog_merge_confirm_action">合并</string>
+  <string name="shelf_action_empty_no_folders">还没有创建书架文件夹。先创建一个文件夹，再使用批量操作。</string>
+  <string name="shelf_action_empty_need_two_folders">合并至少需要两个书架文件夹。请再创建一个文件夹。</string>
+  <string name="shelf_action_empty_folder">这个文件夹是空的，没有书籍可以导出或移动。可以先添加书籍。</string>
+  <string name="shelf_action_empty_create">创建文件夹</string>
+  <string name="shelf_dialog_export_title">移回主书架</string>
+  <string name="shelf_dialog_export_hint">选中的书会离开此文件夹，回到主书架。</string>
+  <string name="shelf_dialog_export_empty">此文件夹没有可导出的书</string>
+  <plurals name="shelf_dialog_export_count">
+    <item quantity="other">移回主书架 %d 本</item>
+  </plurals>
+  <plurals name="shelf_collection_merged">
+    <item quantity="other">已合并 %d 个文件夹</item>
+  </plurals>
+</resources>

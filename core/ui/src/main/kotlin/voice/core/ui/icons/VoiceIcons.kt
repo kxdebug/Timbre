@@ -3244,4 +3244,140 @@ object VoiceIcons {
         }
       }
       .build()
+
+  /* Material Icons "play_arrow" (24dp, filled). */
+  val PlayArrow: ImageVector =
+    ImageVector.Builder(
+      name = "PlayArrow",
+      defaultWidth = 24.dp,
+      defaultHeight = 24.dp,
+      viewportWidth = 24f,
+      viewportHeight = 24f,
+    )
+      .apply {
+        path(fill = SolidColor(Color.Black)) {
+          moveTo(8f, 5f)
+          verticalLineTo(19f)
+          lineTo(19f, 12f)
+          close()
+        }
+      }
+      .build()
+
+  /* Material Icons "pause" (24dp, filled). */
+  val Pause: ImageVector =
+    ImageVector.Builder(
+      name = "Pause",
+      defaultWidth = 24.dp,
+      defaultHeight = 24.dp,
+      viewportWidth = 24f,
+      viewportHeight = 24f,
+    )
+      .apply {
+        path(fill = SolidColor(Color.Black)) {
+          moveTo(6f, 19f)
+          horizontalLineTo(10f)
+          verticalLineTo(5f)
+          horizontalLineTo(6f)
+          close()
+          moveTo(14f, 5f)
+          verticalLineTo(19f)
+          horizontalLineTo(18f)
+          verticalLineTo(5f)
+          close()
+        }
+      }
+      .build()
+
+  /* Material Icons "edit" (24dp, filled). */
+  val Edit: ImageVector =
+    ImageVector.Builder(
+      name = "Edit",
+      defaultWidth = 24.dp,
+      defaultHeight = 24.dp,
+      viewportWidth = 24f,
+      viewportHeight = 24f,
+    )
+      .apply {
+        path(fill = SolidColor(Color.Black)) {
+          moveTo(3f, 17.25f)
+          verticalLineTo(21f)
+          horizontalLineToRelative(3.75f)
+          lineTo(17.81f, 9.94f)
+          lineTo(14.06f, 6.19f)
+          close()
+          moveTo(20.71f, 7.04f)
+          curveToRelative(0.39f, -0.39f, 0.39f, -1.02f, 0f, -1.41f)
+          lineToRelative(-2.34f, -2.34f)
+          curveToRelative(-0.39f, -0.39f, -1.02f, -0.39f, -1.41f, 0f)
+          lineToRelative(-1.83f, 1.83f)
+          lineToRelative(3.75f, 3.75f)
+          close()
+        }
+      }
+      .build()
+
+  /* Cloud drive: the default cover of a mapped cloud folder. */
+  val CloudDrive: ImageVector =
+    ImageVector.Builder(
+      name = "CloudDrive",
+      defaultWidth = 24.dp,
+      defaultHeight = 24.dp,
+      viewportWidth = 24f,
+      viewportHeight = 24f,
+    )
+      .apply {
+        path(fill = SolidColor(Color.Black)) {
+          // the cloud
+          moveTo(19.35f, 10.04f)
+          curveTo(18.67f, 6.59f, 15.64f, 4f, 12f, 4f)
+          curveTo(9.11f, 4f, 6.6f, 5.64f, 5.35f, 8.04f)
+          curveTo(2.34f, 8.36f, 0f, 10.91f, 0f, 14f)
+          curveToRelative(0f, 3.31f, 2.69f, 6f, 6f, 6f)
+          horizontalLineToRelative(13f)
+          curveToRelative(2.76f, 0f, 5f, -2.24f, 5f, -5f)
+          curveToRelative(0f, -2.64f, -2.05f, -4.78f, -4.65f, -4.96f)
+          close()
+          // the drive slot under it
+          moveTo(8f, 21f)
+          horizontalLineToRelative(8f)
+          verticalLineToRelative(1.5f)
+          horizontalLineToRelative(-8f)
+          close()
+        }
+      }
+      .build()
+
+  /* Material Icons "rss_feed" (24dp, filled). */
+  val RssFeed: ImageVector =
+    ImageVector.Builder(
+      name = "RssFeed",
+      defaultWidth = 24.dp,
+      defaultHeight = 24.dp,
+      viewportWidth = 24f,
+      viewportHeight = 24f,
+    )
+      .apply {
+        path(fill = SolidColor(Color.Black)) {
+          moveTo(6.18f, 15.64f)
+          arcToRelative(2.18f, 2.18f, 0f, isMoreThanHalf = false, isPositiveArc = true, 2.18f, 2.18f)
+          curveToRelative(0f, 1.2f, -0.98f, 2.18f, -2.18f, 2.18f)
+          curveTo(4.98f, 20f, 4f, 19.02f, 4f, 17.82f)
+          arcToRelative(2.18f, 2.18f, 0f, isMoreThanHalf = false, isPositiveArc = true, 2.18f, -2.18f)
+          close()
+          moveTo(4f, 4.44f)
+          arcTo(15.56f, 15.56f, 0f, isMoreThanHalf = false, isPositiveArc = true, 19.56f, 20f)
+          horizontalLineToRelative(-2.83f)
+          arcTo(12.73f, 12.73f, 0f, isMoreThanHalf = false, isPositiveArc = false, 4f, 7.27f)
+          verticalLineTo(4.44f)
+          close()
+          moveTo(4f, 10.1f)
+          arcTo(9.9f, 9.9f, 0f, isMoreThanHalf = false, isPositiveArc = true, 13.9f, 20f)
+          horizontalLineToRelative(-2.83f)
+          arcTo(7.07f, 7.07f, 0f, isMoreThanHalf = false, isPositiveArc = false, 4f, 12.93f)
+          verticalLineTo(10.1f)
+          close()
+        }
+      }
+      .build()
 }

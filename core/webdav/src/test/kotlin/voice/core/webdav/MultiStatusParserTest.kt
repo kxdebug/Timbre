@@ -101,4 +101,13 @@ class MultiStatusParserTest {
 
     assertEquals(expected = "01.mp3", actual = resources.single().name)
   }
+
+  @Test
+  fun decodesPathSegmentsWithoutTurningPlusIntoSpace() {
+    assertEquals("中文", decodeWebDavPathSegment("%E4%B8%AD%E6%96%87"))
+    assertEquals("Book+Notes", decodeWebDavPathSegment("Book+Notes"))
+    assertEquals("Book+Notes", decodeWebDavPathSegment("Book%2BNotes"))
+    assertEquals("a b", decodeWebDavPathSegment("a%20b"))
+    assertEquals("100%", decodeWebDavPathSegment("100%"))
+  }
 }

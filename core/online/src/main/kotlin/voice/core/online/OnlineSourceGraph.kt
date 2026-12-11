@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -37,6 +38,14 @@ public annotation class OnlineSourceBooksStore
 /** Unfinished manual cache jobs, so a killed process does not lose them. */
 @Qualifier
 public annotation class OnlineCacheJobsStore
+
+/** User-configured display order of source IDs on Discover and Online Search. */
+@Qualifier
+public annotation class OnlineDiscoverSourceOrderStore
+
+/** User-configured display order of the recommendation slots inside one source. */
+@Qualifier
+public annotation class OnlineDiscoverGroupOrderStore
 
 /** The long-read OkHttpClient used for streaming audio playback. */
 @Qualifier
@@ -133,6 +142,33 @@ public interface OnlineSourceGraph {
       serializer = OnlinePreloadSettings.serializer(),
       defaultValue = OnlinePreloadSettings.Default,
       fileName = "onlinePreloadSettings",
+    )
+  }
+
+  @Provides
+  @SingleIn(AppScope::class)
+  @OnlineDiscoverSourceOrderStore
+  public fun onlineDiscoverSourceOrder(factory: OnlineSourceStoreFactory): DataStore<List<String>> {
+    return factory.create(
+      serializer = ListSerializer(String.serializer()),
+      defaultValue = emptyList(),
+      fileName = "onlineDiscoverSourceOrder",
+    )
+  }
+
+  /**
+   * User-configured display order of recommendation slots *inside* one source,
+   * e.g. the podcast folders. Kept separate from the source order above so a
+   * source can be reordered without losing its slot order.
+   */
+  @Provides
+  @SingleIn(AppScope::class)
+  @OnlineDiscoverGroupOrderStore
+  public fun onlineDiscoverGroupOrder(factory: OnlineSourceStoreFactory): DataStore<List<String>> {
+    return factory.create(
+      serializer = ListSerializer(String.serializer()),
+      defaultValue = emptyList(),
+      fileName = "onlineDiscoverGroupOrder",
     )
   }
 

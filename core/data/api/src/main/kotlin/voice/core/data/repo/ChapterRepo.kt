@@ -20,6 +20,13 @@ public interface ChapterRepo {
 
   public suspend fun put(chapter: Chapter)
 
+  /** Updates only a still-existing chapter whose duration has not changed since it was read. */
+  public suspend fun updateDurationIfPresent(
+    id: ChapterId,
+    expectedDuration: Long,
+    duration: Long,
+  ): Boolean
+
   public suspend fun putAll(chapters: Collection<Chapter>)
 
   /**

@@ -39,6 +39,15 @@ public class KeystoreWebDavSecrets : WebDavSecrets {
     }.getOrNull()
   }
 
+  /**
+   * The app's key, created on first use.
+   *
+   * Synchronized because encrypt and decrypt run on different threads: without
+   * the lock two callers could both see a missing alias and generate a key, and
+   * the second write would replace the first, leaving stored passwords
+   * undecryptable.
+   */
+  @Synchronized
   private fun key(): SecretKey {
     val keyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
     (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }

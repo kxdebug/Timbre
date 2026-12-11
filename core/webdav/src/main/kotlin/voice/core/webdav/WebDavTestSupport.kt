@@ -45,7 +45,6 @@ public fun testWebDavDataSourceFactory(application: Application): WebDavDataSour
   return WebDavDataSourceFactory(
     resolver = testWebDavCredentialResolver(),
     client = WebDavClient(),
-    classifier = WebDavSpanClassifier(),
     context = application,
   )
 }

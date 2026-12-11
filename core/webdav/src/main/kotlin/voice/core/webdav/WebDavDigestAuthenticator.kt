@@ -1,6 +1,7 @@
 package voice.core.webdav
 
 import okhttp3.Authenticator
+import okhttp3.HttpUrl
 import okhttp3.Response
 import okhttp3.Route
 import java.security.MessageDigest
@@ -18,6 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * by this short-lived client and is obtained from [WebDavCredentialResolver].
  */
 internal class WebDavDigestAuthenticator(
+  private val serverUrl: HttpUrl,
   private val username: String,
   private val password: String,
   private val onDigestChallenge: () -> Unit = {},
@@ -30,6 +32,10 @@ internal class WebDavDigestAuthenticator(
     route: Route?,
     response: Response,
   ): okhttp3.Request? {
+    val challengedUrl = response.request.url
+    if (challengedUrl.scheme != serverUrl.scheme || challengedUrl.host != serverUrl.host || challengedUrl.port != serverUrl.port) {
+      return null
+    }
     if (responseCount(response) >= MAX_ATTEMPTS) return null
 
     val challenge = response.headers.values("WWW-Authenticate")

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <string name="shelf_dialog_add_title">Add books to folder</string>
+  <string name="shelf_dialog_search_books">Search title or author</string>
+  <string name="shelf_dialog_select_all">Select all</string>
+  <string name="shelf_dialog_clear_selection">Clear selection</string>
+  <string name="shelf_dialog_clear_search">Clear search</string>
+  <string name="shelf_dialog_empty_add">There are no other books to add</string>
+  <string name="shelf_dialog_empty_search">No books match your search</string>
+  <string name="shelf_dialog_main_shelf">Main shelf</string>
+  <string name="shelf_dialog_moving">Updating books…</string>
+  <string name="shelf_dialog_working">Updating folder…</string>
+  <string name="shelf_dialog_importing_local">Importing the local folder…</string>
+  <string name="shelf_dialog_folder_name_invalid" tools:ignore="PluralsCandidate">Enter a folder name of up to %1$d characters without line breaks or control characters.</string>
+  <plurals name="shelf_dialog_selected_count">
+    <item quantity="one">%d selected</item>
+    <item quantity="other">%d selected</item>
+  </plurals>
+  <plurals name="shelf_dialog_add_selected">
+    <item quantity="one">Add %d book here</item>
+    <item quantity="other">Add %d books here</item>
+  </plurals>
+  <string name="shelf_menu_reorder">Reorder</string>
+  <string name="shelf_menu_import">Batch import</string>
+  <string name="shelf_menu_export">Batch export</string>
+  <string name="shelf_menu_move">Batch move</string>
+  <string name="shelf_menu_merge">Merge folders</string>
+  <string name="shelf_dialog_reorder_title">Reorder the shelf row</string>
+  <string name="shelf_dialog_reorder_hint">Move folders and cloud folders up or down. The order is saved when you confirm.</string>
+  <string name="shelf_dialog_move_up">Move up</string>
+  <string name="shelf_dialog_move_down">Move down</string>
+  <string name="shelf_dialog_next">Next</string>
+  <string name="shelf_dialog_import_title">Import into folder</string>
+  <string name="shelf_dialog_import_hint">Pick the folder, then choose the books to put in it.</string>
+  <string name="shelf_dialog_export_pick_title">Export from folder</string>
+  <string name="shelf_dialog_export_pick_hint">Pick a folder to send its books back to the main shelf.</string>
+  <string name="shelf_dialog_move_pick_title">Move a folder</string>
+  <string name="shelf_dialog_move_pick_hint">Every book of the folder moves together.</string>
+  <string name="shelf_dialog_move_target_title">Move to</string>
+  <string name="shelf_dialog_move_target_hint">Pick the folder to move into, or the main shelf.</string>
+  <string name="shelf_dialog_merge_pick_title">Merge folders</string>
+  <string name="shelf_dialog_merge_pick_hint">Tick the folders to merge, then pick the one to keep.</string>
+  <string name="shelf_dialog_merge_target_title">Keep which folder</string>
+  <string name="shelf_dialog_merge_target_hint">The folder you keep receives every book of the others.</string>
+  <string name="shelf_dialog_merge_confirm_message">The other folders are deleted and their books move into “%1$s”. No books or audio files are deleted.</string>
+  <string name="shelf_dialog_merge_confirm_action">Merge</string>
+  <string name="shelf_action_empty_no_folders">No shelf folders yet. Create one before using a batch action.</string>
+  <string name="shelf_action_empty_need_two_folders">Merging needs at least two shelf folders. Create another folder first.</string>
+  <string name="shelf_action_empty_folder">This folder is empty; there are no books to export or move. Add books first.</string>
+  <string name="shelf_action_empty_create">Create folder</string>
+  <string name="shelf_dialog_export_title">Back to the main shelf</string>
+  <string name="shelf_dialog_export_hint">The selected books leave this folder and return to the main shelf.</string>
+  <string name="shelf_dialog_export_empty">This folder has no books to export</string>
+  <plurals name="shelf_dialog_export_count">
+    <item quantity="one">Move %d book to the main shelf</item>
+    <item quantity="other">Move %d books to the main shelf</item>
+  </plurals>
+  <plurals name="shelf_collection_merged">
+    <item quantity="one">Merged %d folder</item>
+    <item quantity="other">Merged %d folders</item>
+  </plurals>
+</resources>

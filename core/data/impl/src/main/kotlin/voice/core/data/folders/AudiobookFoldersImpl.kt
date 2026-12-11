@@ -7,6 +7,7 @@ import android.provider.DocumentsContract
 import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -39,22 +40,45 @@ internal constructor(
 ) : AudiobookFolders {
 
   public override fun all(): Flow<Map<FolderType, List<DocumentFileWithUri>>> {
-    val flows = FolderType.entries
-      .map { folderType ->
-        dataStore(folderType).data.map { uris ->
-          val persistedUris = persistedUriPermissions.persistedUris()
-          val documentFiles = uris
-            .filter { it.isAccessibleViaPersistedPermission(persistedUris) }
-            .map { uri ->
+    return snapshot().map { it.folders }
+  }
+
+  public override fun snapshot(): Flow<AudiobookFolderSnapshot> {
+    val registrations = FolderType.entries.map { folderType ->
+      dataStore(folderType).data.map { uris -> folderType to uris }
+    }
+    return combine(registrations) { entries ->
+      val registeredUris = entries.toMap()
+      val persistedUris = try {
+        persistedUriPermissions.persistedUris()
+      } catch (error: Exception) {
+        if (error is CancellationException) throw error
+        Logger.w(error, "Could not read persisted uri permissions")
+        emptySet()
+      }
+      val unresolvedUris = mutableSetOf<Uri>()
+      val folders = registeredUris.mapValues { (folderType, uris) ->
+        uris.mapNotNull { uri ->
+          if (!uri.isAccessibleViaPersistedPermission(persistedUris)) {
+            unresolvedUris += uri
+            null
+          } else {
+            try {
               DocumentFileWithUri(
                 documentFile = uri.toDocumentFile(folderType),
                 uri = uri,
               )
+            } catch (error: Exception) {
+              if (error is CancellationException) throw error
+              Logger.w(error, "Could not resolve registered folder $uri")
+              unresolvedUris += uri
+              null
             }
-          folderType to documentFiles
+          }
         }
       }
-    return combine(flows) { it.toMap() }
+      AudiobookFolderSnapshot(folders, registeredUris, unresolvedUris.toSet())
+    }
   }
 
   private fun Uri.toDocumentFile(folderType: FolderType): CachedDocumentFile {
@@ -63,18 +87,7 @@ internal constructor(
       FolderType.SingleFolder,
       FolderType.Root,
       FolderType.Author,
-      -> {
-        if (pathSegments.contains("document")) {
-          // migrated entries keep the exact document uri the scanner used to
-          // use as the book id, so listening progress is preserved
-          this
-        } else {
-          DocumentsContract.buildDocumentUriUsingTree(
-            this,
-            DocumentsContract.getTreeDocumentId(this),
-          )
-        }
-      }
+      -> toRegisteredFolderDocumentUri()
     }
     return cachedDocumentFileFactory.create(uri)
   }
@@ -86,14 +99,11 @@ internal constructor(
   private fun Uri.isAccessibleViaPersistedPermission(persistedUris: Set<Uri>): Boolean {
     if (this in persistedUris) return true
     return runCatching {
-      val documentId = if (pathSegments.contains("tree")) {
-        DocumentsContract.getTreeDocumentId(this)
-      } else {
-        DocumentsContract.getDocumentId(this)
-      }
+      val documentId = registeredDocumentId()
       persistedUris.any { granted ->
         val grantedId = runCatching { DocumentsContract.getTreeDocumentId(granted) }.getOrNull()
-        grantedId != null && (documentId == grantedId || documentId.startsWith("$grantedId/"))
+        granted.scheme == scheme && granted.authority == authority &&
+          grantedId != null && (documentId == grantedId || documentId.startsWith("$grantedId/"))
       }
     }.getOrDefault(false)
   }
@@ -156,14 +166,7 @@ internal constructor(
     }
   }
 
-  private fun Uri.registeredDocumentId(): String {
-    return when {
-      // migrated entries are document uris nested inside an ancestor tree
-      pathSegments.contains("document") -> DocumentsContract.getDocumentId(this)
-      pathSegments.contains("tree") -> DocumentsContract.getTreeDocumentId(this)
-      else -> DocumentsContract.getDocumentId(this)
-    }
-  }
+  private fun Uri.registeredDocumentId(): String = folderDocumentId()
 
   override suspend fun migrateLegacyFolders() {
     if (bookshelfMigrationDoneStore.data.first()) return

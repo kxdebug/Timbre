@@ -40,7 +40,6 @@ internal class CoverExtractor(
     }
 
     val trackGroups = retrieveMetadata(input)
-      ?: return false
 
     repeat(trackGroups.length) { trackGroupIndex ->
       val trackGroup = trackGroups[trackGroupIndex]
@@ -75,17 +74,16 @@ internal class CoverExtractor(
     return false
   }
 
-  private suspend fun retrieveMetadata(uri: Uri): TrackGroupArray? {
+  private suspend fun retrieveMetadata(uri: Uri): TrackGroupArray {
     return try {
       MetadataRetriever.Builder(context, MediaItem.fromUri(uri))
         .setMediaSourceFactory(mediaSourceFactory)
         .build()
-        .retrieveTrackGroups()
-        .await()
+        .use { retriever -> retriever.retrieveTrackGroups().await() }
     } catch (e: Exception) {
       if (e is CancellationException) currentCoroutineContext().ensureActive()
       Logger.w(e, "Error retrieving metadata")
-      null
+      throw e
     }
   }
 }

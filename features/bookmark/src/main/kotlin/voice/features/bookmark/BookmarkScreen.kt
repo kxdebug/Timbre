@@ -18,8 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -105,13 +103,8 @@ internal fun BookmarkScreen(
   onEditBookmark: (Bookmark.Id, String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val snackbarHostState = remember { SnackbarHostState() }
-
   Scaffold(
     modifier = modifier,
-    snackbarHost = {
-      SnackbarHost(hostState = snackbarHostState)
-    },
     topBar = {
       TopAppBar(
         title = { Text(text = stringResource(id = StringsR.string.bookmark_title)) },

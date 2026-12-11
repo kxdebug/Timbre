@@ -7,6 +7,7 @@ import androidx.media3.datasource.BaseDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -68,28 +69,49 @@ public class OnlineStreamingDataSource internal constructor(
     this.response = response
     openedUri = Uri.parse(response.request.url.toString())
     val body = response.body
-    // buffer the stream so the duration probe can peek at the first frames
-    // and reset before regular reads start
-    val buffered = java.io.BufferedInputStream(body.byteStream(), PROBE_BUFFER_BYTES)
-    val contentLength = body.contentLength()
-    // skip the probe once a duration is known: it only delays first audio and
-    // the catalog already has a correct value from a previous play/probe-ahead
-    if (contentLength > 0 && !hasMeasuredDuration(ref)) {
-      probeDuration(dataSpec, ref, contentLength, buffered)
-    }
-    inputStream = buffered
-    // the open ended range returns the full remaining stream; cap it to the
-    // requested window so read() stops exactly at dataSpec.length
-    bytesRemaining = when {
-      dataSpec.length != C.LENGTH_UNSET.toLong() -> dataSpec.length
-      contentLength >= 0 -> contentLength
-      else -> -1L
+    try {
+      // buffer the stream so the duration probe can peek at the first frames
+      // and reset before regular reads start
+      val buffered = java.io.BufferedInputStream(body.byteStream(), PROBE_BUFFER_BYTES)
+      val contentLength = body.contentLength()
+      // skip the probe once a duration is known: it only delays first audio and
+      // the catalog already has a correct value from a previous play/probe-ahead
+      if (contentLength > 0 && !hasMeasuredDuration(ref)) {
+        probeDuration(dataSpec, ref, contentLength, buffered)
+      }
+      // A server may ignore Range and return the full resource with 200. A 206
+      // body already starts at the requested position and must not be skipped.
+      val bytesToSkip = if (response.code == 200) dataSpec.position else 0L
+      skipResponsePrefix(buffered, bytesToSkip)
+      inputStream = buffered
+      val available = if (contentLength >= 0L) (contentLength - bytesToSkip).coerceAtLeast(0L) else -1L
+      bytesRemaining = when {
+        dataSpec.length != C.LENGTH_UNSET.toLong() && available >= 0L -> minOf(dataSpec.length, available)
+        dataSpec.length != C.LENGTH_UNSET.toLong() -> dataSpec.length
+        else -> available
+      }
+    } catch (e: IOException) {
+      response.close()
+      this.response = null
+      openedUri = null
+      throw e
     }
     transferStarted(dataSpec)
-    return when {
-      dataSpec.length != C.LENGTH_UNSET.toLong() -> dataSpec.length
-      bytesRemaining >= 0 -> bytesRemaining
-      else -> -1L
+    return bytesRemaining
+  }
+
+  private fun skipResponsePrefix(
+    stream: java.io.InputStream,
+    byteCount: Long,
+  ) {
+    if (byteCount == 0L) return
+    val buffer = ByteArray(PROBE_STEP_BYTES)
+    var remaining = byteCount
+    while (remaining > 0L) {
+      if (Thread.currentThread().isInterrupted) throw java.io.InterruptedIOException()
+      val read = stream.read(buffer, 0, minOf(remaining, buffer.size.toLong()).toInt())
+      if (read == -1) throw java.io.EOFException("Online stream ended before requested position $byteCount")
+      remaining -= read
     }
   }
 
@@ -240,13 +262,12 @@ public class OnlineStreamingDataSource internal constructor(
   ): Request {
     // sources occasionally hand out links on hosts with broken certificates;
     // those are served over http as well, so downgrade instead of failing
-    val requestUrl = OnlineStreamUrlPolicy.applyCertFallback(url)
+    val requestUrl = OnlineStreamUrlPolicy.applyCertFallback(url).toHttpUrl()
     val requestBuilder = Request.Builder().url(requestUrl)
     // urls served by the configured server require the bearer token; third
     // party cdn links must not receive it
-    val base = baseUrlProvider().trim().trimEnd('/')
     val token = tokenProvider().trim()
-    if (token.isNotEmpty() && requestUrl.startsWith(base)) {
+    if (token.isNotEmpty() && requestUrl.hasSameOnlineOrigin(baseUrlProvider())) {
       requestBuilder.header("Authorization", "Bearer $token")
     }
     val rangeStart = dataSpec.position

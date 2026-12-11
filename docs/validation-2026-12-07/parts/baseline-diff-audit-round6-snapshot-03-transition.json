@@ -1,0 +1,24 @@
+{
+  "previous": "baseline-diff-audit-round6-snapshot-02",
+  "current": "baseline-diff-audit-round6-snapshot-03",
+  "inputChanges": [
+    {
+      "path": "core/playback/src/test/kotlin/voice/core/playback/session/PlaybackServiceTeardownRegressionTest.kt",
+      "snapshot02Sha256": "253f9462b3d6378842f13eaf380e5ce5063f2886a794e90bfc37ffc23324f1ec",
+      "snapshot03Sha256": "752b23be33db78b024bd041050f2a8f04ade37e46fb5791b127a9616f2641f39"
+    }
+  ],
+  "nonTestInputChanges": [],
+  "productionFileGroups": {
+    "app/": 2,
+    "core/data/": 22,
+    "core/documentfile/": 3,
+    "core/scanner/": 18,
+    "core/online/": 11,
+    "core/playback/": 11,
+    "core/webdav/": 10,
+    "features/webdav/": 6,
+    "features/bookOverview/": 7,
+    "features/widget/": 4
+  }
+}

@@ -67,7 +67,7 @@ interface ExtensionsProvider {
 
   @Provides
   @IntoSet
-  fun extensionsNavEntryProvider(): NavEntryProvider<*> = NavEntryProvider<Destination.ExtensionSources> { key ->
+  fun extensionsNavEntryProvider(): NavEntryProvider<*> = NavEntryProvider<Destination.JdrExtensionSources> { key ->
     NavEntry(key) {
       ExtensionsScreen(origin = Origin.Default)
     }

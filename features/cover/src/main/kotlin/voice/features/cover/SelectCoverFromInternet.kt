@@ -3,6 +3,7 @@ package voice.features.cover
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavEntry
@@ -43,7 +44,7 @@ fun SelectCoverFromInternet(bookId: BookId) {
       .create(bookId)
   }
 
-  val sink = MutableSharedFlow<SelectCoverFromInternetViewModel.Events>(extraBufferCapacity = 1)
+  val sink = remember { MutableSharedFlow<SelectCoverFromInternetViewModel.Events>(extraBufferCapacity = 1) }
   SelectCoverFromInternet(
     viewState = viewModel.viewState(sink),
     onCloseClick = viewModel::onCloseClick,

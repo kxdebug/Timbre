@@ -154,6 +154,9 @@ class PositionUpdater(
         declaredDurationMs = mediaItem.mediaMetadata.durationMs,
       ),
     )
+    if (force) {
+      onlinePlaybackCatalog.flushPositions(bookId)
+    }
     bookRepo.updatePlaybackPosition(
       id = bookId,
       currentChapter = chapterId,

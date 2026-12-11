@@ -163,6 +163,7 @@ public class JdrArchive private constructor(
             throw JdrFormatException("非法的包内路径: $name")
           }
           if (entry.isDirectory) {
+            if (zip.read() != -1) throw JdrFormatException("目录条目不能包含数据: $name")
             entry = zip.nextEntry
             continue
           }

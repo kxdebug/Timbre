@@ -1,12 +1,10 @@
 package voice.core.scanner
 
-import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.sync.Semaphore
@@ -16,11 +14,8 @@ import voice.core.data.Chapter
 import voice.core.data.ChapterId
 import voice.core.data.isAudioFile
 import voice.core.data.repo.ChapterRepo
-import voice.core.data.store.FilenameOnlyImportStore
 import voice.core.documentfile.CachedDocumentFile
-import voice.core.documentfile.walk
 import voice.core.logging.api.Logger
-import voice.core.webdav.WebDavCredentialResolver
 import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -43,19 +38,16 @@ internal class ChapterParser(
   private val mediaAnalyzer: MediaAnalyzer,
   private val scanProgressReporter: ScanProgressReporter,
   private val playbackIoGate: PlaybackIoGate,
-  @FilenameOnlyImportStore
-  private val filenameOnlyImportStore: DataStore<Boolean>,
-  private val webDavCredentialResolver: WebDavCredentialResolver,
 ) {
 
   suspend fun parse(
     documentFile: CachedDocumentFile,
     onProgress: suspend (ChapterParseResult) -> Unit = { },
   ): ChapterParseResult {
-    val audioFiles = documentFile.walk()
+    val audioFiles = documentFile.walkInDisplayOrder()
       .transform { if (it.isAudioFile()) emit(it) }
       .toList()
-    return parse(documentFile, audioFiles, Semaphore(1), onProgress = onProgress)
+    return parse(documentFile, audioFiles, Semaphore(1), preserveFileOrder = true, onProgress = onProgress)
   }
 
   /**
@@ -82,21 +74,16 @@ internal class ChapterParser(
     audioFiles: List<CachedDocumentFile>,
     analysisSemaphore: Semaphore = Semaphore(1),
     analysisPermits: Int = 1,
+    preserveFileOrder: Boolean = false,
     onProgress: suspend (ChapterParseResult) -> Unit = { },
   ): ChapterParseResult {
     val bookId = BookId(documentFile.uri)
-    // Filename-only import: for books on a configured WebDAV server the
-    // per-file analysis can be skipped entirely - one listing per folder is
-    // all the import needs. A book with thousands of chapters would otherwise
-    // open every single file over the network just to read its duration and
-    // tags, which costs one HTTP round trip per chapter.
-    val filenameOnly = filenameOnlyImportStore.data.first() &&
-      webDavCredentialResolver.byUri(documentFile.uri) != null
+    val filenameOnly = documentFile.filenameOnly
     // bulk load existing chapters so the per-file checks hit the cache instead
     // of issuing one SELECT per audio file
     chapterRepo.prefetch(audioFiles.map { ChapterId(it.uri) })
 
-    val sortedFiles = audioFiles.sortedBy { ChapterId(it.uri) }
+    val sortedFiles = if (preserveFileOrder) audioFiles else audioFiles.inDisplayOrder()
     val chapters = mutableListOf<Chapter>()
     val metadataByChapter = mutableMapOf<ChapterId, Metadata>()
     val publishStride = publishStride(sortedFiles.size)
@@ -139,6 +126,9 @@ internal class ChapterParser(
               onProgress(parseResult(chapters, metadataByChapter, failedChapters))
             }
           }
+        }
+        if (unpublishedChapters.isNotEmpty()) {
+          chapterRepo.putAll(unpublishedChapters)
         }
       }
       Logger.i("analyzed ${chapters.size}/${sortedFiles.size} chapters of $documentFile in $batchDuration")
@@ -185,6 +175,10 @@ internal class ChapterParser(
       null
     }
     if (cached != null && cached.fileLastModified == lastModified && cached.fileSize == fileSize) {
+      if (file.filenameOnly) {
+        val metadata = filenameOnlyMetadata(file, cached.duration)
+        return cached.copy(name = metadata.fileName) to metadata
+      }
       return cached to null
     }
 

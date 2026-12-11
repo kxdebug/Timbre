@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <receiver android:name="voice.app.ScannerFixtureControlReceiver" android:exported="true" />
+    <receiver android:name="voice.app.BookshelfFixtureControlReceiver" android:exported="true" />
+    <provider
+      android:name="voice.app.BookshelfValidationDocumentsProvider"
+      android:authorities="${applicationId}.bookshelf-documents"
+      android:exported="true"
+      android:permission="android.permission.MANAGE_DOCUMENTS"
+      android:grantUriPermissions="true">
+      <intent-filter>
+        <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+      </intent-filter>
+    </provider>
+    <provider
+      android:name="voice.app.ScannerFaultDocumentsProvider"
+      android:authorities="${applicationId}.scannerfault"
+      android:exported="true"
+      android:permission="android.permission.MANAGE_DOCUMENTS"
+      android:grantUriPermissions="true">
+      <intent-filter>
+        <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+      </intent-filter>
+    </provider>
+  </application>
+</manifest>

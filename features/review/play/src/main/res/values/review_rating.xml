@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="review_rating_stars">
+    <item quantity="one">%1$d star</item>
+    <item quantity="other">%1$d stars</item>
+  </plurals>
+</resources>

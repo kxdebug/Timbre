@@ -6,6 +6,10 @@ import androidx.compose.runtime.getValue
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -34,8 +38,10 @@ data class WebDavBackupFolderViewState(
   val entries: List<Entry> = emptyList(),
   val loading: Boolean = true,
   val error: WebDavBrowseError? = null,
+  val saving: Boolean = false,
 ) {
   val browsing: Boolean get() = serverId != null
+  val canUseCurrentFolder: Boolean get() = browsing && path.isNotBlank() && !loading && error == null && !saving
 
   /** Path below the server base directory, "/" for the base itself. */
   val relativePath: String
@@ -71,6 +77,8 @@ class WebDavBackupFolderViewModel(
 ) {
 
   private val scope = MainScope(dispatcherProvider)
+  private var requestGeneration = 0L
+  private var loadJob: Job? = null
 
   private val state = MutableStateFlow(WebDavBackupFolderViewState())
 
@@ -81,39 +89,75 @@ class WebDavBackupFolderViewModel(
   }
 
   init {
+    val generation = requestGeneration
     scope.launch {
-      val servers = webDavLibrary.servers().first()
-      if (servers.isEmpty()) {
-        state.update { it.copy(servers = emptyList(), loading = false) }
-        return@launch
-      }
-      // a single server has nothing to choose, go straight to its folders
-      if (servers.size == 1) {
-        openServer(servers.first())
-      } else {
-        state.update {
-          it.copy(
-            servers = servers.map { server -> WebDavBackupFolderViewState.ServerOption(server.id, server.name) },
-            loading = false,
-          )
+      try {
+        val servers = webDavLibrary.servers().first()
+        if (generation != requestGeneration) return@launch
+        if (servers.isEmpty()) {
+          state.update { it.copy(servers = emptyList(), loading = false) }
+          return@launch
+        }
+        // a single server has nothing to choose, go straight to its folders
+        if (servers.size == 1) {
+          openServer(servers.first(), generation)
+        } else {
+          state.update {
+            it.copy(
+              servers = servers.map { server -> WebDavBackupFolderViewState.ServerOption(server.id, server.name) },
+              loading = false,
+            )
+          }
+        }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (_: Exception) {
+        if (generation == requestGeneration) {
+          state.update { it.copy(loading = false, error = WebDavBrowseError.Generic) }
         }
       }
     }
   }
 
   fun chooseServer(serverId: String) {
+    if (state.value.saving) return
+    val generation = ++requestGeneration
+    loadJob?.cancel()
+    state.update { it.copy(loading = true, error = null) }
     scope.launch {
-      val server = webDavLibrary.server(serverId)
-      if (server == null) {
-        state.update { it.copy(loading = false, error = WebDavBrowseError.Generic) }
-        return@launch
+      try {
+        val server = webDavLibrary.server(serverId)
+        if (generation != requestGeneration) return@launch
+        if (server == null) {
+          state.update { it.copy(loading = false, error = WebDavBrowseError.Generic) }
+          return@launch
+        }
+        openServer(server, generation)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (_: Exception) {
+        if (generation == requestGeneration) {
+          state.update { it.copy(loading = false, error = WebDavBrowseError.Generic) }
+        }
       }
-      openServer(server)
     }
   }
 
-  private suspend fun openServer(server: WebDavServer) {
-    val current = backupService.currentLocation()
+  private suspend fun openServer(
+    server: WebDavServer,
+    generation: Long,
+  ) {
+    val current = try {
+      backupService.currentLocation()
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      if (generation == requestGeneration) {
+        state.update { it.copy(loading = false, error = WebDavBrowseError.Generic) }
+      }
+      return
+    }
+    if (generation != requestGeneration) return
     val start = if (current?.serverId == server.id) current.folderUrl else server.baseUrl
     state.update {
       it.copy(
@@ -130,19 +174,27 @@ class WebDavBackupFolderViewModel(
   }
 
   fun load(url: String) {
-    val serverId = state.value.serverId ?: return
-    scope.launch {
-      state.update { it.copy(loading = true, error = null) }
+    val current = state.value
+    val serverId = current.serverId ?: return
+    if (current.saving) return
+    val generation = ++requestGeneration
+    loadJob?.cancel()
+    state.update { it.copy(loading = true, error = null) }
+    loadJob = scope.launch {
       try {
         val entries = webDavLibrary.list(serverId, url)
           .filter { it.isDirectory }
           .sortedBy { it.name.lowercase() }
           .map { resource: WebDavResource -> WebDavBackupFolderViewState.Entry(resource.url, resource.name) }
+        currentCoroutineContext().ensureActive()
+        if (generation != requestGeneration) return@launch
         state.update { it.copy(path = url.trimEnd('/'), entries = entries, loading = false) }
-      } catch (e: WebDavException.Auth) {
-        state.update { it.copy(loading = false, error = WebDavBrowseError.Auth) }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (_: WebDavException.Auth) {
+        if (generation == requestGeneration) state.update { it.copy(loading = false, error = WebDavBrowseError.Auth) }
       } catch (_: Exception) {
-        state.update { it.copy(loading = false, error = WebDavBrowseError.Generic) }
+        if (generation == requestGeneration) state.update { it.copy(loading = false, error = WebDavBrowseError.Generic) }
       }
     }
   }
@@ -153,7 +205,7 @@ class WebDavBackupFolderViewModel(
 
   fun up() {
     val current = state.value
-    if (!current.browsing || current.path.trimEnd('/') == current.rootUrl) return
+    if (current.saving || !current.browsing || current.path.trimEnd('/') == current.rootUrl) return
     val parent = current.path.trimEnd('/').substringBeforeLast('/', missingDelimiterValue = "")
     if (parent.length < current.rootUrl.length) {
       load(current.rootUrl)
@@ -166,15 +218,37 @@ class WebDavBackupFolderViewModel(
   fun useCurrentFolder() {
     val current = state.value
     val serverId = current.serverId ?: return
-    if (current.path.isBlank()) return
+    if (!current.canUseCurrentFolder) return
+    val generation = requestGeneration
+    state.update { it.copy(saving = true) }
     scope.launch {
-      backupService.setLocation(serverId = serverId, folderUrl = current.path)
-      navigator.goBack()
+      try {
+        backupService.setLocation(serverId = serverId, folderUrl = current.path)
+        if (generation == requestGeneration) navigator.goBack()
+      } catch (e: CancellationException) {
+        if (generation == requestGeneration) state.update { it.copy(saving = false) }
+        throw e
+      } catch (_: WebDavException.Auth) {
+        if (generation == requestGeneration) state.update { it.copy(saving = false, error = WebDavBrowseError.Auth) }
+      } catch (_: Exception) {
+        if (generation == requestGeneration) state.update { it.copy(saving = false, error = WebDavBrowseError.Generic) }
+      }
     }
   }
 
   fun back() {
+    if (state.value.saving) return
+    requestGeneration++
+    loadJob?.cancel()
     navigator.goBack()
+  }
+
+  /** Opens the server list so a missing server can be added without leaving the flow. */
+  fun openServers() {
+    if (state.value.saving) return
+    requestGeneration++
+    loadJob?.cancel()
+    navigator.goTo(Destination.WebDavServers(origin))
   }
 
   @AssistedFactory

@@ -46,6 +46,12 @@ internal constructor(
     File(context.filesDir, "bookCoversUserChosen").also { it.mkdirs() }
   }
 
+  // remembers the books whose cover was drawn from the book name, so a
+  // streamed book can drop that placeholder later
+  private val generatedCoverMarkerDir: File by lazy {
+    File(context.filesDir, "bookCoversGenerated").also { it.mkdirs() }
+  }
+
   public suspend fun save(
     bookId: BookId,
     cover: Bitmap,
@@ -53,16 +59,14 @@ internal constructor(
   ) {
     val newCover = newBookCoverFile()
 
-    withContext(Dispatchers.IO) {
-      // scale down if bitmap is too large
-      val preferredSize = 1920
-      val bitmapToSave = if (max(cover.width, cover.height) > preferredSize) {
-        cover.scale(preferredSize, preferredSize)
-      } else {
-        cover
-      }
-
-      try {
+    try {
+      withContext(Dispatchers.IO) {
+        val preferredSize = 1920
+        val bitmapToSave = if (max(cover.width, cover.height) > preferredSize) {
+          cover.scale(preferredSize, preferredSize)
+        } else {
+          cover
+        }
         FileOutputStream(newCover).use {
           val compressFormat = when (newCover.extension) {
             "png" -> Bitmap.CompressFormat.PNG
@@ -74,24 +78,58 @@ internal constructor(
             }
             else -> error("Unhandled image extension for $newCover")
           }
-          bitmapToSave.compress(compressFormat, 70, it)
+          if (!bitmapToSave.compress(compressFormat, 70, it)) {
+            throw IOException("Could not encode cover for $bookId")
+          }
           it.flush()
         }
-      } catch (e: IOException) {
-        Logger.w(e, "Error at saving image with destination=$newCover")
       }
+    } catch (e: Exception) {
+      deleteCover(newCover)
+      throw e
     }
 
-    setBookCover(newCover, bookId)
-    if (fromUser) {
-      runCatching { coverMarkerFile(userCoverMarkerDir, bookId).createNewFile() }
-        .onFailure { Logger.w(it, "Could not write the user cover marker for $bookId") }
+    withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+      setBookCover(newCover, bookId)
+      if (fromUser) {
+        runCatching { coverMarkerFile(userCoverMarkerDir, bookId).createNewFile() }
+          .onFailure { Logger.w(it, "Could not write the user cover marker for $bookId") }
+      }
     }
   }
 
   /** Whether [bookId]'s current cover was chosen manually (never auto-replaced). */
   public fun hasUserChosenCover(bookId: BookId): Boolean {
     return coverMarkerFile(userCoverMarkerDir, bookId).exists()
+  }
+
+  /** Remembers that [bookId]'s cover was drawn from its name, not found. */
+  public fun markGeneratedCover(bookId: BookId) {
+    runCatching { coverMarkerFile(generatedCoverMarkerDir, bookId).createNewFile() }
+      .onFailure { Logger.w(it, "Could not write the generated cover marker for $bookId") }
+  }
+
+  /** Whether [bookId]'s current cover was drawn from its name. */
+  public fun hasGeneratedCover(bookId: BookId): Boolean {
+    return coverMarkerFile(generatedCoverMarkerDir, bookId).exists()
+  }
+
+  public fun forgetGeneratedCover(bookId: BookId) {
+    runCatching { coverMarkerFile(generatedCoverMarkerDir, bookId).delete() }
+      .onFailure { Logger.w(it, "Could not delete the generated cover marker for $bookId") }
+  }
+
+  /** Removes the cover of [bookId], so the ui falls back to its placeholder. */
+  public suspend fun clearCover(bookId: BookId) {
+    withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+      var oldCover: File? = null
+      repo.updateBook(bookId) {
+        oldCover = it.cover
+        it.copy(cover = null)
+      }
+      oldCover?.let { deleteCover(it) }
+      forgetGeneratedCover(bookId)
+    }
   }
 
   internal suspend fun newBookCoverFile(): File {
@@ -106,15 +144,34 @@ internal constructor(
     cover: File,
     bookId: BookId,
   ) {
-    val oldCover = repo.get(bookId)?.content?.cover
-    if (oldCover != null) {
-      withContext(Dispatchers.IO) {
-        oldCover.delete()
+    withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+      var oldCover: File? = null
+      try {
+        oldCover = repo.get(bookId)?.content?.cover
+        if (!cover.isFile || cover.length() == 0L) throw IOException("Cover is missing or empty: $cover")
+        var published = false
+        repo.updateBook(bookId) {
+          oldCover = it.cover
+          published = true
+          it.copy(cover = cover)
+        }
+        if (!published) throw IOException("Book does not exist: $bookId")
+      } catch (e: Exception) {
+        if (cover != oldCover) deleteCover(cover)
+        throw e
       }
+      forgetGeneratedCover(bookId)
+      oldCover?.takeIf { it != cover }?.let { deleteCover(it) }
     }
+  }
 
-    repo.updateBook(bookId) {
-      it.copy(cover = cover)
+  private suspend fun deleteCover(cover: File) {
+    withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+      try {
+        cover.delete()
+      } catch (e: Exception) {
+        Logger.w(e, "Could not delete cover $cover")
+      }
     }
   }
 }

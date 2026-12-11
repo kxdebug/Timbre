@@ -25,6 +25,7 @@ internal class Mp4BoxParser(
   hdlrVisitor: HdlrVisitor,
   ilstVisitor: IlstVisitor,
   keysVisitor: KeysVisitor,
+  tkhdVisitor: voice.core.scanner.mp4.visitor.TkhdVisitor,
 ) {
 
   private val visitors = listOf(
@@ -37,6 +38,7 @@ internal class Mp4BoxParser(
     hdlrVisitor,
     ilstVisitor,
     keysVisitor,
+    tkhdVisitor,
   )
   private val visitorByPath = visitors
     .flatMap { visitor -> visitor.allPaths.map { path -> path to visitor } }
@@ -64,6 +66,7 @@ internal class Mp4BoxParser(
     parseOutput: Mp4ChpaterExtractorOutput,
   ) {
     while (input.position < parentEnd) {
+      if (parentEnd - input.position < Mp4Box.HEADER_SIZE) return
       scratch.reset(Mp4Box.HEADER_SIZE)
       if (!input.readFully(scratch.data, 0, Mp4Box.HEADER_SIZE)) {
         return
@@ -95,6 +98,11 @@ internal class Mp4BoxParser(
         Logger.w("Invalid box size $atomSize for $atomType")
         return
       }
+      val remaining = minOf(parentEnd, input.length.takeIf { it >= 0 } ?: Long.MAX_VALUE) - input.position
+      if (payloadSize > remaining) {
+        Logger.w("Box $atomType exceeds its parent or source boundary")
+        return
+      }
       val payloadEnd = input.position + payloadSize
       val currentPath = path + atomType
       Logger.d("Current path: $currentPath, atomType: $atomType")
@@ -104,7 +112,7 @@ internal class Mp4BoxParser(
       when {
         visitor != null -> {
           Logger.v("Found ${visitor.path.last()}!")
-          if (payloadSize > Int.MAX_VALUE) {
+          if (payloadSize > MAX_METADATA_BOX_SIZE) {
             Logger.w("Box $currentPath is too big to be parsed")
             return
           }
@@ -167,3 +175,4 @@ internal class Mp4BoxParser(
 /** `meta` is a full box, so its children start after a version and flags field. */
 private const val FULL_BOX = "meta"
 private const val FULL_BOX_HEADER_SIZE = 4L
+private const val MAX_METADATA_BOX_SIZE = 16 * 1024 * 1024L

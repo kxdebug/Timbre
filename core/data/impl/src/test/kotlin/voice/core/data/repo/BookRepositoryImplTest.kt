@@ -33,6 +33,81 @@ class BookRepositoryImplTest {
   }
 
   @Test
+  fun localCollectionsDoNotPrefetchOrResolveRemoteChapters() = test {
+    val local = BookId("content://local/book")
+    val remoteIds = listOf("http://dav/book", "HTTPS://dav/book", "cloud://drive/book", "online://source/book").map(::BookId)
+    val inactive = BookId("file:///inactive")
+    (remoteIds + local + inactive).forEach { putBook(it, ChapterId(it.value + "/chapter"), 0) }
+    contentRepo.put(contentRepo.get(inactive)!!.copy(isActive = false))
+    val localChapter = ChapterId(local.value + "/chapter")
+
+    assertEquals(listOf(local), repo.localFlow().first().map { it.id })
+    assertEquals(setOf(localChapter), prefetched.toSet())
+    assertEquals(setOf(localChapter), resolved.toSet())
+
+    prefetched.clear()
+    resolved.clear()
+    val coldRepo = BookRepositoryImpl(trackedChapterRepo, contentRepo)
+    assertEquals(listOf(local), coldRepo.localBooks().map { it.id })
+    assertEquals(setOf(localChapter), prefetched.toSet())
+    assertEquals(setOf(localChapter), resolved.toSet())
+
+    // Search/backup retain the full library and playback can still load one remote book.
+    prefetched.clear()
+    resolved.clear()
+    val remote = remoteIds.first()
+    assertEquals(remote, BookRepositoryImpl(trackedChapterRepo, contentRepo).get(remote)?.id)
+    assertEquals(setOf(ChapterId(remote.value + "/chapter")), prefetched.toSet())
+    assertEquals(setOf(ChapterId(remote.value + "/chapter")), resolved.toSet())
+    assertEquals((remoteIds + local).toSet(), repo.all().map { it.id }.toSet())
+    assertEquals((remoteIds + local).toSet(), repo.flow().first().map { it.id }.toSet())
+  }
+
+  @Test
+  fun localFlowObservesLocalChapterChanges() = runTest {
+    TestEnvironment().use { env ->
+      val id = BookId("file:///local")
+      val chapterId = ChapterId("file:///local/chapter")
+      env.putBook(id, chapterId, 0)
+      val durations = mutableListOf<Long>()
+      backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+        env.repo.localFlow().collect { durations += it.single().chapters.single().duration }
+      }
+      advanceUntilIdle()
+      env.chapterRepo.put(env.chapterRepo.get(chapterId)!!.copy(duration = 50_000))
+      advanceUntilIdle()
+      assertEquals(listOf(42_000L, 50_000L), durations)
+    }
+  }
+
+  @Test
+  fun scannerReconciliationNeverChangesMappedPlaylistActivityOrProgress() = test {
+    val activeCloud = BookId("cloud://quark/account/active")
+    val inactiveCloud = BookId("cloud://quark/account/inactive")
+    val local = BookId("file:///local")
+    val remote = BookId("https://example.com/book")
+    val inactiveRemote = BookId("http://example.com/inactive")
+    for (id in listOf(activeCloud, inactiveCloud, local, remote, inactiveRemote)) {
+      putBook(id, ChapterId(id.value + "/chapter"), positionInChapter = 123L)
+    }
+    contentRepo.put(contentRepo.get(inactiveCloud)!!.copy(isActive = false))
+    contentRepo.put(contentRepo.get(inactiveRemote)!!.copy(isActive = false))
+    // Local scans never reconcile directory playback records.
+    contentRepo.setAllInactiveExcept(listOf(local))
+    assertTrue(contentRepo.get(activeCloud)!!.isActive)
+    assertEquals(false, contentRepo.get(inactiveCloud)!!.isActive)
+    assertTrue(contentRepo.get(local)!!.isActive)
+    assertTrue(contentRepo.get(remote)!!.isActive)
+    assertEquals(false, contentRepo.get(inactiveRemote)!!.isActive)
+    assertEquals(123L, contentRepo.get(remote)!!.positionInChapter)
+    assertEquals(123L, contentRepo.get(activeCloud)!!.positionInChapter)
+    contentRepo.setAllInactiveExcept(listOf(inactiveCloud, remote))
+    assertEquals(false, contentRepo.get(inactiveCloud)!!.isActive)
+    assertTrue(contentRepo.get(remote)!!.isActive)
+    assertEquals(false, contentRepo.get(local)!!.isActive)
+  }
+
+  @Test
   fun libraryFlowShowsFreshPositions() = test {
     val bookId = BookId("book")
     val chapterId = ChapterId("chapter")
@@ -142,9 +217,22 @@ class BookRepositoryImplTest {
     private val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDb::class.java)
       .allowMainThreadQueries()
       .build()
-    private val contentRepo = BookContentRepoImpl(db.bookContentDao())
+    val contentRepo = BookContentRepoImpl(db.bookContentDao())
     val chapterRepo = ChapterRepoImpl(db.chapterDao())
-    val repo = BookRepositoryImpl(chapterRepo, contentRepo)
+    val prefetched = mutableListOf<ChapterId>()
+    val resolved = mutableListOf<ChapterId>()
+    val trackedChapterRepo = object : ChapterRepo by chapterRepo {
+      override suspend fun prefetch(ids: Collection<ChapterId>) {
+        prefetched += ids
+        chapterRepo.prefetch(ids)
+      }
+
+      override suspend fun get(id: ChapterId): Chapter? {
+        resolved += id
+        return chapterRepo.get(id)
+      }
+    }
+    val repo = BookRepositoryImpl(trackedChapterRepo, contentRepo)
 
     suspend fun putBook(
       bookId: BookId,

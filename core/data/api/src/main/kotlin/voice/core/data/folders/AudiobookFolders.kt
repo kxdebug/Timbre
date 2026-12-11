@@ -8,6 +8,9 @@ import voice.core.documentfile.CachedDocumentFile
 public interface AudiobookFolders {
   public fun all(): Flow<Map<FolderType, List<DocumentFileWithUri>>>
 
+  /** Resolves the current registrations against one persisted-permission snapshot. */
+  public fun snapshot(): Flow<AudiobookFolderSnapshot>
+
   public suspend fun add(
     uri: Uri,
     type: FolderType,

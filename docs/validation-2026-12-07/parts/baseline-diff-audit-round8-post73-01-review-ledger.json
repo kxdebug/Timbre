@@ -1,0 +1,5454 @@
+{
+  "createdAt": "2026-12-07T08:55:34.168626+00:00",
+  "audit": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73-01.json",
+  "diff": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73-01-production.diff",
+  "diffSha256": "3ecc8ed543ad26d09e574ebd4ae0f101dcd1613bfbde746f462b053e16401016",
+  "readMethod": "functions.read sequential explicit ranges, all returned complete; not a filename-only or prior-21-file review",
+  "completeReadRanges": [
+    [
+      1,
+      508
+    ],
+    [
+      509,
+      895
+    ],
+    [
+      896,
+      1422
+    ],
+    [
+      1423,
+      1902
+    ],
+    [
+      1903,
+      2349
+    ],
+    [
+      2350,
+      2899
+    ],
+    [
+      2900,
+      3341
+    ],
+    [
+      3342,
+      3701
+    ],
+    [
+      3702,
+      3976
+    ],
+    [
+      3977,
+      4362
+    ],
+    [
+      4363,
+      4704
+    ],
+    [
+      4705,
+      5104
+    ],
+    [
+      5105,
+      5303
+    ],
+    [
+      5304,
+      5760
+    ],
+    [
+      5761,
+      6121
+    ],
+    [
+      6122,
+      6581
+    ],
+    [
+      6582,
+      7109
+    ],
+    [
+      7110,
+      7563
+    ],
+    [
+      7564,
+      7983
+    ],
+    [
+      7984,
+      8417
+    ],
+    [
+      8418,
+      8777
+    ],
+    [
+      8778,
+      9281
+    ],
+    [
+      9282,
+      9503
+    ]
+  ],
+  "nonTestFilesReviewed": 137,
+  "hunksReviewed": 376,
+  "unreadNonTestFiles": [],
+  "unreadNonTestHunks": [],
+  "testReview": "174 changed test inputs in fixed snapshot inventoried, not all test oracles reviewed by this task",
+  "records": [
+    {
+      "index": 1,
+      "path": "app/build.gradle.kts",
+      "category": "build",
+      "diffStartLine": 2,
+      "diffEndLine": 34,
+      "hunks": [
+        {
+          "diffLine": 6,
+          "header": "@@ -92,8 +92,11 @@"
+        },
+        {
+          "diffLine": 18,
+          "header": "@@ -268,6 +271,15 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "de999ad4fb4aeb9bba2a389dd33491ba431d1f0469d309b324e4fad1253ea9f9",
+        "bytes": 9767,
+        "kind": "text",
+        "crlfCount": 273,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "d2ba72d3a8fcad6788d8adf3fd0bf54d5ae01e7f815ac68bde170d00edff406c",
+        "bytes": 10363,
+        "kind": "text",
+        "crlfCount": 285,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "仅androidTest schema assets及已有catalog测试依赖，app身份/版本/签名/打包/release段与基准一致。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 2,
+      "path": "app/src/main/kotlin/voice/app/MainActivity.kt",
+      "category": "production",
+      "diffStartLine": 35,
+      "diffEndLine": 50,
+      "hunks": [
+        {
+          "diffLine": 39,
+          "header": "@@ -100,9 +100,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "4970181f94ddea946b29f9fb40357532c79ab4e3772671178c70520e7c211565",
+        "bytes": 8087,
+        "kind": "text",
+        "crlfCount": 221,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "ac9587c399330d18fa79c5a14b2ea2df5459a8f0d067333b080ee37e222829e0",
+        "bytes": 8117,
+        "kind": "text",
+        "crlfCount": 221,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "APP-01仅为初始播放effect增加savedInstanceState空检查，保留导航与用户首屏设置。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 3,
+      "path": "core/baidu/src/main/kotlin/voice/core/baidu/BaiduDriveProvider.kt",
+      "category": "production",
+      "diffStartLine": 51,
+      "diffEndLine": 183,
+      "hunks": [
+        {
+          "diffLine": 55,
+          "header": "@@ -57,12 +57,8 @@"
+        },
+        {
+          "diffLine": 68,
+          "header": "@@ -97,9 +93,8 @@"
+        },
+        {
+          "diffLine": 78,
+          "header": "@@ -114,24 +109,12 @@"
+        },
+        {
+          "diffLine": 104,
+          "header": "@@ -156,9 +139,8 @@"
+        },
+        {
+          "diffLine": 114,
+          "header": "@@ -168,22 +150,16 @@"
+        },
+        {
+          "diffLine": 142,
+          "header": "@@ -221,9 +197,11 @@"
+        },
+        {
+          "diffLine": 155,
+          "header": "@@ -365,14 +343,8 @@"
+        },
+        {
+          "diffLine": 170,
+          "header": "@@ -407,12 +379,10 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "4a78d955c2d4a11a1dd7c92032c21a3c3d4d8133dfbb5dee7a049c89eb92bbe9",
+        "bytes": 18051,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 444,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "d918f509df5258f95cfb44b0ab4eb9c6a1d9ab32d256b300b2ebeef29ae8716f",
+        "bytes": 16725,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 414,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "??",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "CLOUD-01移除作为身份凭据的路径缓存，回退重新取meta并要求唯一匹配fs_id；原鉴权/域策略未改。多一次meta请求是必要成本，非冗余回退。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 4,
+      "path": "core/cloudDrive/src/main/kotlin/voice/core/cloudDrive/CloudDriveLibrary.kt",
+      "category": "production",
+      "diffStartLine": 184,
+      "diffEndLine": 199,
+      "hunks": [
+        {
+          "diffLine": 188,
+          "header": "@@ -58,10 +58,8 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "5d08c45eaf03128cfd39ccf567802726c9b52c1ed6bee72567ab94d8feb1dcbe",
+        "bytes": 13754,
+        "kind": "text",
+        "crlfCount": 306,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "9795ce91894ca195dbcc12a907ffbb72b2c20a614353b5cda5749cc42fd3efdf",
+        "bytes": 13576,
+        "kind": "text",
+        "crlfCount": 304,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "??",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "CLOUD-05只移除没有folderChildren即跳过TTL的条件，成功时间戳及force判断保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 5,
+      "path": "core/common/src/main/kotlin/voice/core/common/RemoteLibraryMutationGate.kt",
+      "category": "production",
+      "diffStartLine": 200,
+      "diffEndLine": 222,
+      "hunks": [
+        {
+          "diffLine": 204,
+          "header": "@@ -0,0 +1,17 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "6735552347349a389d1c44051cd1443bcfe3feaf6260754974bdbfc1fa9b478c",
+        "bytes": 609,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 17,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增core单例非重入Mutex，DI构造和withLock是协调入口，需调用方遵守gate→shelf顺序；不能当无直接构造调用的死代码。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 6,
+      "path": "core/common/src/main/kotlin/voice/core/common/comparator/ChineseNumeralNormalizer.kt",
+      "category": "production",
+      "diffStartLine": 223,
+      "diffEndLine": 242,
+      "hunks": [
+        {
+          "diffLine": 227,
+          "header": "@@ -48,12 +48,10 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0e7278a99c419a6c5b6fb7aba8b7ce4af9df3f82e4cdd63951572ecd2e2becb4",
+        "bytes": 3132,
+        "kind": "text",
+        "crlfCount": 106,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "5ccfc50ba93b70133068dac9f14d87f70716b635a1ffc412c504f7d9a8ea9007",
+        "bytes": 3093,
+        "kind": "text",
+        "crlfCount": 104,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "解析失败保留整run后continue，避免二次处理旧char/跳字；解析成功路径仍append数值。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 7,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/folders/AudiobookFolderSnapshot.kt",
+      "category": "production",
+      "diffStartLine": 243,
+      "diffEndLine": 260,
+      "hunks": [
+        {
+          "diffLine": 247,
+          "header": "@@ -0,0 +1,12 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "0083d70929c97eb8ddca0311991483a16e6eeed42655959f34c9a419901d2d41",
+        "bytes": 403,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 12,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "三份集合区分登记、已解析、未解析，isComplete依未解析集合；普通data合同不是冗余包装。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 8,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/folders/AudiobookFolders.kt",
+      "category": "production",
+      "diffStartLine": 261,
+      "diffEndLine": 277,
+      "hunks": [
+        {
+          "diffLine": 265,
+          "header": "@@ -6,8 +6,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "01ebe68e952b078a7e10659797c4fdf51b4149301726a84fe5418b94f565d157",
+        "bytes": 1026,
+        "kind": "text",
+        "crlfCount": 39,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "4c2fe30e2fb0ba06731631ad3028d279d3215a5a3fbb5db001f6dc69e4fd0898",
+        "bytes": 1172,
+        "kind": "text",
+        "crlfCount": 42,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增snapshot普通Flow成员，旧all保留，避免用过滤all伪造完整性。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 9,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/folders/ShelfFolderImporter.kt",
+      "category": "production",
+      "diffStartLine": 278,
+      "diffEndLine": 301,
+      "hunks": [
+        {
+          "diffLine": 282,
+          "header": "@@ -18,5 +18,18 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "47dab94a51f8ca9e4e10debe80f9f0d063efe8a2b47eda64d63bda159cc5b3ae",
+        "bytes": 658,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 22,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "53a3690b3d8994d6801b3dd663dd7087495da6a13a72c15ea0140116ae7d753a",
+        "bytes": 1387,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 35,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "??",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增成员URL迁移合同，明确顺序/碰撞/同根/祖先边界；core合同支撑feature实现，无core→feature声明。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 10,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/BookContentRepo.kt",
+      "category": "production",
+      "diffStartLine": 302,
+      "diffEndLine": 344,
+      "hunks": [
+        {
+          "diffLine": 306,
+          "header": "@@ -12,8 +12,25 @@"
+        },
+        {
+          "diffLine": 332,
+          "header": "@@ -54,11 +71,4 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "7903f0d06c711215a6d4e4b2e075f40e55242bb7589baae01e60eb8d83142679",
+        "bytes": 2122,
+        "kind": "text",
+        "crlfCount": 64,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "8c7deca95955914a8616b236fcc30b6ac31681808c75507e94ce6381da923101",
+        "bytes": 2693,
+        "kind": "text",
+        "crlfCount": 74,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "getOrPut扩展改成员共锁，新增update/claim，不允许改变id；删除旧非原子扩展有对应调用方迁移。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 11,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/BookRepository.kt",
+      "category": "production",
+      "diffStartLine": 345,
+      "diffEndLine": 364,
+      "hunks": [
+        {
+          "diffLine": 349,
+          "header": "@@ -29,8 +29,14 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "9dc909dabd2b646c49e372910581191b3c18b49da91e5c2df99d051a93298d63",
+        "bytes": 1998,
+        "kind": "text",
+        "crlfCount": 60,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "6efbec595d9cee2eb05f990fc79cb3f513e303cbed9dd4acd28e3b6603b2e509",
+        "bytes": 2187,
+        "kind": "text",
+        "crlfCount": 66,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增restoreBook一次提交及后置position发布，原公共方法保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 12,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/ChapterRepo.kt",
+      "category": "production",
+      "diffStartLine": 365,
+      "diffEndLine": 381,
+      "hunks": [
+        {
+          "diffLine": 369,
+          "header": "@@ -19,8 +19,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "38cc982c5029ce5e77e77b5f3a1b3a757f923382ebb044e8e08c90217e5563e6",
+        "bytes": 1101,
+        "kind": "text",
+        "crlfCount": 33,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "4ab58b0d0a2d71165a789aea9c5d0e89718ab6b87dec369102e9650aa704eff3",
+        "bytes": 1311,
+        "kind": "text",
+        "crlfCount": 36,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增expectedDuration CAS更新合同，用于仍存在行，返回Boolean用于拒绝过期回调。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 13,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/RemoteLibraryMutationCoordinator.kt",
+      "category": "production",
+      "diffStartLine": 382,
+      "diffEndLine": 393,
+      "hunks": [
+        {
+          "diffLine": 386,
+          "header": "@@ -0,0 +1,6 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "976a65d8fa9b6d842a00f3fe6dfaa1ebabdbf1662f402bfdd5f182e9e0a05bb0",
+        "bytes": 259,
+        "kind": "text",
+        "crlfCount": 6,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增core接口避免Delete feature依赖WebDAV实现，泛型block由生产binding提供。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 14,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigration.kt",
+      "category": "production",
+      "diffStartLine": 394,
+      "diffEndLine": 427,
+      "hunks": [
+        {
+          "diffLine": 398,
+          "header": "@@ -5,11 +5,27 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0fe0fe793dcf1bd20e5595e0670ff59ec26c8556256bf3a9f8f486dd259486cc",
+        "bytes": 443,
+        "kind": "text",
+        "crlfCount": 17,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "e234744fe9f63c70dd08864af34c28f15579add3d8e9dfb1d60b59f5ceba3f30",
+        "bytes": 1458,
+        "kind": "text",
+        "crlfCount": 33,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增pending/commit/resume/ack及旧API保留，阶段语义不同，不把旧兼容API仅凭生产调用减少删除。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 15,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationIntent.kt",
+      "category": "production",
+      "diffStartLine": 428,
+      "diffEndLine": 443,
+      "hunks": [
+        {
+          "diffLine": 432,
+          "header": "@@ -0,0 +1,10 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "fbd748ee90a31c5a80780c555deafcbde700a9b79c55a8431ce538cf21a62716",
+        "bytes": 292,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 10,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "持久owner/op/双prefix与不透明加密配置字段，为精确重放/确认所需。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 16,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/BookContentDao.kt",
+      "category": "production",
+      "diffStartLine": 444,
+      "diffEndLine": 460,
+      "hunks": [
+        {
+          "diffLine": 448,
+          "header": "@@ -17,8 +17,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "ceca1dc3a386fc71c10e885f0b48e20b566474ad06f4e1c4af3672c37a9fbd78",
+        "bytes": 1267,
+        "kind": "text",
+        "crlfCount": 51,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "ac13235ecf5688c16453178c930b98f0b1fac43b8e62e0c749494f12d4095ac9",
+        "bytes": 1358,
+        "kind": "text",
+        "crlfCount": 54,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增Room @UpdateExisting返回行数，拒绝旧身份INSERT；Room注解是隐式生成用途。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 17,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/BookmarkDao.kt",
+      "category": "production",
+      "diffStartLine": 461,
+      "diffEndLine": 491,
+      "hunks": [
+        {
+          "diffLine": 465,
+          "header": "@@ -3,8 +3,9 @@"
+        },
+        {
+          "diffLine": 475,
+          "header": "@@ -15,10 +16,13 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "bf62494d0cae2ded40b3ec7203be606094d039d9fcd70129d80d301a258d513c",
+        "bytes": 748,
+        "kind": "text",
+        "crlfCount": 24,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "cc2f8319c77679884c29dc78cebdc5f2fb45869e36057a79858b5b9d2c1a0d77",
+        "bytes": 832,
+        "kind": "text",
+        "crlfCount": 28,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "allForChapters新增bookId限定并更新repo调用，章节重叠不串所有者。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 18,
+      "path": "core/data/api/src/main/kotlin/voice/core/data/repo/internals/dao/ChapterDao.kt",
+      "category": "production",
+      "diffStartLine": 492,
+      "diffEndLine": 508,
+      "hunks": [
+        {
+          "diffLine": 496,
+          "header": "@@ -15,8 +15,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "46a158a4c3f6a0d7f275fef5083499c76ee676391b75a71ebc7af487efae2252",
+        "bytes": 725,
+        "kind": "text",
+        "crlfCount": 24,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "feaadac990d62b700d337dc04c93d829e305da601d98ef8c4ea0f67bd189a946",
+        "bytes": 936,
+        "kind": "text",
+        "crlfCount": 27,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "UPDATE duration按id+expectedDuration，不写其他元数据，行数供CAS判断。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 19,
+      "path": "core/data/impl/schemas/voice.core.data.repo.internals.AppDb/62.json",
+      "category": "other",
+      "diffStartLine": 509,
+      "diffEndLine": 895,
+      "hunks": [
+        {
+          "diffLine": 513,
+          "header": "@@ -0,0 +1,381 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "b962b5182325ef768293d152bdc09df7992e1b5cd7bbb9dbf7954b6c811c244b",
+        "bytes": 12374,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 380,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "全文新增schema已读；新intent表owner主键/op唯一，旧五entity对象和FTS触发器与初始61结构比较完全相同。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 20,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/backup/BookmarkBackupContributor.kt",
+      "category": "production",
+      "diffStartLine": 896,
+      "diffEndLine": 1000,
+      "hunks": [
+        {
+          "diffLine": 900,
+          "header": "@@ -38,8 +38,9 @@"
+        },
+        {
+          "diffLine": 910,
+          "header": "@@ -62,8 +63,20 @@"
+        },
+        {
+          "diffLine": 931,
+          "header": "@@ -83,16 +96,21 @@"
+        },
+        {
+          "diffLine": 956,
+          "header": "@@ -136,8 +154,9 @@"
+        },
+        {
+          "diffLine": 966,
+          "header": "@@ -158,9 +177,20 @@"
+        },
+        {
+          "diffLine": 988,
+          "header": "@@ -204,9 +234,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "f719a4694c73e3baee044f601d493bedb82551ea9ae74c8147549cdc9c83df80",
+        "bytes": 9898,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 264,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "9a52348e0752d15d62c743f776f894a9974388e35cc497537fabcd70cc14e852",
+        "bytes": 11300,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 296,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "三参成功映射限定恢复、空映射跳过、online映射重建chapter query；旧二参兼容保留而不是错误合并。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 21,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/folders/AudiobookFoldersImpl.kt",
+      "category": "production",
+      "diffStartLine": 1001,
+      "diffEndLine": 1094,
+      "hunks": [
+        {
+          "diffLine": 1005,
+          "header": "@@ -6,8 +6,9 @@"
+        },
+        {
+          "diffLine": 1015,
+          "header": "@@ -38,24 +39,47 @@"
+        },
+        {
+          "diffLine": 1074,
+          "header": "@@ -85,16 +109,13 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "a15edc996e8d22034a7906418d786ee9720c29e59558cc0536bab960abeb7598",
+        "bytes": 8950,
+        "kind": "text",
+        "crlfCount": 242,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "df40c9bfee30b183fbf8f8bc4ff2ae22070687cbb29293385d35cc74e5efbe3b",
+        "bytes": 9803,
+        "kind": "text",
+        "crlfCount": 263,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "一次permission快照+未解析登记，取消传播，grant同时校验scheme/authority；all委托snapshot保留ABI。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 22,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/BookContentRepoImpl.kt",
+      "category": "production",
+      "diffStartLine": 1095,
+      "diffEndLine": 1235,
+      "hunks": [
+        {
+          "diffLine": 1099,
+          "header": "@@ -1,9 +1,8 @@"
+        },
+        {
+          "diffLine": 1111,
+          "header": "@@ -18,11 +17,14 @@"
+        },
+        {
+          "diffLine": 1129,
+          "header": "@@ -63,22 +65,68 @@"
+        },
+        {
+          "diffLine": 1209,
+          "header": "@@ -86,16 +134,17 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "ed315e31db968aa7ad239056049f30053801a8a0935cc0530384f3e8df0f3eb5",
+        "bytes": 3913,
+        "kind": "text",
+        "crlfCount": 128,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "1fd3d534023807be0067bd23fe61d7297147cbd98ed41f53263b941a02ecb763",
+        "bytes": 5823,
+        "kind": "text",
+        "crlfCount": 177,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "内容创建/更新/claim/停用共mutex；更新UPDATE-only不复活迁移旧行，NC覆盖DAO成功到cache发布；显式DI provider替代注解绑定。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 23,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/BookRepositoryImpl.kt",
+      "category": "production",
+      "diffStartLine": 1236,
+      "diffEndLine": 1354,
+      "hunks": [
+        {
+          "diffLine": 1240,
+          "header": "@@ -2,8 +2,10 @@"
+        },
+        {
+          "diffLine": 1251,
+          "header": "@@ -52,21 +54,19 @@"
+        },
+        {
+          "diffLine": 1282,
+          "header": "@@ -121,12 +121,21 @@"
+        },
+        {
+          "diffLine": 1308,
+          "header": "@@ -136,27 +145,28 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "4044d5952c5e7d61686632145c0d60a786d0198eb6b8b0bdf8e8761796265022",
+        "bytes": 6772,
+        "kind": "text",
+        "crlfCount": 209,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "9f992c8a8f8ab7d66f142706c1df01e9ff2a400be77339fd570d259ecfa1454e",
+        "bytes": 7233,
+        "kind": "text",
+        "crlfCount": 219,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "整库观察章节changes、原子update/restore/位置发布均已读；onStart先组装再订阅非重放changes的静态窗口单列，未动态确认。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 24,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/BookmarkRepoImpl.kt",
+      "category": "production",
+      "diffStartLine": 1355,
+      "diffEndLine": 1370,
+      "hunks": [
+        {
+          "diffLine": 1359,
+          "header": "@@ -57,9 +57,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "d0eb4942fcb6b664b3d420f26df6048daa4c885389f60ef9abaefe08927630f1",
+        "bytes": 1823,
+        "kind": "text",
+        "crlfCount": 65,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "9743efd9f5600f8b8c37717e5654ac7d93f07b5307f2c2daaf9acbb36d4752a8",
+        "bytes": 1832,
+        "kind": "text",
+        "crlfCount": 65,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "同事务查询改传book.id，配合DAO所有者合同，无旁支变化。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 25,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/ChapterRepoImpl.kt",
+      "category": "production",
+      "diffStartLine": 1371,
+      "diffEndLine": 1422,
+      "hunks": [
+        {
+          "diffLine": 1375,
+          "header": "@@ -67,19 +67,39 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "3db6d5585b5975697e51b54162d4fea446e7c22f89d0e6761b6b943bbb2edeb0",
+        "bytes": 3196,
+        "kind": "text",
+        "crlfCount": 90,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "477d5cc2e03de308f30749ba848465cfd3ccd6a0a79c0812604f88f591058e6d",
+        "bytes": 3936,
+        "kind": "text",
+        "crlfCount": 110,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "写入/cache/changes统一dbMutex+NC，时长CAS后读当前行；非重放changes与首次onStart窗口需受控复现。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 26,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/LegacyStateClaimer.kt",
+      "category": "production",
+      "diffStartLine": 1423,
+      "diffEndLine": 1542,
+      "hunks": [
+        {
+          "diffLine": 1427,
+          "header": "@@ -0,0 +1,114 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "b996a0e925ec05c5875b01b08961d7f22836d38ee231afcb29be6be254e3128b",
+        "bytes": 5315,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 114,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "唯一文件根及完整章节映射、provider/volume真实路径、目标保护、书签与章节迁移同Room事务；未知/歧义返回null保留旧内容，失败不冒称迁完。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 27,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/RemoteUrlMigrationImpl.kt",
+      "category": "production",
+      "diffStartLine": 1543,
+      "diffEndLine": 1708,
+      "hunks": [
+        {
+          "diffLine": 1547,
+          "header": "@@ -5,11 +5,14 @@"
+        },
+        {
+          "diffLine": 1562,
+          "header": "@@ -19,11 +22,117 @@"
+        },
+        {
+          "diffLine": 1680,
+          "header": "@@ -33,11 +142,15 @@"
+        },
+        {
+          "diffLine": 1696,
+          "header": "@@ -45,8 +158,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "2502a3dfc08ffdb45ad1446c7047fa4c5c3796f759263316c8c6ccd9b5130426",
+        "bytes": 6233,
+        "kind": "text",
+        "crlfCount": 201,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "cedfac987021e9216eea05a99b1f4df5785086a56c8398999bf8852b825b23bf",
+        "bytes": 11507,
+        "kind": "text",
+        "crlfCount": 317,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新intent与Room改ID同事务、owner冲突及前缀占用保护、resume不二次重写、ack精确字段；旧migrate禁止pending时另写，缓存→shelf顺序保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 28,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/AppDb.kt",
+      "category": "production",
+      "diffStartLine": 1709,
+      "diffEndLine": 1754,
+      "hunks": [
+        {
+          "diffLine": 1713,
+          "header": "@@ -12,25 +12,25 @@"
+        },
+        {
+          "diffLine": 1741,
+          "header": "@@ -42,10 +42,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "147b77c5980dc4e951933df6e26a7371e1f71a6800187341653fa36bd5c7e8e1",
+        "bytes": 1660,
+        "kind": "text",
+        "crlfCount": 51,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "4790c99cd650c41bfa64c9679518c23314c67f61a8ec178c02dee73657878362",
+        "bytes": 1728,
+        "kind": "text",
+        "crlfCount": 52,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "删56自动丢表spec，改显式迁移；新增intent entity/DAO和VERSION62，旧实体不删。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 29,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/PersistenceModule.kt",
+      "category": "production",
+      "diffStartLine": 1755,
+      "diffEndLine": 1788,
+      "hunks": [
+        {
+          "diffLine": 1759,
+          "header": "@@ -7,8 +7,12 @@"
+        },
+        {
+          "diffLine": 1772,
+          "header": "@@ -39,6 +43,15 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "b50b5ab55811b5e8de7159077d1009b28a4b41dbf6cf69dcde2d60c0f36c2776",
+        "bytes": 1426,
+        "kind": "text",
+        "crlfCount": 44,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "6a1e3a8b3a37b0aba8d4b411b870cf755b3775d56b4f2a6d197f3bdf9a85d831",
+        "bytes": 1883,
+        "kind": "text",
+        "crlfCount": 57,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增Singleton BookContentRepo provider注入真实claimer，旧RoomDatabase绑定保留；框架入口非无调用冗余。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 30,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/RemoteUrlMigrationIntentEntity.kt",
+      "category": "production",
+      "diffStartLine": 1789,
+      "diffEndLine": 1820,
+      "hunks": [
+        {
+          "diffLine": 1793,
+          "header": "@@ -0,0 +1,26 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "147cb49647b8c110019ec63ae7047f9d8b1a79f89d86dbfeb700631d55d87ea7",
+        "bytes": 708,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 26,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "Room entity与schema一致；普通toIntent方法当前源码搜索无调用，低收益候选仅限该方法，不能删Room实体。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 31,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/dao/RemoteUrlMigrationIntentDao.kt",
+      "category": "production",
+      "diffStartLine": 1821,
+      "diffEndLine": 1840,
+      "hunks": [
+        {
+          "diffLine": 1825,
+          "header": "@@ -0,0 +1,14 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "9df388d54431b4c59c861c0d63dfe123780ed59c3aa38662cd14c1ff9d0674d2",
+        "bytes": 518,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 14,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "Room生成查询由AppDb暴露，实际升级/持久用例使用；生产raw SQL路径存在不代表DAO/实体可删。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 32,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration32to34.kt",
+      "category": "production",
+      "diffStartLine": 1841,
+      "diffEndLine": 1871,
+      "hunks": [
+        {
+          "diffLine": 1845,
+          "header": "@@ -6,9 +6,10 @@"
+        },
+        {
+          "diffLine": 1857,
+          "header": "@@ -32,9 +33,12 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "33ab77deb743b5d3496f89b6183c8fb5628635c8e901cf39eef5cd1624048eba",
+        "bytes": 2637,
+        "kind": "text",
+        "crlfCount": 79,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "941c9c3a44f1ea85a7a80b210aa2f67300764856757c77108aebff472badf025",
+        "bytes": 2723,
+        "kind": "text",
+        "crlfCount": 83,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "绑定从单值改贡献Migration Set，修注册缺口，迁移SQL主体未改。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 33,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration34to35.kt",
+      "category": "production",
+      "diffStartLine": 1872,
+      "diffEndLine": 1885,
+      "hunks": [
+        {
+          "diffLine": 1876,
+          "header": "@@ -14,7 +14,7 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "f1f549946b0b69f613ccb08d76c82929c1536faf23e00c6f77eab769c8a40462",
+        "bytes": 575,
+        "kind": "text",
+        "crlfCount": 20,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "7032c8922ccac3e6cc9b47777f944cbccf4269ee926196b7e95fd4ad2c04f7d6",
+        "bytes": 578,
+        "kind": "text",
+        "crlfCount": 20,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "DELETE补正确占位符，传入-1语义保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 34,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration35to36.kt",
+      "category": "production",
+      "diffStartLine": 1886,
+      "diffEndLine": 1901,
+      "hunks": [
+        {
+          "diffLine": 1890,
+          "header": "@@ -45,9 +45,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "981cd9b8e250ebb9ea121449e5fc9c7d7fa1d9aa7f52075ce75dfb89ba416015",
+        "bytes": 2882,
+        "kind": "text",
+        "crlfCount": 94,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "fc62391bb680f5834392694627de56f5cc5435ff8ea2b23fc5a8fe1e157490bb",
+        "bytes": 2899,
+        "kind": "text",
+        "crlfCount": 94,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "裸table名改SELECT * FROM，列读取与其他转换保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 35,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration56.kt",
+      "category": "production",
+      "diffStartLine": 1902,
+      "diffEndLine": 2080,
+      "hunks": [
+        {
+          "diffLine": 1906,
+          "header": "@@ -1,10 +1,166 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0424c2d36435cb604ad42aceed4ac4ebd1396a6c44714413fdd14426f7cfe283",
+        "bytes": 347,
+        "kind": "text",
+        "crlfCount": 10,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "c8cbe94906017fd5856419aec1330711da7eecd518ee3e85aa9ddcd0f116ec28",
+        "bytes": 7311,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 166,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "旧四表先迁新表再drop；孤儿/冲突/重复/非法位置拒绝并事务保留旧库，可能阻止坏旧库打开为保留策略，不是静默清除。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 36,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/repo/internals/migrations/Migration61.kt",
+      "category": "production",
+      "diffStartLine": 2081,
+      "diffEndLine": 2112,
+      "hunks": [
+        {
+          "diffLine": 2085,
+          "header": "@@ -0,0 +1,26 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "94759214f3abb0e1f09975f4da4c42e01a0cb35be2c9b5f380067b018779a003",
+        "bytes": 907,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 26,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "仅创建intent表与唯一索引、贡献Set；Room62路径有框架隐式入口。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 37,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/store/KotlinxDataStoreSerializer.kt",
+      "category": "production",
+      "diffStartLine": 2113,
+      "diffEndLine": 2146,
+      "hunks": [
+        {
+          "diffLine": 2117,
+          "header": "@@ -1,9 +1,11 @@"
+        },
+        {
+          "diffLine": 2129,
+          "header": "@@ -15,9 +17,15 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "b29dc1a413577e3cad6f9a7c66d44dfe1f1c5db8973646ba083f94dc162c05a1",
+        "bytes": 880,
+        "kind": "text",
+        "crlfCount": 28,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "7b3342901c95da2fe993c1bd1597d598534f005f67677cd25c93b5cbe5776cf9",
+        "bytes": 1133,
+        "kind": "text",
+        "crlfCount": 36,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "仅SerializationException转CorruptionException，不吞普通IO或取消。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 38,
+      "path": "core/data/impl/src/main/kotlin/voice/core/data/store/VoiceDataStoreFactory.kt",
+      "category": "production",
+      "diffStartLine": 2147,
+      "diffEndLine": 2193,
+      "hunks": [
+        {
+          "diffLine": 2151,
+          "header": "@@ -3,13 +3,15 @@"
+        },
+        {
+          "diffLine": 2167,
+          "header": "@@ -21,17 +23,24 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "a1e58f6728d082e5ba9b32b0ca076922369db221ac06f716b0ebaf6ca2e7abd1",
+        "bytes": 1635,
+        "kind": "text",
+        "crlfCount": 62,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "c5de1ce821bacd84b1d91619dc1c57c6ccb6941a0fbc7c69a47873e7ce98eba0",
+        "bytes": 1977,
+        "kind": "text",
+        "crlfCount": 71,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "坏文件先复制唯一副本再返回默认，真实IO失败保留传播；路径/迁移列表原语义保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 39,
+      "path": "core/documentfile/src/main/kotlin/voice/core/documentfile/FileContents.kt",
+      "category": "production",
+      "diffStartLine": 2194,
+      "diffEndLine": 2253,
+      "hunks": [
+        {
+          "diffLine": 2198,
+          "header": "@@ -5,9 +5,8 @@"
+        },
+        {
+          "diffLine": 2208,
+          "header": "@@ -38,33 +37,28 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "4716e20368ea98fd67bc742b7b7bfeab746d0cea15f02623e5e27124ea1f9c66",
+        "bytes": 2345,
+        "kind": "text",
+        "crlfCount": 85,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "41953ced5e51f6374c464bc05f8190c064bdfdcb0ff76ac978174727d7a65f50",
+        "bytes": 2316,
+        "kind": "text",
+        "crlfCount": 79,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "查询返回非空、空cursor与无row明确失败，移除吞异常；返回类型非空是逻辑匹配清理。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 40,
+      "path": "core/documentfile/src/main/kotlin/voice/core/documentfile/ParseContents.kt",
+      "category": "production",
+      "diffStartLine": 2254,
+      "diffEndLine": 2303,
+      "hunks": [
+        {
+          "diffLine": 2258,
+          "header": "@@ -10,11 +10,11 @@"
+        },
+        {
+          "diffLine": 2272,
+          "header": "@@ -33,22 +33,17 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0765b3fea3edd24e26964449236728c9533e323ae1c9eff83b9b4eb5f3688772",
+        "bytes": 1499,
+        "kind": "text",
+        "crlfCount": 54,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "46432bef6e6809153e0c0c8ec2138cc3542de4729f225351a6c7f20acb1e746f",
+        "bytes": 1432,
+        "kind": "text",
+        "crlfCount": 49,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "无cursor/查询异常不再成功空目录，真实空cursor仍解析为空列表。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 41,
+      "path": "core/documentfile/src/main/kotlin/voice/core/documentfile/RealCachedDocumentFile.kt",
+      "category": "production",
+      "diffStartLine": 2304,
+      "diffEndLine": 2349,
+      "hunks": [
+        {
+          "diffLine": 2308,
+          "header": "@@ -17,21 +17,34 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "8bbb7afd19f278dd15d545192b5e3f427268713789ced36d5be2a13b94484ce9",
+        "bytes": 1374,
+        "kind": "text",
+        "crlfCount": 44,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "20c137c30ed6fef7f3a7984862f1cb7b1a63e0b88aa1d92215ce6779d4e21d46",
+        "bytes": 1664,
+        "kind": "text",
+        "crlfCount": 57,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "错误保存并传播，成功才标contentResolved且清error，保留下一次重试机会。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 42,
+      "path": "core/extension-engine/src/main/kotlin/voice/core/extension/engine/JdrArchive.kt",
+      "category": "production",
+      "diffStartLine": 2350,
+      "diffEndLine": 2364,
+      "hunks": [
+        {
+          "diffLine": 2354,
+          "header": "@@ -162,8 +162,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0172b9c2817a769d2be595c90e1503e43b7f167c68fa3432c776ec60fee41fa5",
+        "bytes": 14561,
+        "kind": "text",
+        "crlfCount": 331,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "33d74c77a386a2164226039658a2cc813660d95ea62838298def03515c0e8037",
+        "bytes": 14662,
+        "kind": "text",
+        "crlfCount": 332,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "目录entry读1字节拒绝有数据条目，预算绕过入口关闭，普通文件预算未改。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 43,
+      "path": "core/extension-engine/src/main/kotlin/voice/core/extension/engine/SandboxHttp.kt",
+      "category": "production",
+      "diffStartLine": 2365,
+      "diffEndLine": 2440,
+      "hunks": [
+        {
+          "diffLine": 2369,
+          "header": "@@ -3,9 +3,11 @@"
+        },
+        {
+          "diffLine": 2381,
+          "header": "@@ -26,9 +28,11 @@"
+        },
+        {
+          "diffLine": 2394,
+          "header": "@@ -80,10 +84,13 @@"
+        },
+        {
+          "diffLine": 2409,
+          "header": "@@ -119,20 +126,28 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "92b9a1861c8acb788d88c36197abc668ec76c1f01ace81349d895feb201de2d3",
+        "bytes": 5319,
+        "kind": "text",
+        "crlfCount": 146,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "2320f8e981d48f1f9a43fe4692a4b86441b4ff30692248c9bd910bf635f945fe",
+        "bytes": 6201,
+        "kind": "text",
+        "crlfCount": 161,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "raw body取脚本Content-Type，SetCookie数组保留原字段边界，旧scalar改cookie pair拼接；普通headers合并保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 44,
+      "path": "core/extension/src/main/kotlin/voice/core/extension/ExtensionInstallRecovery.kt",
+      "category": "production",
+      "diffStartLine": 2441,
+      "diffEndLine": 2617,
+      "hunks": [
+        {
+          "diffLine": 2445,
+          "header": "@@ -0,0 +1,171 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "e2b845b29cb063befb3417cdcc4dc77805a5fb1d237b2b89233280e6e976437c",
+        "bytes": 6517,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 171,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "pending记录代次/manifest与hadDir，文件工作成功后删journal，旧无journal歧义失败保留；路径限扩展根，非断电完整性声明。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 45,
+      "path": "core/extension/src/main/kotlin/voice/core/extension/ExtensionManager.kt",
+      "category": "production",
+      "diffStartLine": 2618,
+      "diffEndLine": 2838,
+      "hunks": [
+        {
+          "diffLine": 2622,
+          "header": "@@ -5,8 +5,9 @@"
+        },
+        {
+          "diffLine": 2632,
+          "header": "@@ -41,8 +42,11 @@"
+        },
+        {
+          "diffLine": 2644,
+          "header": "@@ -53,9 +57,15 @@"
+        },
+        {
+          "diffLine": 2661,
+          "header": "@@ -75,9 +85,9 @@"
+        },
+        {
+          "diffLine": 2672,
+          "header": "@@ -89,13 +99,16 @@"
+        },
+        {
+          "diffLine": 2694,
+          "header": "@@ -103,47 +116,44 @@"
+        },
+        {
+          "diffLine": 2778,
+          "header": "@@ -189,8 +199,9 @@"
+        },
+        {
+          "diffLine": 2788,
+          "header": "@@ -204,8 +215,9 @@"
+        },
+        {
+          "diffLine": 2798,
+          "header": "@@ -222,8 +234,9 @@"
+        },
+        {
+          "diffLine": 2808,
+          "header": "@@ -236,8 +249,9 @@"
+        },
+        {
+          "diffLine": 2818,
+          "header": "@@ -254,8 +268,9 @@"
+        },
+        {
+          "diffLine": 2828,
+          "header": "@@ -268,8 +283,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "9b0e69d1636a349b11d68d45b2aa7705a90db54751ef5206964249b44a4df3a1",
+        "bytes": 11279,
+        "kind": "text",
+        "crlfCount": 287,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "d9e7d7a77cd8fa4cfe3e27f1822cf5b1e8b9c4da523276a57cd6bd31d7b95b74",
+        "bytes": 12196,
+        "kind": "text",
+        "crlfCount": 303,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "installed/mutation前恢复、代次单调、切换前journal、提交/回滚统一恢复；sourceEnabled/sourceOrder和包插入位置保留，无网络/SAF旁支覆盖。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 46,
+      "path": "core/extension/src/main/kotlin/voice/core/extension/ExtensionStore.kt",
+      "category": "production",
+      "diffStartLine": 2839,
+      "diffEndLine": 2899,
+      "hunks": [
+        {
+          "diffLine": 2843,
+          "header": "@@ -1,8 +1,9 @@"
+        },
+        {
+          "diffLine": 2853,
+          "header": "@@ -60,18 +61,23 @@"
+        },
+        {
+          "diffLine": 2878,
+          "header": "@@ -80,8 +86,9 @@"
+        },
+        {
+          "diffLine": 2888,
+          "header": "@@ -89,8 +96,10 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "3e60bbb3a106bd48821d280e7b812ddfd9748740cf4f11c6d01c4c0f9ee9fc4c",
+        "bytes": 3529,
+        "kind": "text",
+        "crlfCount": 104,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "af5a77ad45ea6ae739379eb98dac3729b3be7a69f76c45469dfcd61484f26e1f",
+        "bytes": 4097,
+        "kind": "text",
+        "crlfCount": 113,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "packages单独failOnReadError且恢复migration；通用create默认false保留，坏registry不作为空表送删除恢复。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 47,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlineAutoPrefetcher.kt",
+      "category": "production",
+      "diffStartLine": 2900,
+      "diffEndLine": 2951,
+      "hunks": [
+        {
+          "diffLine": 2904,
+          "header": "@@ -191,21 +191,25 @@"
+        },
+        {
+          "diffLine": 2933,
+          "header": "@@ -240,13 +244,16 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "73f92b726bf82569d02497d16264e71dd2179dd4596ac46514264b853a31a22b",
+        "bytes": 15458,
+        "kind": "text",
+        "crlfCount": 402,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "cce26d31cc8b4555f757ffa6ebbccccf3bfbd8a18652d8d9591f08e9b838a997",
+        "bytes": 16231,
+        "kind": "text",
+        "crlfCount": 409,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "每章及等待后重查enabled/wifi/clearEpoch；epoch由整链入口捕获防clear后再发布，当前请求取消策略未冒充全网络保证。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 48,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlineBookCacheManager.kt",
+      "category": "production",
+      "diffStartLine": 2952,
+      "diffEndLine": 3059,
+      "hunks": [
+        {
+          "diffLine": 2956,
+          "header": "@@ -257,8 +257,9 @@"
+        },
+        {
+          "diffLine": 2966,
+          "header": "@@ -359,9 +360,17 @@"
+        },
+        {
+          "diffLine": 2985,
+          "header": "@@ -398,16 +407,11 @@"
+        },
+        {
+          "diffLine": 3004,
+          "header": "@@ -560,10 +564,12 @@"
+        },
+        {
+          "diffLine": 3018,
+          "header": "@@ -631,9 +637,16 @@"
+        },
+        {
+          "diffLine": 3036,
+          "header": "@@ -887,8 +900,22 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "5a47813264baf652f4de809867c4c5fd3d034803b0b70dfbce8c2cd128a2cd25",
+        "bytes": 36881,
+        "kind": "text",
+        "crlfCount": 959,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "25b0aecdef202d56a913181816c398a46721a319a440903fe93a861af77a8bb5",
+        "bytes": 37592,
+        "kind": "text",
+        "crlfCount": 986,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "注册session owner、按源恢复、清除等待store提交、手动提升已自动预取文件并更新done；队列失败传播保留，不用旧快照覆盖进度。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 49,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlineChapterDownloader.kt",
+      "category": "production",
+      "diffStartLine": 3060,
+      "diffEndLine": 3131,
+      "hunks": [
+        {
+          "diffLine": 3064,
+          "header": "@@ -2,12 +2,14 @@"
+        },
+        {
+          "diffLine": 3079,
+          "header": "@@ -139,9 +141,9 @@"
+        },
+        {
+          "diffLine": 3090,
+          "header": "@@ -184,17 +186,14 @@"
+        },
+        {
+          "diffLine": 3112,
+          "header": "@@ -205,14 +204,15 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "c57ae7a1d129056c3a39e9e644a1ca41430c6c9c6e0cf979c42445df034e4e75",
+        "bytes": 11041,
+        "kind": "text",
+        "crlfCount": 272,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "55dd85f0a9671d837719ca371032c60b9290754bf2555350baadedbaf6e4c894",
+        "bytes": 10955,
+        "kind": "text",
+        "crlfCount": 272,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "取消开始即cancel socket，发布时仍核stillWanted，同源校验scheme/host/port；源自定义headers保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 50,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlineChapterFileCache.kt",
+      "category": "production",
+      "diffStartLine": 3132,
+      "diffEndLine": 3290,
+      "hunks": [
+        {
+          "diffLine": 3136,
+          "header": "@@ -25,8 +25,11 @@"
+        },
+        {
+          "diffLine": 3148,
+          "header": "@@ -62,17 +65,33 @@"
+        },
+        {
+          "diffLine": 3187,
+          "header": "@@ -126,34 +145,42 @@"
+        },
+        {
+          "diffLine": 3248,
+          "header": "@@ -165,25 +192,32 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0009d0fd002e674be5d2da18217a86911f71e1e34c8cfd033a4879c76659da0b",
+        "bytes": 7160,
+        "kind": "text",
+        "crlfCount": 201,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "b78146587a326abf988619180572d016f5d3eb8a1616a277e3c9886c03d9da89",
+        "bytes": 8609,
+        "kind": "text",
+        "crlfCount": 235,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "路径点段编码+canonical目录约束，手动/自动所有权与发布共锁，clear epoch抑制重发；兼容一参completeDownload仍被测试调用。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 51,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlineHlsStreams.kt",
+      "category": "production",
+      "diffStartLine": 3291,
+      "diffEndLine": 3326,
+      "hunks": [
+        {
+          "diffLine": 3295,
+          "header": "@@ -1,6 +1,7 @@"
+        },
+        {
+          "diffLine": 3303,
+          "header": "@@ -58,13 +59,21 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0990ca556a29468879a4e21f1d3cd98e7968d53f54776087723339e2979f974b",
+        "bytes": 5267,
+        "kind": "text",
+        "crlfCount": 147,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "f7da75b336106195b9c7efb08d2c0fb52fe7b72918e17f8eef768c729c6b086f",
+        "bytes": 5720,
+        "kind": "text",
+        "crlfCount": 156,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "headers防可变map外部修改，新增chapter上下文绑定跨域头，旧单参合同不混当当前会话；旧API实际测试入口保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 52,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlineHttpOrigin.kt",
+      "category": "production",
+      "diffStartLine": 3327,
+      "diffEndLine": 3341,
+      "hunks": [
+        {
+          "diffLine": 3331,
+          "header": "@@ -0,0 +1,9 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "e4d8fde1bef35a06f4250dee11e35b3edc177d0fb7422134131d66a4c6a4ebec",
+        "bytes": 306,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 9,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "HttpUrl正规解析并比较scheme/host/port，凭据不会仅因字符串前缀命中发送。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 53,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlinePlaybackCatalog.kt",
+      "category": "production",
+      "diffStartLine": 3342,
+      "diffEndLine": 3701,
+      "hunks": [
+        {
+          "diffLine": 3346,
+          "header": "@@ -18,8 +18,10 @@"
+        },
+        {
+          "diffLine": 3357,
+          "header": "@@ -90,14 +92,18 @@"
+        },
+        {
+          "diffLine": 3376,
+          "header": "@@ -203,8 +209,30 @@"
+        },
+        {
+          "diffLine": 3407,
+          "header": "@@ -303,10 +331,11 @@"
+        },
+        {
+          "diffLine": 3421,
+          "header": "@@ -318,11 +347,8 @@"
+        },
+        {
+          "diffLine": 3433,
+          "header": "@@ -342,34 +368,44 @@"
+        },
+        {
+          "diffLine": 3497,
+          "header": "@@ -381,11 +417,41 @@"
+        },
+        {
+          "diffLine": 3541,
+          "header": "@@ -405,24 +471,23 @@"
+        },
+        {
+          "diffLine": 3577,
+          "header": "@@ -435,37 +500,67 @@"
+        },
+        {
+          "diffLine": 3664,
+          "header": "@@ -534,13 +629,11 @@"
+        },
+        {
+          "diffLine": 3680,
+          "header": "@@ -749,9 +842,9 @@"
+        },
+        {
+          "diffLine": 3691,
+          "header": "@@ -1093,9 +1186,8 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "af665549f73a8cd6eadc8c8a7cd915360c2a1497797c59285a14bf359813f21a",
+        "bytes": 44247,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 1108,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "839ed4fd5df7b6b422aafcf43febc340f78d590d2da1e80278d39aa6bef6ba4d",
+        "bytes": 47568,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 1200,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "进度mutex+epoch隔离restore/remove/显式选章，pending期间屏蔽旧tick，force flush等提交，未知时长保持0；失败/代次匹配路径已读。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 54,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlineShelfBackupContributor.kt",
+      "category": "production",
+      "diffStartLine": 3702,
+      "diffEndLine": 3716,
+      "hunks": [
+        {
+          "diffLine": 3706,
+          "header": "@@ -71,8 +71,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "e658e964489d5866d347a92fa3b571b9bb5f821b6443ff33b2fb413381fb304e",
+        "bytes": 10014,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 268,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "2c77182960768d95ff0ac87c5ad5a230c6529469da81043edcbff4b815cca134",
+        "bytes": 10060,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 269,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "保存前force flush当前catalog后读shelf，原筛选/序列化不变。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 55,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlineSourceService.kt",
+      "category": "production",
+      "diffStartLine": 3717,
+      "diffEndLine": 3843,
+      "hunks": [
+        {
+          "diffLine": 3721,
+          "header": "@@ -56,8 +56,18 @@"
+        },
+        {
+          "diffLine": 3740,
+          "header": "@@ -76,8 +86,13 @@"
+        },
+        {
+          "diffLine": 3754,
+          "header": "@@ -317,32 +332,35 @@"
+        },
+        {
+          "diffLine": 3814,
+          "header": "@@ -361,15 +379,25 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "53a93b926d7ee5c17b39b37c17f61fdda2bed58ad75e36a277b5d9d5493baae6",
+        "bytes": 23393,
+        "kind": "text",
+        "crlfCount": 620,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "4965b3e0544add90fca315310d1dd73ca83de028774f34e329a90a67a7148de9",
+        "bytes": 24520,
+        "kind": "text",
+        "crlfCount": 648,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "会话owner后注册避免DI环、按扩展源恢复、restore/reset与remove清cache共位置锁；原封面/字段/addedAt合并保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 56,
+      "path": "core/online/src/main/kotlin/voice/core/online/OnlineStreamingDataSource.kt",
+      "category": "production",
+      "diffStartLine": 3844,
+      "diffEndLine": 3945,
+      "hunks": [
+        {
+          "diffLine": 3848,
+          "header": "@@ -6,8 +6,9 @@"
+        },
+        {
+          "diffLine": 3858,
+          "header": "@@ -67,30 +68,48 @@"
+        },
+        {
+          "diffLine": 3927,
+          "header": "@@ -239,15 +258,14 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "78acfdf9c6cc5b096e001e71f6074267c3fcea6ffc2f42eab89ad89900ae8dac",
+        "bytes": 15382,
+        "kind": "text",
+        "crlfCount": 378,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "430e62734f782198388c872e9bc77dc7d3be06d350de5b3797afd7d92b3bb693",
+        "bytes": 16309,
+        "kind": "text",
+        "crlfCount": 396,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "200忽略Range时丢前缀，206不二次skip，返回剩余长度并关闭失败response；同源token正规比较。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 57,
+      "path": "core/online/src/main/kotlin/voice/core/online/ResumeOnlineCachingOnAppStart.kt",
+      "category": "production",
+      "diffStartLine": 3946,
+      "diffEndLine": 3976,
+      "hunks": [
+        {
+          "diffLine": 3950,
+          "header": "@@ -17,9 +17,10 @@"
+        },
+        {
+          "diffLine": 3962,
+          "header": "@@ -33,11 +34,10 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "31e8b82d13e61919248125ad66435f9f8840afab7f57acb3b4a2a35851d96377",
+        "bytes": 1647,
+        "kind": "text",
+        "crlfCount": 43,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "59f148cad0e927ffc63161fc6e27681994df77cc7dde33d1db7a25fca00b89f5",
+        "bytes": 1713,
+        "kind": "text",
+        "crlfCount": 43,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "不再用内置server开关挡扩展任务，resumePending自检源可用；日志enabled读取本身不是业务门槛。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 58,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/CurrentBookResolver.kt",
+      "category": "production",
+      "diffStartLine": 3977,
+      "diffEndLine": 4003,
+      "hunks": [
+        {
+          "diffLine": 3981,
+          "header": "@@ -29,8 +29,21 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "a59f2961448b0469e5a7165e3fc55f8c1d7858891ba648a014f54f6450cdcaae",
+        "bytes": 1983,
+        "kind": "text",
+        "crlfCount": 52,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "0fa99fe9f1ddacbde699a3d9783594c60022f5b66327c09a2053483b373e284c",
+        "bytes": 2517,
+        "kind": "text",
+        "crlfCount": 65,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "书签路径新增最新snapshot覆盖合法book/chapter/非负位置，失败回退已加载书，原book解析保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 59,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/PlayerController.kt",
+      "category": "production",
+      "diffStartLine": 4004,
+      "diffEndLine": 4029,
+      "hunks": [
+        {
+          "diffLine": 4008,
+          "header": "@@ -75,16 +75,12 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "b24b1398d0e630bb0cf2d3c0b2211ed64e2af890ad1961cccee575424b3678db",
+        "bytes": 17168,
+        "kind": "text",
+        "crlfCount": 468,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "beb2fc4fcfd6a0da647e91eb65a3bc854c31e8b20d19fabe6d5f30ed1a3ed188",
+        "bytes": 17110,
+        "kind": "text",
+        "crlfCount": 464,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "异常/取消已完成Deferred不再getCompleted抛死缓存，成功连接复用，已断开释放后重建。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 60,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/di/PlaybackModule.kt",
+      "category": "production",
+      "diffStartLine": 4030,
+      "diffEndLine": 4122,
+      "hunks": [
+        {
+          "diffLine": 4034,
+          "header": "@@ -20,8 +20,12 @@"
+        },
+        {
+          "diffLine": 4047,
+          "header": "@@ -80,10 +84,12 @@"
+        },
+        {
+          "diffLine": 4062,
+          "header": "@@ -100,8 +106,9 @@"
+        },
+        {
+          "diffLine": 4072,
+          "header": "@@ -114,20 +121,14 @@"
+        },
+        {
+          "diffLine": 4099,
+          "header": "@@ -164,4 +165,22 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "788c18a70c27fc471eda3ec180561293a07f4fc76c1bad8ba05205e8d304099e",
+        "bytes": 7552,
+        "kind": "text",
+        "crlfCount": 167,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "e634016b709f50b3f2d5053f355ab8835fed711de7bec1206593a8e8cdae4ae4",
+        "bytes": 8138,
+        "kind": "text",
+        "crlfCount": 186,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "HLS per-chapter factory与动态offload flow接线，原音频属性/范围路由保留；DI scope限定播放，非新增feature依赖。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 61,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/player/DurationInconsistenciesUpdater.kt",
+      "category": "production",
+      "diffStartLine": 4123,
+      "diffEndLine": 4138,
+      "hunks": [
+        {
+          "diffLine": 4127,
+          "header": "@@ -78,9 +78,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "31af588693f5c0e22453e7eafadd7cc26250bb1840dd848043076f08fba9a929",
+        "bytes": 3412,
+        "kind": "text",
+        "crlfCount": 96,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "3b9c86191771299f47ab273a964fe830ee6561b872346c41ba3f0fcd77b5fae7",
+        "bytes": 3457,
+        "kind": "text",
+        "crlfCount": 96,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "从put旧snapshot改CAS duration更新，false返回仍在finally清heal标记，不吞新字段。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 62,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/player/VoicePlayer.kt",
+      "category": "production",
+      "diffStartLine": 4139,
+      "diffEndLine": 4362,
+      "hunks": [
+        {
+          "diffLine": 4143,
+          "header": "@@ -157,8 +157,14 @@"
+        },
+        {
+          "diffLine": 4158,
+          "header": "@@ -188,8 +194,11 @@"
+        },
+        {
+          "diffLine": 4170,
+          "header": "@@ -468,18 +477,25 @@"
+        },
+        {
+          "diffLine": 4198,
+          "header": "@@ -515,9 +531,12 @@"
+        },
+        {
+          "diffLine": 4211,
+          "header": "@@ -558,8 +577,10 @@"
+        },
+        {
+          "diffLine": 4222,
+          "header": "@@ -567,8 +588,10 @@"
+        },
+        {
+          "diffLine": 4233,
+          "header": "@@ -609,35 +632,37 @@"
+        },
+        {
+          "diffLine": 4280,
+          "header": "@@ -645,20 +670,24 @@"
+        },
+        {
+          "diffLine": 4308,
+          "header": "@@ -666,8 +695,12 @@"
+        },
+        {
+          "diffLine": 4321,
+          "header": "@@ -697,10 +730,10 @@"
+        },
+        {
+          "diffLine": 4334,
+          "header": "@@ -712,12 +745,25 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "dfe013e960658d344188989f5c07b1b0e9b0a25053a4b416a81a25daf4c823bd",
+        "bytes": 34301,
+        "kind": "text",
+        "crlfCount": 862,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "2ebe20cb41a3f562ac67a5f94274ce146d4a2ca76ed6143f3ce9be1d3f003c28",
+        "bytes": 36437,
+        "kind": "text",
+        "crlfCount": 908,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "章/mark选播、paused不prime保存章、底层stop抑继承prepare、回退job身份位置保护、新bookRequest精确清标记；相同book旧取消不清新请求。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 63,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/playstate/PositionUpdater.kt",
+      "category": "production",
+      "diffStartLine": 4363,
+      "diffEndLine": 4379,
+      "hunks": [
+        {
+          "diffLine": 4367,
+          "header": "@@ -153,8 +153,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "07bf3f2e73aa31ae9149cd94f8a43ff46985b7a1e18bf83222c4a091fef08ff5",
+        "bytes": 6507,
+        "kind": "text",
+        "crlfCount": 171,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "6960894908135db969f61ed3fc5cb41cf06f03da3cac93dc0d7912095e957708",
+        "bytes": 6584,
+        "kind": "text",
+        "crlfCount": 174,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "force时等待当前书catalog flush再Room位置，普通tick无新增force。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 64,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/prefetch/PrefetchDataSource.kt",
+      "category": "production",
+      "diffStartLine": 4380,
+      "diffEndLine": 4449,
+      "hunks": [
+        {
+          "diffLine": 4384,
+          "header": "@@ -0,0 +1,64 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "a0f83705635f2412675dbb2611edca8ef54b34ae25e3feeba36730226235375e",
+        "bytes": 2008,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 64,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "取消标记与active source原子所有权；open安装前后检查cancel，读前后检查；并发close依上游支持，未据wrapper推导所有delegate全可取消。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 65,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/prefetch/PrefetchScheduler.kt",
+      "category": "production",
+      "diffStartLine": 4450,
+      "diffEndLine": 4513,
+      "hunks": [
+        {
+          "diffLine": 4454,
+          "header": "@@ -15,15 +15,18 @@"
+        },
+        {
+          "diffLine": 4473,
+          "header": "@@ -196,12 +199,12 @@"
+        },
+        {
+          "diffLine": 4488,
+          "header": "@@ -210,10 +213,22 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "80c30d2ed0e7e50478cd3535d0cfbaf819e61e0ccee86092c6f82c95d7992a4f",
+        "bytes": 9333,
+        "kind": "text",
+        "crlfCount": 235,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "c74e191887fb3ef1d977b251db54245afa860309a28e1306ca42280bdc3a8f56",
+        "bytes": 9827,
+        "kind": "text",
+        "crlfCount": 250,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "CacheWriter由结构化async/runInterruptible持有，finally cancel writer并关闭专用source；异常close日志不覆盖正常结果。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 66,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/session/BookPlaylistSynchronizer.kt",
+      "category": "production",
+      "diffStartLine": 4514,
+      "diffEndLine": 4535,
+      "hunks": [
+        {
+          "diffLine": 4518,
+          "header": "@@ -132,15 +132,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "8cc93d9a592eccfed98125ab7eed47cf1da2825d8d2d7d28a4f00a2518cef289",
+        "bytes": 7932,
+        "kind": "text",
+        "crlfCount": 198,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "91916316efb82c3dbdbcb76677aeab4179949a937fe8935f4f342770bd99b266",
+        "bytes": 7811,
+        "kind": "text",
+        "crlfCount": 192,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "去掉等数量即成功，缓存itemIds仅同chapter身份可复用，保留prefix比较。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 67,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/session/OnlineHlsDataSourceFactory.kt",
+      "category": "production",
+      "diffStartLine": 4536,
+      "diffEndLine": 4564,
+      "hunks": [
+        {
+          "diffLine": 4540,
+          "header": "@@ -18,18 +18,21 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0fd1b627ec94766d2d568c0e7ff40e7e3626263d098f69b06c3b26ce532cb236",
+        "bytes": 2697,
+        "kind": "text",
+        "crlfCount": 68,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "e72bf18ca308e8ebaa8f98cbfebb5a31348a2cde55ff5d5f476fea7410109261",
+        "bytes": 2739,
+        "kind": "text",
+        "crlfCount": 71,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "每请求用canonical章取源头，服务器bearer仍独立同源，非全局最后cookie。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 68,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/session/OnlineHlsMediaSourceFactory.kt",
+      "category": "production",
+      "diffStartLine": 4565,
+      "diffEndLine": 4627,
+      "hunks": [
+        {
+          "diffLine": 4569,
+          "header": "@@ -29,31 +29,41 @@"
+        },
+        {
+          "diffLine": 4615,
+          "header": "@@ -61,8 +71,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "20ddba6fcc55114b30864a0f091d3eac044e778dcb2f9abd6d3c07879f2a1786",
+        "bytes": 3460,
+        "kind": "text",
+        "crlfCount": 85,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "c1cd3904c93288c57fbfed18c390bc2bf3e03590d87a666611dc45f1e0f56442",
+        "bytes": 4124,
+        "kind": "text",
+        "crlfCount": 98,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "HTTP late rebuild从mediaId恢复在线身份，per-chapter HLS source保留DRM/error配置；旧构造实际测试/反射用途保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 69,
+      "path": "core/playback/src/main/kotlin/voice/core/playback/session/PlaybackService.kt",
+      "category": "production",
+      "diffStartLine": 4628,
+      "diffEndLine": 4704,
+      "hunks": [
+        {
+          "diffLine": 4632,
+          "header": "@@ -5,12 +5,12 @@"
+        },
+        {
+          "diffLine": 4646,
+          "header": "@@ -51,22 +51,34 @@"
+        },
+        {
+          "diffLine": 4690,
+          "header": "@@ -79,11 +91,10 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "c20d61950f6d3fe759eb98e207165dc7c53cd8f6fd14a237634c1017880dc748",
+        "bytes": 3755,
+        "kind": "text",
+        "crlfCount": 115,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "dd40e6c078d296160e853ea7e2a7dd536303570aa2e13d79f6fb381ecf863c51",
+        "bytes": 4245,
+        "kind": "text",
+        "crlfCount": 126,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "独立scope保留原dispatcher，UNDISPATCHED捕获flush、挂起让Main返回，finally逐项释放后cancel；teardownScope为生命周期持有意图，不当死字段。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 70,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/BookParser.kt",
+      "category": "production",
+      "diffStartLine": 4705,
+      "diffEndLine": 4745,
+      "hunks": [
+        {
+          "diffLine": 4709,
+          "header": "@@ -5,9 +5,8 @@"
+        },
+        {
+          "diffLine": 4719,
+          "header": "@@ -25,17 +24,17 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "49cac8525e55ce65f204654cd236b0919be34ea041f1deb134c09923be94b929",
+        "bytes": 3101,
+        "kind": "text",
+        "crlfCount": 106,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "1a6e85ed324b9362e0ee67bc2d8474b0cd209e12c8565623b95db0d5d6a08190",
+        "bytes": 3114,
+        "kind": "text",
+        "crlfCount": 105,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "先读已有，IO分析在getOrPut锁外完成，最后同锁创建候选，避免suspend default闭包或旧snapshot put。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 71,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/ChapterFiles.kt",
+      "category": "production",
+      "diffStartLine": 4746,
+      "diffEndLine": 4776,
+      "hunks": [
+        {
+          "diffLine": 4750,
+          "header": "@@ -0,0 +1,25 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "17355ac2e1ae4aef83c9ea09383404e341c72dde1890b39f4dc3814c98bd8b2b",
+        "bytes": 939,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 25,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "显示name自然排序并URI破平局，递归先排序孩子；顺序复用于解析，未用opaque documentId排章。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 72,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/ChapterParser.kt",
+      "category": "production",
+      "diffStartLine": 4777,
+      "diffEndLine": 4855,
+      "hunks": [
+        {
+          "diffLine": 4781,
+          "header": "@@ -10,17 +10,15 @@"
+        },
+        {
+          "diffLine": 4799,
+          "header": "@@ -52,12 +50,12 @@"
+        },
+        {
+          "diffLine": 4814,
+          "header": "@@ -82,8 +80,9 @@"
+        },
+        {
+          "diffLine": 4824,
+          "header": "@@ -96,17 +95,9 @@"
+        },
+        {
+          "diffLine": 4843,
+          "header": "@@ -148,8 +139,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "09086009ef36dc99459d3f07d437c30edfa18bd2a454dc78cee8f9734900878d",
+        "bytes": 9626,
+        "kind": "text",
+        "crlfCount": 239,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "68816cffe8d1d931ef4938cee88db51068fae844b4143b40902dc995e39a2ddf",
+        "bytes": 9359,
+        "kind": "text",
+        "crlfCount": 233,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "displayOrder接线、显式preserveFileOrder、批末失败仍flush未发布章；原分析批大小/元数据算法保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 73,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/CoverExtractor.kt",
+      "category": "production",
+      "diffStartLine": 4856,
+      "diffEndLine": 4870,
+      "hunks": [
+        {
+          "diffLine": 4860,
+          "header": "@@ -84,8 +84,8 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "ababfb24540dda3923e29811fc6fd0fc691f38fb1991c714d9abfd569d9d376b",
+        "bytes": 3299,
+        "kind": "text",
+        "crlfCount": 91,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "53100fd61a4a203eecb33eea568e3339868a57c13edf229fef1ecd538a863541",
+        "bytes": 3302,
+        "kind": "text",
+        "crlfCount": 91,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "异常继续传播区别无图，取消处理后抛；影响由扫描捕获路径承接。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 74,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/CoverSaver.kt",
+      "category": "production",
+      "diffStartLine": 4871,
+      "diffEndLine": 5006,
+      "hunks": [
+        {
+          "diffLine": 4875,
+          "header": "@@ -58,18 +58,16 @@"
+        },
+        {
+          "diffLine": 4902,
+          "header": "@@ -79,22 +77,25 @@"
+        },
+        {
+          "diffLine": 4937,
+          "header": "@@ -119,19 +120,17 @@"
+        },
+        {
+          "diffLine": 4964,
+          "header": "@@ -144,16 +143,35 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "ccfaaa50e0e7cc4d896ff3c50e003920c7028da65954bd4c0e498f90566c6bfd",
+        "bytes": 5142,
+        "kind": "text",
+        "crlfCount": 159,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "e9dd8b3a4972166b965d918c632e27990113b37d2c0fbbf03691ae1a772e1515",
+        "bytes": 5922,
+        "kind": "text",
+        "crlfCount": 177,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "先完整编码并验compress，update提交后删除旧图，异常清新图；NC确保发布/清理顺序，未把跨存储称原子事务。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 75,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/CoverScanner.kt",
+      "category": "production",
+      "diffStartLine": 5007,
+      "diffEndLine": 5104,
+      "hunks": [
+        {
+          "diffLine": 5011,
+          "header": "@@ -103,9 +103,9 @@"
+        },
+        {
+          "diffLine": 5022,
+          "header": "@@ -134,18 +134,18 @@"
+        },
+        {
+          "diffLine": 5043,
+          "header": "@@ -240,8 +240,9 @@"
+        },
+        {
+          "diffLine": 5053,
+          "header": "@@ -326,18 +327,38 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "e62ab264bcdc4e18695c527c842b021d0cb6968b51118656126da0096c1b09a1",
+        "bytes": 13319,
+        "kind": "text",
+        "crlfCount": 343,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "2eb5acc193166787e3b7641c905753de27fee775166e10d55e3131dffde1deab",
+        "bytes": 14095,
+        "kind": "text",
+        "crlfCount": 364,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "generated marker不挡新图，旧无图marker版本升级，失败不写无图结论，成功提交后置applied防finally删新图。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 76,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/MediaScanTrigger.kt",
+      "category": "production",
+      "diffStartLine": 5105,
+      "diffEndLine": 5303,
+      "hunks": [
+        {
+          "diffLine": 5109,
+          "header": "@@ -12,8 +12,9 @@"
+        },
+        {
+          "diffLine": 5119,
+          "header": "@@ -28,8 +29,9 @@"
+        },
+        {
+          "diffLine": 5129,
+          "header": "@@ -45,8 +47,9 @@"
+        },
+        {
+          "diffLine": 5139,
+          "header": "@@ -75,8 +78,16 @@"
+        },
+        {
+          "diffLine": 5156,
+          "header": "@@ -139,77 +150,82 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "76f72df9ed15fd9491bd45565af2558b3a8948c5fe37d363117882fca744fcf3",
+        "bytes": 11272,
+        "kind": "text",
+        "crlfCount": 266,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "b9c5f389be43769b3a2d2d1cc9857928fc03cea847fd7b8509b43ec9acab4c57",
+        "bytes": 11675,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 282,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "自动/手动scan先恢复pending，withStableLibrary包含cover+结构化子任务，成功才记lastCompleted；坏owner恢复阻断扫描的可用性仍需合同与故障场景。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 77,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/MediaScanner.kt",
+      "category": "production",
+      "diffStartLine": 5304,
+      "diffEndLine": 5490,
+      "hunks": [
+        {
+          "diffLine": 5308,
+          "header": "@@ -4,21 +4,19 @@"
+        },
+        {
+          "diffLine": 5332,
+          "header": "@@ -103,15 +101,17 @@"
+        },
+        {
+          "diffLine": 5353,
+          "header": "@@ -121,10 +121,13 @@"
+        },
+        {
+          "diffLine": 5369,
+          "header": "@@ -150,19 +153,23 @@"
+        },
+        {
+          "diffLine": 5404,
+          "header": "@@ -174,8 +181,9 @@"
+        },
+        {
+          "diffLine": 5414,
+          "header": "@@ -183,9 +191,9 @@"
+        },
+        {
+          "diffLine": 5425,
+          "header": "@@ -198,45 +206,34 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "9abac73c27f9a5f32da731ca4d69904543c3d83caeed9ec9e6d2f32e9562a8b3",
+        "bytes": 9557,
+        "kind": "text",
+        "crlfCount": 246,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "199dacc20267073f79c9dc69e7fa108ddd90bb653344e12ebff73a251498909a",
+        "bytes": 9252,
+        "kind": "text",
+        "crlfCount": 243,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "全枚举错误/claim完整性、合并旧章保失败章、原子update保最新进度、probe错误隔离；未把partial当完整停用。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 78,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/PlaybackAwareIo.kt",
+      "category": "production",
+      "diffStartLine": 5491,
+      "diffEndLine": 5529,
+      "hunks": [
+        {
+          "diffLine": 5495,
+          "header": "@@ -2,9 +2,8 @@"
+        },
+        {
+          "diffLine": 5505,
+          "header": "@@ -27,15 +26,19 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "a55be7fe1a738b709652fdf2ed96fc9bc2228dc79a2cf22bafc0c03cae5d6956",
+        "bytes": 1641,
+        "kind": "text",
+        "crlfCount": 42,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "d61420dac021bb9bf018ab878736c1a87e0849831110244040625570616317d3",
+        "bytes": 1682,
+        "kind": "text",
+        "crlfCount": 45,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "统计实际获得permit数量并在finally释放，取消在acquire内部也归还已有份额，acquireLock只串获取步骤。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 79,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/matroska/MatroskaCoverExtractor.kt",
+      "category": "production",
+      "diffStartLine": 5530,
+      "diffEndLine": 5576,
+      "hunks": [
+        {
+          "diffLine": 5534,
+          "header": "@@ -9,9 +9,12 @@"
+        },
+        {
+          "diffLine": 5548,
+          "header": "@@ -29,9 +32,9 @@"
+        },
+        {
+          "diffLine": 5559,
+          "header": "@@ -68,14 +71,14 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "4065646c40b83c40162960ab5bf0c58ec7d19965ad46221ad60a6f5b6144b76e",
+        "bytes": 4653,
+        "kind": "text",
+        "crlfCount": 143,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "7bb67de9d0145756af0abd576321d302bd039ca5b490c37a23dded7f404d4952",
+        "bytes": 4737,
+        "kind": "text",
+        "crlfCount": 146,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "远端factory按scheme路由，错误不再成功false；接口统一SeekableMatroskaDataSource与注入依赖均有用途。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 80,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/matroska/MatroskaMetaDataExtractor.kt",
+      "category": "production",
+      "diffStartLine": 5577,
+      "diffEndLine": 5604,
+      "hunks": [
+        {
+          "diffLine": 5581,
+          "header": "@@ -9,16 +9,19 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "ac15f0b901e6f96c863b6b34f969c42105a8cae66dca2424ffcdfa63da98a821",
+        "bytes": 6497,
+        "kind": "text",
+        "crlfCount": 216,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "e3fe1ab61aaaca39f7696eb1985514be57f55863f80a0b367d4bc22cf37933c4",
+        "bytes": 6592,
+        "kind": "text",
+        "crlfCount": 219,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "Factory创建匹配SAF/HTTP数据源，核心EBML读逻辑未重写。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 81,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/matroska/Media3SeekableDataSource.kt",
+      "category": "production",
+      "diffStartLine": 5605,
+      "diffEndLine": 5720,
+      "hunks": [
+        {
+          "diffLine": 5609,
+          "header": "@@ -0,0 +1,110 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "f8ae2e14233ba087d129eb4fc1fa0577995d1b842de79c4e597cbfb2162ee4f3",
+        "bytes": 3453,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 110,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "64KiB缓冲、位置/越界/short-read控制、seek重开，未知length明确受控失败而不冒称支持。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 82,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/matroska/SafSeekableDataSource.kt",
+      "category": "production",
+      "diffStartLine": 5721,
+      "diffEndLine": 5760,
+      "hunks": [
+        {
+          "diffLine": 5725,
+          "header": "@@ -2,9 +2,8 @@"
+        },
+        {
+          "diffLine": 5735,
+          "header": "@@ -12,10 +11,9 @@"
+        },
+        {
+          "diffLine": 5747,
+          "header": "@@ -76,10 +74,10 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "98f3aaf4210836db2fcd1d3b7687c0cb9a860e780f4d2a3648c1d603c81e908a",
+        "bytes": 2717,
+        "kind": "text",
+        "crlfCount": 105,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "3a4d547aa41bf07308c2d716c661601a7fbb864f7b3d09cdfe79dcc6a3768e34",
+        "bytes": 2747,
+        "kind": "text",
+        "crlfCount": 103,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "统一seek接口，IO异常转parse失败，不再当EOF无图，生命周期字段保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 83,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/mp4/ChapterTrackProcessor.kt",
+      "category": "production",
+      "diffStartLine": 5761,
+      "diffEndLine": 5833,
+      "hunks": [
+        {
+          "diffLine": 5765,
+          "header": "@@ -16,24 +16,29 @@"
+        },
+        {
+          "diffLine": 5799,
+          "header": "@@ -49,12 +54,12 @@"
+        },
+        {
+          "diffLine": 5815,
+          "header": "@@ -90,8 +95,17 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "417241cbf3133cadcdccabe3ea41ea533c625b8e61ae51ac65c1b1bf5ecdeca8",
+        "bytes": 4974,
+        "kind": "text",
+        "crlfCount": 157,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "aa448363a758d3f4a656cc5740870da4eb62195714e673ff770a372207dea396",
+        "bytes": 5445,
+        "kind": "text",
+        "crlfCount": 171,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "trackId查实际trackIndex统一访问四张表，缺失拒绝；chapter文本readFully短读循环和unsigned长度。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 84,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/mp4/Mp4BoxInput.kt",
+      "category": "production",
+      "diffStartLine": 5834,
+      "diffEndLine": 5866,
+      "hunks": [
+        {
+          "diffLine": 5838,
+          "header": "@@ -23,12 +23,15 @@"
+        },
+        {
+          "diffLine": 5855,
+          "header": "@@ -39,9 +42,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "5451f3d14143f9137eca15c18c6b940ff8fd720a099d4faebaba0bb8e21fd691",
+        "bytes": 2911,
+        "kind": "text",
+        "crlfCount": 112,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "81926932bba22bb0858c53b2472637ae51ddbbb4d8c057868915635c5301d69d",
+        "bytes": 2965,
+        "kind": "text",
+        "crlfCount": 115,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "记录open真实length、read<=0结束避免空读死循环，原position累计语义保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 85,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/mp4/Mp4BoxParser.kt",
+      "category": "production",
+      "diffStartLine": 5867,
+      "diffEndLine": 5932,
+      "hunks": [
+        {
+          "diffLine": 5871,
+          "header": "@@ -24,8 +24,9 @@"
+        },
+        {
+          "diffLine": 5881,
+          "header": "@@ -36,8 +37,9 @@"
+        },
+        {
+          "diffLine": 5891,
+          "header": "@@ -63,8 +65,9 @@"
+        },
+        {
+          "diffLine": 5901,
+          "header": "@@ -94,8 +97,13 @@"
+        },
+        {
+          "diffLine": 5915,
+          "header": "@@ -103,9 +111,9 @@"
+        },
+        {
+          "diffLine": 5926,
+          "header": "@@ -166,4 +174,5 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "bb0ff35ebbd551cd1ffc3f5a6a13022f9908e4fa4c43b178b8e4a2350f57addd",
+        "bytes": 5060,
+        "kind": "text",
+        "crlfCount": 169,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "8d542fcab0cc041cf703f5a8a7393c28bb5216055242f01e3bf298b33dcb5c4d",
+        "bytes": 5518,
+        "kind": "text",
+        "crlfCount": 178,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "tkhd visitor实际注册、父/源边界前验payload，metadata上限16MiB；超大合法metadata会跳过是明确上限，非OOM兜底。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 86,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/mp4/Mp4ChpaterExtractorOutput.kt",
+      "category": "production",
+      "diffStartLine": 5933,
+      "diffEndLine": 5947,
+      "hunks": [
+        {
+          "diffLine": 5937,
+          "header": "@@ -6,8 +6,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "d101049b6511e8f57393239854c2e7dae48adf6dd32a8c2488d5bbb5514bf2ae",
+        "bytes": 2707,
+        "kind": "text",
+        "crlfCount": 78,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "266a96140694e31ec508e6ffeddf3317fff4fc6f5fb649eed26a411f784178bb",
+        "bytes": 2760,
+        "kind": "text",
+        "crlfCount": 79,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增trackIds列表配合tkhd，旧chapter/handler字段保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 87,
+      "path": "core/scanner/src/main/kotlin/voice/core/scanner/mp4/visitor/TkhdVisitor.kt",
+      "category": "production",
+      "diffStartLine": 5948,
+      "diffEndLine": 5970,
+      "hunks": [
+        {
+          "diffLine": 5952,
+          "header": "@@ -0,0 +1,17 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "c30d738903373b940cf14a3e660b8ec7912161dc142b5476dbc3241b6e6ae3e5",
+        "bytes": 634,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 17,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "v0/v1按规范偏移取真实trackId，@Inject与parser构造接线为实际使用。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 88,
+      "path": "core/sleeptimer/impl/src/main/kotlin/voice/core/sleeptimer/AutoEnableSleepTimer.kt",
+      "category": "production",
+      "diffStartLine": 5971,
+      "diffEndLine": 5996,
+      "hunks": [
+        {
+          "diffLine": 5975,
+          "header": "@@ -14,8 +14,9 @@"
+        },
+        {
+          "diffLine": 5985,
+          "header": "@@ -54,9 +55,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "3d6d71a9e18a3757f3d9a68ba238861eb6d044a4df6c568605be557d397b0b40",
+        "bytes": 2205,
+        "kind": "text",
+        "crlfCount": 63,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "ac8e573f28ea7863aed702f014e294f15d1f6770f8db788c817822a7872f638d",
+        "bytes": 2242,
+        "kind": "text",
+        "crlfCount": 64,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "使用Clock.instant与当前system zone，取消固定旧zone；时间窗口算法未改。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 89,
+      "path": "core/sleeptimer/impl/src/main/kotlin/voice/core/sleeptimer/ShakeDetectorImpl.kt",
+      "category": "production",
+      "diffStartLine": 5997,
+      "diffEndLine": 6036,
+      "hunks": [
+        {
+          "diffLine": 6001,
+          "header": "@@ -12,20 +12,23 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0bdc538304b2a08e90d8f8b92867f47bbfa123163c57040fadd96a4daed73021",
+        "bytes": 1058,
+        "kind": "text",
+        "crlfCount": 31,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "9d2d7f98b439ccbd413e456ff229520ddff4fa0a3e5cd203414177387734e85a",
+        "bytes": 1147,
+        "kind": "text",
+        "crlfCount": 34,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "finally对成功与取消都stop，原sensor缺失行为未改，不将既有等待问题归为新变更。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 90,
+      "path": "core/strings/src/main/res/values-zh-rCN/strings.xml",
+      "category": "resource",
+      "diffStartLine": 6037,
+      "diffEndLine": 6052,
+      "hunks": [
+        {
+          "diffLine": 6041,
+          "header": "@@ -508,9 +508,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "6093ee4fb89e3562c4ae4277c9c3f6eebbdb81e499b8c1e39e7706a6ffd8d3f7",
+        "bytes": 46730,
+        "kind": "text",
+        "crlfCount": 554,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "0c27949f82b034445927d1e5a474bb6abc6f77dfa1480c2f12fb654420a1313b",
+        "bytes": 46811,
+        "kind": "text",
+        "crlfCount": 554,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "仅卸载扩展确认文案改为保留记录/进度但未缓存章节可能失效，两个locale一致，无其它翻译覆盖。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 91,
+      "path": "core/strings/src/main/res/values/strings.xml",
+      "category": "resource",
+      "diffStartLine": 6053,
+      "diffEndLine": 6068,
+      "hunks": [
+        {
+          "diffLine": 6057,
+          "header": "@@ -666,9 +666,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "3ec5f58ba77057e8c73aafb8037931fe38d41c1e0e4333a3895cc424ca779efb",
+        "bytes": 60474,
+        "kind": "text",
+        "crlfCount": 712,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "d9a91e4b7717ee9950e98ebf6c21689ab304b6695bd684329ccd02f764631f6a",
+        "bytes": 60608,
+        "kind": "text",
+        "crlfCount": 712,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "仅卸载扩展确认文案改为保留记录/进度但未缓存章节可能失效，两个locale一致，无其它翻译覆盖。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 92,
+      "path": "core/tianyi/src/main/kotlin/voice/core/tianyi/TianyiDriveProvider.kt",
+      "category": "production",
+      "diffStartLine": 6069,
+      "diffEndLine": 6121,
+      "hunks": [
+        {
+          "diffLine": 6073,
+          "header": "@@ -127,17 +127,10 @@"
+        },
+        {
+          "diffLine": 6093,
+          "header": "@@ -183,10 +176,10 @@"
+        },
+        {
+          "diffLine": 6106,
+          "header": "@@ -596,8 +589,14 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "aef8b3b09e95a7ff1f38f08d9da730496d4b5f433ab567fa13af8f8b8d86abf3",
+        "bytes": 27136,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 627,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "34b5db5df2784656122912f3c06f01c54fefc6876973bdcc4abd6084b6eb2108",
+        "bytes": 27098,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 626,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "??",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "家庭接口失败上抛，显式错误类型数组拒绝，missing/null兼容保留；厂商count语义未外推。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 93,
+      "path": "core/update/src/main/kotlin/voice/core/update/AnnouncementChecker.kt",
+      "category": "production",
+      "diffStartLine": 6122,
+      "diffEndLine": 6189,
+      "hunks": [
+        {
+          "diffLine": 6126,
+          "header": "@@ -2,8 +2,9 @@"
+        },
+        {
+          "diffLine": 6136,
+          "header": "@@ -11,11 +12,10 @@"
+        },
+        {
+          "diffLine": 6150,
+          "header": "@@ -23,20 +23,23 @@"
+        },
+        {
+          "diffLine": 6178,
+          "header": "@@ -47,9 +50,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "9102796d4819b2df00b2e916c810a3b1a270b3d10e944d1a425cf5a59695372a",
+        "bytes": 2683,
+        "kind": "text",
+        "crlfCount": 77,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "28ad1ad3c7d86974ee9def2e7923e227dd31df8673067e895a1338ee3e9e33ce",
+        "bytes": 2787,
+        "kind": "text",
+        "crlfCount": 80,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "成功空文本权威停止镜像回退，HTTP非200失败继续后续endpoint，连接finally关闭保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 94,
+      "path": "core/update/src/main/kotlin/voice/core/update/AvailableUpdateStore.kt",
+      "category": "production",
+      "diffStartLine": 6190,
+      "diffEndLine": 6245,
+      "hunks": [
+        {
+          "diffLine": 6194,
+          "header": "@@ -0,0 +1,50 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "1bdbdba72c0fdc350adb9491c681bbe467a347c910e02bd25fa5d79201a9c056",
+        "bytes": 1891,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 50,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新DataStore qualifier/provider/serializer缓存可用更新；DI和序列化隐式入口不按文本无调用删，未作文件大小安全外推。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 95,
+      "path": "core/update/src/main/kotlin/voice/core/update/UpdateNotifier.kt",
+      "category": "production",
+      "diffStartLine": 6246,
+      "diffEndLine": 6323,
+      "hunks": [
+        {
+          "diffLine": 6250,
+          "header": "@@ -10,8 +10,9 @@"
+        },
+        {
+          "diffLine": 6260,
+          "header": "@@ -27,8 +28,9 @@"
+        },
+        {
+          "diffLine": 6270,
+          "header": "@@ -38,11 +40,12 @@"
+        },
+        {
+          "diffLine": 6284,
+          "header": "@@ -77,8 +80,15 @@"
+        },
+        {
+          "diffLine": 6300,
+          "header": "@@ -87,15 +97,17 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "2fea4112b4c77f2aeebc01911dd1907ffa630d2e2b1bc8c5fa1ecfea01d904d4",
+        "bytes": 5127,
+        "kind": "text",
+        "crlfCount": 147,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "42a0d81ef30daf3be52842b3bb371e3b3b4eb7a04b935010ec9234601be01dba",
+        "bytes": 5617,
+        "kind": "text",
+        "crlfCount": 159,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "启动读缓存且过滤当前版本，再每日节流，成功写新状态；dispatcher仅构造用不存属性为真实冗余清理。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 96,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/MultiStatusParser.kt",
+      "category": "production",
+      "diffStartLine": 6324,
+      "diffEndLine": 6581,
+      "hunks": [
+        {
+          "diffLine": 6328,
+          "header": "@@ -2,8 +2,9 @@"
+        },
+        {
+          "diffLine": 6338,
+          "header": "@@ -23,74 +24,175 @@"
+        },
+        {
+          "diffLine": 6559,
+          "header": "@@ -106,12 +208,8 @@"
+        },
+        {
+          "diffLine": 6572,
+          "header": "@@ -132,5 +230,8 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "74552cffa96353f1b7cb361c1b8da06c7655faad6fe3ceca6152679530fd1a7b",
+        "bytes": 4568,
+        "kind": "text",
+        "crlfCount": 136,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "7672310b380a52d9f4558ac6860ac4042f6cfddf70b283ec28179e4544ac225d",
+        "bytes": 9225,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 237,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "DAV namespace/status先验后skipSelf，propstat成功与legacy状态分开，普通文件和ETag保守授权删除；错误不当完整空列表。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 97,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavBackupService.kt",
+      "category": "production",
+      "diffStartLine": 6582,
+      "diffEndLine": 6742,
+      "hunks": [
+        {
+          "diffLine": 6586,
+          "header": "@@ -455,9 +455,9 @@"
+        },
+        {
+          "diffLine": 6597,
+          "header": "@@ -700,22 +700,25 @@"
+        },
+        {
+          "diffLine": 6634,
+          "header": "@@ -755,21 +758,33 @@"
+        },
+        {
+          "diffLine": 6673,
+          "header": "@@ -794,18 +809,27 @@"
+        },
+        {
+          "diffLine": 6704,
+          "header": "@@ -947,19 +971,13 @@"
+        },
+        {
+          "diffLine": 6727,
+          "header": "@@ -1058,13 +1076,12 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "6ab868bff4135d12e4620a4d2add823c9d7eef5fda0c8d4ed996d1d67f6a8c6e",
+        "bytes": 47465,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 1145,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "efaafe2031c7abaf59f531e56e3d32ad84738492165289947f62c35b53cd3e39",
+        "bytes": 48042,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 1162,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "精确映射优先/推测冲突拒绝、选择项限定regular+strongETag条件删除、restore原子仓库接线；legacy标签helper只删恒true参数保行为。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 98,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavCacheEvictor.kt",
+      "category": "production",
+      "diffStartLine": 6743,
+      "diffEndLine": 6757,
+      "hunks": [
+        {
+          "diffLine": 6747,
+          "header": "@@ -46,9 +46,8 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "7aa8cbbfb17617f788044e7de002afd8556ab2b3af5c4252cf3d359ba7de34d7",
+        "bytes": 2338,
+        "kind": "text",
+        "crlfCount": 83,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "da606616685289d5681134d2850130626f83dc86c759f9646ca88c8639c0b146",
+        "bytes": 2311,
+        "kind": "text",
+        "crlfCount": 82,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "0上限也逐出，仍只按实际cacheSpace计算超量，负值coerce0。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 99,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavClient.kt",
+      "category": "production",
+      "diffStartLine": 6758,
+      "diffEndLine": 6804,
+      "hunks": [
+        {
+          "diffLine": 6762,
+          "header": "@@ -109,9 +109,9 @@"
+        },
+        {
+          "diffLine": 6773,
+          "header": "@@ -183,15 +183,18 @@"
+        },
+        {
+          "diffLine": 6794,
+          "header": "@@ -447,9 +450,8 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "9100dc7e8bf37b0b93afa586478674f91ef203edee662c8ea48c8aa02ab58670",
+        "bytes": 22969,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 627,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "4c3eeb581e6ba1c4f844021bdef4addfed94c575c10fa695434d07973842d198",
+        "bytes": 23044,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 629,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "Digest绑定origin、DELETE加If-Match；第二失败分支删同throw类型判断，异常对象及次数行为未改。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 100,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavDataSource.kt",
+      "category": "production",
+      "diffStartLine": 6805,
+      "diffEndLine": 7109,
+      "hunks": [
+        {
+          "diffLine": 6809,
+          "header": "@@ -11,12 +11,14 @@"
+        },
+        {
+          "diffLine": 6824,
+          "header": "@@ -64,27 +66,47 @@"
+        },
+        {
+          "diffLine": 6882,
+          "header": "@@ -112,86 +134,159 @@"
+        },
+        {
+          "diffLine": 7099,
+          "header": "@@ -207,5 +302,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "fb1eb453bdd3671b769370e3f6e5959e5bcd34d3c68aac745fc430a557457228",
+        "bytes": 7442,
+        "kind": "text",
+        "crlfCount": 211,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "5a0d2ded3e72477b3faef0ca02a3e7eaed87f925e48c615c085dc6d307d28684",
+        "bytes": 11174,
+        "kind": "text",
+        "crlfCount": 310,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "每open独立transfer、先登记Call、取消后按readLock关闭response，未发布response由opening独占；206校验区间、长度/total，5参工厂ABI保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 101,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavDigestAuthenticator.kt",
+      "category": "production",
+      "diffStartLine": 7110,
+      "diffEndLine": 7146,
+      "hunks": [
+        {
+          "diffLine": 7114,
+          "header": "@@ -1,7 +1,8 @@"
+        },
+        {
+          "diffLine": 7123,
+          "header": "@@ -17,8 +18,9 @@"
+        },
+        {
+          "diffLine": 7133,
+          "header": "@@ -29,8 +31,12 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "8e20da592a2b8a8fe69cc3e72a954de29802ce4cf3952336ca82fefc3b30c332",
+        "bytes": 6388,
+        "kind": "text",
+        "crlfCount": 180,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "12597b38d346aabb9391377753b615d33ca3d2c31f9ccd4afe1caded7a2dc9c4",
+        "bytes": 6652,
+        "kind": "text",
+        "crlfCount": 186,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "scheme/host/port任一异源拒绝challenge响应，同源digest尝试上限保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 102,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavFolders.kt",
+      "category": "production",
+      "diffStartLine": 7147,
+      "diffEndLine": 7167,
+      "hunks": [
+        {
+          "diffLine": 7151,
+          "header": "@@ -109,10 +109,13 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "ff7c66aea376ad77b3f3b1d3897b91d19856c06a2c6f4b42878658c472125001",
+        "bytes": 8073,
+        "kind": "text",
+        "crlfCount": 205,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "af4393c53673de4e58fc731f2d6a33e2d54f7eb56bb72a407e7c56309e1a4252",
+        "bytes": 8148,
+        "kind": "text",
+        "crlfCount": 208,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "解密失败服务器与已删除区分；注册移除仍直sourcesStore不再入Library gate，避免Delete在stable gate内自锁。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 103,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavLibrary.kt",
+      "category": "production",
+      "diffStartLine": 7168,
+      "diffEndLine": 7480,
+      "hunks": [
+        {
+          "diffLine": 7172,
+          "header": "@@ -1,23 +1,32 @@"
+        },
+        {
+          "diffLine": 7205,
+          "header": "@@ -25,9 +34,21 @@"
+        },
+        {
+          "diffLine": 7228,
+          "header": "@@ -62,59 +83,108 @@"
+        },
+        {
+          "diffLine": 7383,
+          "header": "@@ -133,8 +203,20 @@"
+        },
+        {
+          "diffLine": 7404,
+          "header": "@@ -150,9 +232,40 @@"
+        },
+        {
+          "diffLine": 7446,
+          "header": "@@ -175,9 +288,22 @@"
+        },
+        {
+          "diffLine": 7470,
+          "header": "@@ -191,8 +317,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "c0f73cd329c4447e7530ae83eeedc085d2d375b71540bcfe041d65123cd4cb65",
+        "bytes": 7915,
+        "kind": "text",
+        "crlfCount": 230,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "b4749be49f144543e6666c1625b4e588052e1102b3df7755e755e32e62074394",
+        "bytes": 13238,
+        "kind": "text",
+        "crlfCount": 357,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "commit→resume/cache/shelf→来源/current→server→ack前向恢复，owner冲突/占用保护、全局gate和分组import gate→shelf；源URL须仍属当前服务器，失败保intent。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 104,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavPlaybackCache.kt",
+      "category": "production",
+      "diffStartLine": 7481,
+      "diffEndLine": 7548,
+      "hunks": [
+        {
+          "diffLine": 7485,
+          "header": "@@ -12,8 +12,9 @@"
+        },
+        {
+          "diffLine": 7495,
+          "header": "@@ -74,15 +75,19 @@"
+        },
+        {
+          "diffLine": 7518,
+          "header": "@@ -93,24 +98,24 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "f2c4e76f99354c29be9d29340044f112a3c6ad6e8c9d544a63f4bb1d128824d1",
+        "bytes": 4794,
+        "kind": "text",
+        "crlfCount": 156,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "9b4c8d564fc774b76707a991a68e721ab8321ca7439c3e8fac60b1013277a8e3",
+        "bytes": 5206,
+        "kind": "text",
+        "crlfCount": 161,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "enabled检查先于复用cache，查询/clear可打开旧进程磁盘，removePrefix边界保留；开cache失败日志/空返回仍为原策略。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 105,
+      "path": "core/webdav/src/main/kotlin/voice/core/webdav/WebDavResource.kt",
+      "category": "production",
+      "diffStartLine": 7549,
+      "diffEndLine": 7563,
+      "hunks": [
+        {
+          "diffLine": 7553,
+          "header": "@@ -7,5 +7,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "e382906d04ecec00e70cc692b535805e7adacc47a9cae03144e27fd25b4be6d4",
+        "bytes": 291,
+        "kind": "text",
+        "crlfCount": 11,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "c0b748082b3259902ecaf2029636b5df2d5d4ca7c9368b9a0c3cc0b359396f44",
+        "bytes": 538,
+        "kind": "text",
+        "crlfCount": 15,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增entityTag和isRegularFile保守默认false，供有状态成功propstat删除绑定。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 106,
+      "path": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsBackupContributor.kt",
+      "category": "production",
+      "diffStartLine": 7564,
+      "diffEndLine": 7581,
+      "hunks": [
+        {
+          "diffLine": 7568,
+          "header": "@@ -51,9 +51,11 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "e6e6254c88e29fc94bb2ac2cc8dd66a83a420b208049de65d6e0098bff4f6cd0",
+        "bytes": 5008,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 131,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "9a3dc39f2f656f7d558a1b8e45ff1ca2f539e20bf6c7c5991447c542a6b2144f",
+        "bytes": 5119,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 133,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "??",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "仅从实际tileOrder派生folder顺序后过滤备份成员，原metadata内容保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 107,
+      "path": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/collections/model/ShelfCollectionsStore.kt",
+      "category": "production",
+      "diffStartLine": 7582,
+      "diffEndLine": 7626,
+      "hunks": [
+        {
+          "diffLine": 7586,
+          "header": "@@ -107,8 +107,39 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "38bca7f353187608f4051e761072253ff5f2bf90d70a98090ad69ba49f5b0294",
+        "bytes": 20929,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 538,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "3dc43421589e12a3bfab71354abbf18ed050cf437c83305e0dde571f21cc9b00",
+        "bytes": 22262,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 569,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "??",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新迁移按slash边界并目标有效folder优先，保旁书/定义/order；与grouped import固定gate→editMutex顺序，不加反向gate。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 108,
+      "path": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/deleteBook/DeleteBookViewModel.kt",
+      "category": "production",
+      "diffStartLine": 7627,
+      "diffEndLine": 7730,
+      "hunks": [
+        {
+          "diffLine": 7631,
+          "header": "@@ -7,16 +7,21 @@"
+        },
+        {
+          "diffLine": 7653,
+          "header": "@@ -37,8 +42,9 @@"
+        },
+        {
+          "diffLine": 7663,
+          "header": "@@ -109,8 +115,16 @@"
+        },
+        {
+          "diffLine": 7680,
+          "header": "@@ -144,10 +158,12 @@"
+        },
+        {
+          "diffLine": 7695,
+          "header": "@@ -159,8 +175,34 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "ee5a72a3bd084c2b8eb7efbf8162d90e91e1bb001bfd843f1d5848e964c29f02",
+        "bytes": 7522,
+        "kind": "text",
+        "crlfCount": 176,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "59beb9f8c327574fb59551fad85d585442dbe38d24a6c7498e859008e8d7ffea",
+        "bytes": 9198,
+        "kind": "text",
+        "crlfCount": 218,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "HTTP删除走core coordinator等恢复后fresh id校验，NC完成成员/登记/停用，扫描在gate外；本地SAF delete转IO，在线删除原分支不改。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 109,
+      "path": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/overview/BookOverviewCategory.kt",
+      "category": "production",
+      "diffStartLine": 7731,
+      "diffEndLine": 7756,
+      "hunks": [
+        {
+          "diffLine": 7735,
+          "header": "@@ -25,14 +25,12 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "ab728b1847620268636bf49853ce52720ebae0eb84b7d6934e4feebcafbbc7e2",
+        "bytes": 1056,
+        "kind": "text",
+        "crlfCount": 38,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "7774d7d3e619f9d0b030200323eef836d8252ffc5422b5a0d5a00183546fe28b",
+        "bytes": 1201,
+        "kind": "text",
+        "crlfCount": 36,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "首章0才未开始、最后已知时长章接近末尾才finished，unknown不猜总时长。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 110,
+      "path": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/overview/BookOverviewViewModel.kt",
+      "category": "production",
+      "diffStartLine": 7757,
+      "diffEndLine": 7818,
+      "hunks": [
+        {
+          "diffLine": 7761,
+          "header": "@@ -15,8 +15,10 @@"
+        },
+        {
+          "diffLine": 7772,
+          "header": "@@ -102,8 +104,9 @@"
+        },
+        {
+          "diffLine": 7782,
+          "header": "@@ -493,10 +496,33 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "a9b9f83b89b92adb2944275670d82f54b836e3b99741005daa898c61b10330a0",
+        "bytes": 25516,
+        "kind": "text",
+        "crlfCount": 638,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "76ce980025b0ea16790ec17e45deaa672b03e85465ecb60fed7ab9e5f41d6798",
+        "bytes": 26560,
+        "kind": "text",
+        "crlfCount": 664,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "pending token时真实playBook再complete与导航，失败仅cancel匹配token；无pending保持原导航，旧job不能清新token。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 111,
+      "path": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/search/OnlineSearchSection.kt",
+      "category": "production",
+      "diffStartLine": 7819,
+      "diffEndLine": 7874,
+      "hunks": [
+        {
+          "diffLine": 7823,
+          "header": "@@ -154,9 +154,9 @@"
+        },
+        {
+          "diffLine": 7834,
+          "header": "@@ -195,9 +195,9 @@"
+        },
+        {
+          "diffLine": 7845,
+          "header": "@@ -283,8 +283,13 @@"
+        },
+        {
+          "diffLine": 7859,
+          "header": "@@ -339,9 +344,13 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "fcece117aa064cd83def642ba8827b316b99adaefcac0259af00d48af6e6ccd2",
+        "bytes": 20521,
+        "kind": "text",
+        "crlfCount": 566,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "034c2d0bd6cd7adea4a2e8b6dc6bb033f320ee26c949985cf84b2068055f4a5e",
+        "bytes": 21001,
+        "kind": "text",
+        "crlfCount": 575,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "结果按source/id去重且canonical key，移架协调器绑定同一service再用，不匹配fallback保兼容；未宣称fallback具成员清理。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 112,
+      "path": "features/bookOverview/src/main/kotlin/voice/features/bookOverview/search/OnlineShelfRemoval.kt",
+      "category": "production",
+      "diffStartLine": 7875,
+      "diffEndLine": 7921,
+      "hunks": [
+        {
+          "diffLine": 7879,
+          "header": "@@ -0,0 +1,41 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "ad4660d200c0435bf54b34d45459fc1f5443d82bce0808740fe333dab693b586",
+        "bytes": 1392,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 41,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "feature内协调成员+service移除，进入前可取消，NC护本地连续步骤，compositionLocal与DI provider各有实际入口。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 113,
+      "path": "features/bookmark/src/main/kotlin/voice/features/bookmark/BookmarkViewModel.kt",
+      "category": "production",
+      "diffStartLine": 7922,
+      "diffEndLine": 7937,
+      "hunks": [
+        {
+          "diffLine": 7926,
+          "header": "@@ -173,9 +173,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "53fb085b217ba2d366ae7a0e240ed8cd57a5bb4c393347381f527164882925e7",
+        "bytes": 7018,
+        "kind": "text",
+        "crlfCount": 214,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "487a69fa5532a10a82886d4b8ae315d1f91b5be9ce37b14c7fff3737a6d6f08c",
+        "bytes": 7036,
+        "kind": "text",
+        "crlfCount": 214,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增书签用最新播放位置resolver，保存参数/回调保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 114,
+      "path": "features/bookmark/src/main/kotlin/voice/features/bookmark/dialogs/AddBookmarkDialog.kt",
+      "category": "production",
+      "diffStartLine": 7938,
+      "diffEndLine": 7983,
+      "hunks": [
+        {
+          "diffLine": 7942,
+          "header": "@@ -31,8 +31,16 @@"
+        },
+        {
+          "diffLine": 7959,
+          "header": "@@ -52,21 +60,16 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "1f994e042e4ada6370b9c54ef79277fb138e79780ec5c157b02537df6252e097",
+        "bytes": 2883,
+        "kind": "text",
+        "crlfCount": 83,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "712f7e3dcf594775981348e05631d68862f82ed6c224c34ac196a53b0e872b49",
+        "bytes": 2947,
+        "kind": "text",
+        "crlfCount": 86,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "IME/按钮共一次submit，提交后dismiss，正常文字输入不变。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 115,
+      "path": "features/cloudDrive/src/main/kotlin/voice/features/cloudDrive/CloudDriveSettingsViewModel.kt",
+      "category": "production",
+      "diffStartLine": 7984,
+      "diffEndLine": 8017,
+      "hunks": [
+        {
+          "diffLine": 7988,
+          "header": "@@ -68,15 +68,15 @@"
+        },
+        {
+          "diffLine": 8007,
+          "header": "@@ -87,8 +87,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "5b087ea5776d582d0974607eb7bf703bb3a05027006f0807b4a2a83daca63476",
+        "bytes": 5351,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 166,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "b29949bf18657a90b6310ab7f669be6f37c6ded88f2326d09df1cc87e54414d2",
+        "bytes": 5457,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 167,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "??",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "注销不归stop取消但仍代次抑制UI回写；browse继续取消，busy保护保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 116,
+      "path": "features/cover/src/main/kotlin/voice/features/cover/crop/CropTransformation.kt",
+      "category": "production",
+      "diffStartLine": 8018,
+      "diffEndLine": 8033,
+      "hunks": [
+        {
+          "diffLine": 8022,
+          "header": "@@ -12,9 +12,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "29805a756338d70687ddf619f6b2420482877c5a96eef53270547b04795e1e3f",
+        "bytes": 982,
+        "kind": "text",
+        "crlfCount": 40,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "d701b5cd7e3a9703b88331eb1e1e4f8edaff66133682f6b67bd55eee7a359e0e",
+        "bytes": 1063,
+        "kind": "text",
+        "crlfCount": 40,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "cacheKey加入源尺寸与rect坐标，核心transform像素算法不变。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 117,
+      "path": "features/folderPicker/src/main/kotlin/voice/features/folderPicker/addcontent/AddContent.kt",
+      "category": "production",
+      "diffStartLine": 8034,
+      "diffEndLine": 8061,
+      "hunks": [
+        {
+          "diffLine": 8038,
+          "header": "@@ -1,8 +1,9 @@"
+        },
+        {
+          "diffLine": 8048,
+          "header": "@@ -40,8 +41,12 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "477953958ff62f03348bca91eb8f6c6442216d87d602e114ae61673d1f98abe5",
+        "bytes": 2136,
+        "kind": "text",
+        "crlfCount": 72,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "e796595fa6c439832cd61a49ded2267e704da3e2f418bfcef4012fa4224c5543",
+        "bytes": 2280,
+        "kind": "text",
+        "crlfCount": 77,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "DisposableEffect attach/stop接已retain VM，离页generation失效，原Toast收集保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 118,
+      "path": "features/folderPicker/src/main/kotlin/voice/features/folderPicker/addcontent/AddContentViewModel.kt",
+      "category": "production",
+      "diffStartLine": 8062,
+      "diffEndLine": 8152,
+      "hunks": [
+        {
+          "diffLine": 8066,
+          "header": "@@ -2,8 +2,11 @@"
+        },
+        {
+          "diffLine": 8078,
+          "header": "@@ -26,24 +29,44 @@"
+        },
+        {
+          "diffLine": 8126,
+          "header": "@@ -56,8 +79,10 @@"
+        },
+        {
+          "diffLine": 8137,
+          "header": "@@ -67,12 +92,14 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "30522fde0f0cbca73efc28534df57103ca1edb015d487f4f6d972d887bcc9e57",
+        "bytes": 2478,
+        "kind": "text",
+        "crlfCount": 82,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "6ff0f04d40d6ba6a16fe48ec3e2bdca206a3dba268b49776f5448af9a6c167c1",
+        "bytes": 3204,
+        "kind": "text",
+        "crlfCount": 109,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "attached+generation筛迟到完成/错误、back/openWebDav主动stop；安装本地提交不伪装跨文件事务。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 119,
+      "path": "features/playbackScreen/src/main/kotlin/voice/features/playbackScreen/BookPlayController.kt",
+      "category": "production",
+      "diffStartLine": 8153,
+      "diffEndLine": 8168,
+      "hunks": [
+        {
+          "diffLine": 8157,
+          "header": "@@ -95,9 +95,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "524e577d32765d47eb87fcc04b7a4a39f65e21f713fbb10e65c0baa2ff6be93a",
+        "bytes": 6494,
+        "kind": "text",
+        "crlfCount": 162,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "303b60f9baa85f256dfc32a55724ec4b66072ba569366127e68da899630ebf83",
+        "bytes": 6541,
+        "kind": "text",
+        "crlfCount": 162,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "实际UI onSeek捕获viewState.seekTarget，不能只在VM测试有guard。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 120,
+      "path": "features/playbackScreen/src/main/kotlin/voice/features/playbackScreen/BookPlayViewModel.kt",
+      "category": "production",
+      "diffStartLine": 8169,
+      "diffEndLine": 8304,
+      "hunks": [
+        {
+          "diffLine": 8173,
+          "header": "@@ -150,13 +150,13 @@"
+        },
+        {
+          "diffLine": 8189,
+          "header": "@@ -205,15 +205,15 @@"
+        },
+        {
+          "diffLine": 8207,
+          "header": "@@ -225,9 +225,9 @@"
+        },
+        {
+          "diffLine": 8218,
+          "header": "@@ -256,9 +256,9 @@"
+        },
+        {
+          "diffLine": 8229,
+          "header": "@@ -270,9 +270,9 @@"
+        },
+        {
+          "diffLine": 8240,
+          "header": "@@ -289,9 +289,9 @@"
+        },
+        {
+          "diffLine": 8251,
+          "header": "@@ -301,8 +301,9 @@"
+        },
+        {
+          "diffLine": 8261,
+          "header": "@@ -530,9 +531,9 @@"
+        },
+        {
+          "diffLine": 8272,
+          "header": "@@ -540,11 +541,30 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "d265d77a35ffade92f9d7c1d37d67c026595bf93b4474b9180613b1a8141173d",
+        "bytes": 22675,
+        "kind": "text",
+        "crlfCount": 621,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "4e246a1e0e24d205cb04f172f9d5d7f733cad1e159ecf8fbe221f9a29d6ae645",
+        "bytes": 23851,
+        "kind": "text",
+        "crlfCount": 641,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "buffering用播放意图，书签用新snapshot；seek读selected后unfiltered live并核book/chapter/mark，cold路径核loaded章mark，明确目标setPosition。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 121,
+      "path": "features/playbackScreen/src/main/kotlin/voice/features/playbackScreen/BookPlayViewState.kt",
+      "category": "production",
+      "diffStartLine": 8305,
+      "diffEndLine": 8345,
+      "hunks": [
+        {
+          "diffLine": 8309,
+          "header": "@@ -1,7 +1,9 @@"
+        },
+        {
+          "diffLine": 8319,
+          "header": "@@ -22,8 +24,9 @@"
+        },
+        {
+          "diffLine": 8329,
+          "header": "@@ -41,8 +44,15 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "82f1a37b6c9cd7691c9d340609e32cefb8c0101af1329437b1d600945f05225e",
+        "bytes": 2887,
+        "kind": "text",
+        "crlfCount": 99,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "19fb1d502ec069b92d191ce50e8725b1356a7803a420a356f002178fcc45ed8b",
+        "bytes": 3126,
+        "kind": "text",
+        "crlfCount": 109,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增immutable seekTarget书/章/mark，无额外公共层级或feature依赖增量。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 122,
+      "path": "features/playbackScreen/src/main/kotlin/voice/features/playbackScreen/view/BookPlayContent.kt",
+      "category": "production",
+      "diffStartLine": 8346,
+      "diffEndLine": 8417,
+      "hunks": [
+        {
+          "diffLine": 8350,
+          "header": "@@ -9,8 +9,10 @@"
+        },
+        {
+          "diffLine": 8361,
+          "header": "@@ -29,8 +31,13 @@"
+        },
+        {
+          "diffLine": 8375,
+          "header": "@@ -60,13 +67,15 @@"
+        },
+        {
+          "diffLine": 8396,
+          "header": "@@ -103,13 +112,15 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "3eaf6dfd8d1df338b283e4aee9769ee04fb74cd84126832c0ca5852db390197b",
+        "bytes": 4116,
+        "kind": "text",
+        "crlfCount": 125,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "f836dfcb20a60e15f518763a991f383841a87afcc45f418f7a0ec72df8e0c070",
+        "bytes": 4512,
+        "kind": "text",
+        "crlfCount": 136,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "按seekTarget key重建slider，用rememberUpdatedState抑旧回调，横竖屏两布局接线齐全。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 123,
+      "path": "features/review/play/build.gradle.kts",
+      "category": "build",
+      "diffStartLine": 8418,
+      "diffEndLine": 8431,
+      "hunks": [
+        {
+          "diffLine": 8422,
+          "header": "@@ -19,5 +19,8 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "643511a29ec7ec476221ca9cdd17534b58ea409901f6b62a5026e51de078ff96",
+        "bytes": 437,
+        "kind": "text",
+        "crlfCount": 23,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "2353c939a50c5ccc17e10492226525ba9bf38e6ba58627a5bd473e7eabc7d57b",
+        "bytes": 541,
+        "kind": "text",
+        "crlfCount": 26,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "仅增加Compose UI test与debug测试manifest依赖，无生产/版本/发布配置变化。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 124,
+      "path": "features/review/play/src/main/kotlin/voice/features/review/AskForReviewDialog.kt",
+      "category": "production",
+      "diffStartLine": 8432,
+      "diffEndLine": 8500,
+      "hunks": [
+        {
+          "diffLine": 8436,
+          "header": "@@ -1,7 +1,8 @@"
+        },
+        {
+          "diffLine": 8446,
+          "header": "@@ -15,9 +16,13 @@"
+        },
+        {
+          "diffLine": 8460,
+          "header": "@@ -42,27 +47,33 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "0014dba2a3913eff0f24f6c996852edc2ccb2df30d2d95f2f5a4a10e2da1d59f",
+        "bytes": 3091,
+        "kind": "text",
+        "crlfCount": 97,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "412fd355a1075f6f49e36874942eb4c70eb563330093ca7c64f060e08279de9f",
+        "bytes": 3679,
+        "kind": "text",
+        "crlfCount": 108,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "单选语义/读屏星数与filled动画分开，原评分click数值保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 125,
+      "path": "features/review/play/src/main/res/values-zh-rCN/review_rating.xml",
+      "category": "resource",
+      "diffStartLine": 8501,
+      "diffEndLine": 8512,
+      "hunks": [
+        {
+          "diffLine": 8505,
+          "header": "@@ -0,0 +1,6 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "51cc3584b2e774f1b8e08d09d051f3fc92257670fe7e7ae61e0d3c19a6db055b",
+        "bytes": 159,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 6,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增中英plurals星数标签，quantity与format占位正确，对应radio语义。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 126,
+      "path": "features/review/play/src/main/res/values/review_rating.xml",
+      "category": "resource",
+      "diffStartLine": 8513,
+      "diffEndLine": 8525,
+      "hunks": [
+        {
+          "diffLine": 8517,
+          "header": "@@ -0,0 +1,7 @@"
+        }
+      ],
+      "baseline": null,
+      "current": {
+        "sha256": "622786248ec5bd9d6d39253405ba083acd12ad0515e94906bcf38ef7accdd1ca",
+        "bytes": 203,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 7,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "新增中英plurals星数标签，quantity与format占位正确，对应radio语义。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 127,
+      "path": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBackupFolderScreen.kt",
+      "category": "production",
+      "diffStartLine": 8526,
+      "diffEndLine": 8591,
+      "hunks": [
+        {
+          "diffLine": 8530,
+          "header": "@@ -1,6 +1,7 @@"
+        },
+        {
+          "diffLine": 8538,
+          "header": "@@ -58,8 +59,9 @@"
+        },
+        {
+          "diffLine": 8548,
+          "header": "@@ -80,18 +82,18 @@"
+        },
+        {
+          "diffLine": 8569,
+          "header": "@@ -107,9 +109,9 @@"
+        },
+        {
+          "diffLine": 8580,
+          "header": "@@ -160,9 +162,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "c2c932242a5bae3a8c20b7b3ae3c76b856b7fea3ca1d2f6782472fbfc2fa564e",
+        "bytes": 5753,
+        "kind": "text",
+        "crlfCount": 176,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "d0d5fc479e00bfa67db7d0a9a9e30f322433ff8d666d23a31393b7966d2a4cfd",
+        "bytes": 5996,
+        "kind": "text",
+        "crlfCount": 178,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "saving时按钮/导航禁用与BackHandler，canUseCurrentFolder绑定真实loading/error状态。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 128,
+      "path": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBackupFolderViewModel.kt",
+      "category": "production",
+      "diffStartLine": 8592,
+      "diffEndLine": 8777,
+      "hunks": [
+        {
+          "diffLine": 8596,
+          "header": "@@ -5,8 +5,12 @@"
+        },
+        {
+          "diffLine": 8609,
+          "header": "@@ -16,9 +20,8 @@"
+        },
+        {
+          "diffLine": 8619,
+          "header": "@@ -33,10 +36,12 @@"
+        },
+        {
+          "diffLine": 8632,
+          "header": "@@ -70,8 +75,10 @@"
+        },
+        {
+          "diffLine": 8643,
+          "header": "@@ -80,17 +87,19 @@"
+        },
+        {
+          "diffLine": 8664,
+          "header": "@@ -101,20 +110,26 @@"
+        },
+        {
+          "diffLine": 8696,
+          "header": "@@ -129,21 +144,29 @@"
+        },
+        {
+          "diffLine": 8732,
+          "header": "@@ -152,9 +175,9 @@"
+        },
+        {
+          "diffLine": 8743,
+          "header": "@@ -165,16 +188,30 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "26cb1db2cd97e50f321202a896771c23ae3cb13bde8fe95370c68a8d4bc6b8f6",
+        "bytes": 5723,
+        "kind": "text",
+        "crlfCount": 184,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "04621a92ba7b1c7b4ec8dc33919eb2b72b4e846906717dedf779cd94845a0102",
+        "bytes": 7361,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 221,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "generation淘汰旧load/choose，保存原path快照及saving，异常解除saving，返回保护不误提交上一层。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 129,
+      "path": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavBrowseViewModel.kt",
+      "category": "production",
+      "diffStartLine": 8778,
+      "diffEndLine": 8943,
+      "hunks": [
+        {
+          "diffLine": 8782,
+          "header": "@@ -17,9 +17,8 @@"
+        },
+        {
+          "diffLine": 8792,
+          "header": "@@ -28,8 +27,9 @@"
+        },
+        {
+          "diffLine": 8802,
+          "header": "@@ -58,9 +58,8 @@"
+        },
+        {
+          "diffLine": 8812,
+          "header": "@@ -70,8 +69,11 @@"
+        },
+        {
+          "diffLine": 8824,
+          "header": "@@ -88,29 +90,33 @@"
+        },
+        {
+          "diffLine": 8863,
+          "header": "@@ -121,11 +127,11 @@"
+        },
+        {
+          "diffLine": 8877,
+          "header": "@@ -137,14 +143,24 @@"
+        },
+        {
+          "diffLine": 8907,
+          "header": "@@ -180,17 +196,15 @@"
+        },
+        {
+          "diffLine": 8932,
+          "header": "@@ -238,8 +252,10 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "8bb4c5d7259c68f55ef101ee9882d98bdb2b10c1b54392e9650449e793193e70",
+        "bytes": 7826,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 253,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "d1ac7845bcce2e8dc514500664b07133cb858f5ed4176f167049d2f72b20fb24",
+        "bytes": 8755,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 269,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "list代次/取消与配置root边界，新addAsShelfFolder承接gate→shelf；网络list后仍ensureCurrent，NC本地已开始提交合同保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 130,
+      "path": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavCacheViewModel.kt",
+      "category": "production",
+      "diffStartLine": 8944,
+      "diffEndLine": 8999,
+      "hunks": [
+        {
+          "diffLine": 8948,
+          "header": "@@ -8,9 +8,12 @@"
+        },
+        {
+          "diffLine": 8961,
+          "header": "@@ -25,20 +28,22 @@"
+        },
+        {
+          "diffLine": 8987,
+          "header": "@@ -64,9 +69,10 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "da90b161d9de5546fe9d203005a085682e9b0f6abc3b1e6f9d54e4ce9b8fe363",
+        "bytes": 2139,
+        "kind": "text",
+        "crlfCount": 75,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "6cfa7fd8e6ea9b1225af6b489a4b42861d261fa60eb402c8d4295410835c950f",
+        "bytes": 2510,
+        "kind": "text",
+        "crlfCount": 81,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "IO读取/clear后revision触发usage重读，不再只盯maxBytes变化。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 131,
+      "path": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavServersScreen.kt",
+      "category": "production",
+      "diffStartLine": 9000,
+      "diffEndLine": 9097,
+      "hunks": [
+        {
+          "diffLine": 9004,
+          "header": "@@ -8,8 +8,9 @@"
+        },
+        {
+          "diffLine": 9014,
+          "header": "@@ -26,8 +27,10 @@"
+        },
+        {
+          "diffLine": 9025,
+          "header": "@@ -189,24 +192,27 @@"
+        },
+        {
+          "diffLine": 9053,
+          "header": "@@ -218,9 +224,12 @@"
+        },
+        {
+          "diffLine": 9066,
+          "header": "@@ -235,8 +244,9 @@"
+        },
+        {
+          "diffLine": 9076,
+          "header": "@@ -261,17 +271,17 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "b8841eec3e596c4604b606f3590c80e800fb6e0d350ccecccb5d6dc3c0cd2fb0",
+        "bytes": 10581,
+        "kind": "text",
+        "crlfCount": 297,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "020098d514b4dda2645304864a1924ee3e392079ee87af404072b3e03a49145a",
+        "bytes": 11156,
+        "kind": "text",
+        "crlfCount": 307,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "密码visual/keyboard语义，saving期间编辑/测试/保存禁用，原输入展示保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 132,
+      "path": "features/webdav/src/main/kotlin/voice/features/webdav/WebDavServersViewModel.kt",
+      "category": "production",
+      "diffStartLine": 9098,
+      "diffEndLine": 9281,
+      "hunks": [
+        {
+          "diffLine": 9102,
+          "header": "@@ -6,8 +6,9 @@"
+        },
+        {
+          "diffLine": 9112,
+          "header": "@@ -41,8 +42,9 @@"
+        },
+        {
+          "diffLine": 9122,
+          "header": "@@ -63,8 +65,10 @@"
+        },
+        {
+          "diffLine": 9133,
+          "header": "@@ -87,8 +91,9 @@"
+        },
+        {
+          "diffLine": 9143,
+          "header": "@@ -98,8 +103,9 @@"
+        },
+        {
+          "diffLine": 9153,
+          "header": "@@ -109,13 +115,30 @@"
+        },
+        {
+          "diffLine": 9185,
+          "header": "@@ -135,31 +158,51 @@"
+        },
+        {
+          "diffLine": 9243,
+          "header": "@@ -170,8 +213,11 @@"
+        },
+        {
+          "diffLine": 9255,
+          "header": "@@ -179,12 +225,13 @@"
+        },
+        {
+          "diffLine": 9271,
+          "header": "@@ -192,8 +239,9 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "2800edb1a23397ef35986f8d84daf13a34e1c0cacb56ac3d68716f3737ec91ff",
+        "bytes": 6128,
+        "kind": "text",
+        "crlfCount": 203,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "a1bb4ed26cb00c0c1963ade37b9db2b99282c22378285ae8e6ca09f1ceeae223",
+        "bytes": 7879,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 251,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "保存in-flight保护、dialogSession和连接generation淘汰旧结果、保存密码空白探测一致，取消传播且还原saving。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 133,
+      "path": "features/widget/build.gradle.kts",
+      "category": "build",
+      "diffStartLine": 9282,
+      "diffEndLine": 9294,
+      "hunks": [
+        {
+          "diffLine": 9286,
+          "header": "@@ -26,5 +26,7 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "b65afcf519c2e978c83281a40908a6cd99789619a4e788413b3f61c2ce3016a6",
+        "bytes": 757,
+        "kind": "text",
+        "crlfCount": 30,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "3a07f7a1692b577857730529d3df474652709d9e5e53c40476dd7817d5512303",
+        "bytes": 835,
+        "kind": "text",
+        "crlfCount": 32,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "仅testImplementation增加mockk/coroutines test既有alias，无生产依赖边。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 134,
+      "path": "features/widget/src/main/kotlin/voice/app/features/widget/BaseWidgetProvider.kt",
+      "category": "production",
+      "diffStartLine": 9295,
+      "diffEndLine": 9357,
+      "hunks": [
+        {
+          "diffLine": 9299,
+          "header": "@@ -4,14 +4,23 @@"
+        },
+        {
+          "diffLine": 9323,
+          "header": "@@ -27,16 +36,31 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "22a84934ac24a900217df56fb9f7d86e58c44945636d56354d00dea2d8cc83dd",
+        "bytes": 1010,
+        "kind": "text",
+        "crlfCount": 42,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "9e8f822f008ca42e05b28155c7bccac40a3b94f5ac1e08a52b1889461c98a856",
+        "bytes": 1690,
+        "kind": "text",
+        "crlfCount": 0,
+        "lfOnlyCount": 66,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "真实goAsync持PendingResult，8秒updateAndWait后finally finish；广播入口framework隐式使用保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 135,
+      "path": "features/widget/src/main/kotlin/voice/features/widget/TriggerWidgetOnChange.kt",
+      "category": "production",
+      "diffStartLine": 9358,
+      "diffEndLine": 9403,
+      "hunks": [
+        {
+          "diffLine": 9362,
+          "header": "@@ -16,8 +16,9 @@"
+        },
+        {
+          "diffLine": 9372,
+          "header": "@@ -43,8 +44,9 @@"
+        },
+        {
+          "diffLine": 9382,
+          "header": "@@ -69,8 +71,20 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "94b2ab4a7687185170ea01094f22cf479fcb6f2bf8ba33185a298ee2f9ebe4ab",
+        "bytes": 2826,
+        "kind": "text",
+        "crlfCount": 85,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "02dce49146562fad9801735a480799d42dbf1d9df628f8f2dc602775a1dc8ac4",
+        "bytes": 3306,
+        "kind": "text",
+        "crlfCount": 99,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "暂停时增加positionFlow观察，同章seek触发刷新，播放时原有节流保留。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 136,
+      "path": "features/widget/src/main/kotlin/voice/features/widget/WidgetUpdater.kt",
+      "category": "production",
+      "diffStartLine": 9404,
+      "diffEndLine": 9458,
+      "hunks": [
+        {
+          "diffLine": 9408,
+          "header": "@@ -24,8 +24,9 @@"
+        },
+        {
+          "diffLine": 9418,
+          "header": "@@ -80,9 +81,13 @@"
+        },
+        {
+          "diffLine": 9433,
+          "header": "@@ -182,8 +187,10 @@"
+        },
+        {
+          "diffLine": 9444,
+          "header": "@@ -287,8 +294,13 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "2472e64ffc02d98f71727f893f0b1e1eabdd532b521e66ef0ee8ca555e2a5c19",
+        "bytes": 13613,
+        "kind": "text",
+        "crlfCount": 343,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "c03d94b8cc6f6db1aef1ec845649669087e1523cc7e94368c001f8216bf60e55",
+        "bytes": 14149,
+        "kind": "text",
+        "crlfCount": 355,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": " M",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "update仍异步wrapper，新增suspend updateAndWait可等待渲染；RemoteViews恢复visibility正反分支齐全。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    },
+    {
+      "index": 137,
+      "path": "scripts/new_module.main.kts",
+      "category": "script",
+      "diffStartLine": 9459,
+      "diffEndLine": 9503,
+      "hunks": [
+        {
+          "diffLine": 9463,
+          "header": "@@ -11,11 +11,27 @@"
+        },
+        {
+          "diffLine": 9492,
+          "header": "@@ -24,10 +40,10 @@"
+        }
+      ],
+      "baseline": {
+        "sha256": "703ff58eeed7e79e8d8cb01f2261baee8c6726c8fda4f6bb65381b95aa3accb5",
+        "bytes": 2188,
+        "kind": "text",
+        "crlfCount": 75,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "current": {
+        "sha256": "f13bbba03ee0c720c813dc9b321f458742f4b6db485268cc3df3d8b62ef9e501",
+        "bytes": 2931,
+        "kind": "text",
+        "crlfCount": 91,
+        "lfOnlyCount": 0,
+        "utf8Bom": false
+      },
+      "initialGitStatusMetadata": "clean-or-not-listed",
+      "reviewStatus": "all_frozen_diff_hunks_read_and_scope_reviewed",
+      "reviewNotes": "创建前验证segments/目录/settings注册，mkdirs成功才写build；仅授权开发脚本改变，不生成新实际模块。",
+      "limits": "Static scope/retention review; not proof of business correctness, runtime pass, or all surrounding source lines read."
+    }
+  ],
+  "staticRiskReport": "docs/validation-2026-12-07/parts/baseline-diff-audit-round8-post73-flow-window.md",
+  "noRuntimeTestsExecuted": true
+}

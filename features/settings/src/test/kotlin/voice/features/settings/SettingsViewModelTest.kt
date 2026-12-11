@@ -29,7 +29,6 @@ import voice.navigation.Navigator
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.time.Instant
 
 class SettingsViewModelTest {
 
@@ -46,7 +45,6 @@ class SettingsViewModelTest {
     every { versionName } returns "1.2.3"
     every { analyticsIncluded } returns true
     every { supportDevelopmentIncluded } returns true
-    every { installTime } returns Instant.parse("2026-06-01T00:00:00Z")
   }
   private val gridCount = mockk<GridCount> {
     every { useGridAsDefault() } returns true
@@ -58,7 +56,6 @@ class SettingsViewModelTest {
     navigator = navigator,
     appInfoProvider = appInfoProvider,
     gridModeStore = gridModeStore,
-    discoverPageStore = MemoryDataStore(true),
     sleepTimerPreferenceStore = sleepTimerPreferenceStore,
     analyticsConsentStore = analyticsConsentStore,
     gridCount = gridCount,
@@ -79,6 +76,12 @@ class SettingsViewModelTest {
     },
     dispatcherProvider = DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
   )
+
+  @Test
+  fun `openCloudDrives navigates to cloud drive settings`() {
+    viewModel.openCloudDrives()
+    verify { navigator.goTo(Destination.CloudDrives(voice.navigation.Origin.Default)) }
+  }
 
   @Test
   fun `view state defaults to follow system and voice blue`() = scope.runTest {
@@ -141,6 +144,15 @@ class SettingsViewModelTest {
 
     verify(exactly = 1) {
       navigator.goTo(Destination.DeveloperSettings)
+    }
+  }
+
+  @Test
+  fun `openDiscoverSettings navigates to discover settings`() {
+    viewModel.openDiscoverSettings()
+
+    verify(exactly = 1) {
+      navigator.goTo(Destination.DiscoverSettings)
     }
   }
 

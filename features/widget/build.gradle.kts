@@ -27,4 +27,6 @@ dependencies {
   testImplementation(libs.androidX.test.junit)
   testImplementation(libs.androidX.test.runner)
   testImplementation(libs.robolectric)
+  testImplementation(libs.mockk)
+  testImplementation(libs.coroutines.test)
 }

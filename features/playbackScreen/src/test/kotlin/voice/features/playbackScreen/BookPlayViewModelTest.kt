@@ -10,6 +10,7 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -87,6 +88,7 @@ class BookPlayViewModelTest {
   private val currentBookStoreId = MemoryDataStore<BookId?>(null)
   private val currentBookResolver = mockk<CurrentBookResolver> {
     coEvery { book(book.id) } returns book
+    coEvery { bookAtPlaybackPosition(book.id) } returns book
   }
   private val viewModel = BookPlayViewModel(
     bookRepository = mockk {
@@ -308,6 +310,171 @@ class BookPlayViewModelTest {
   }
 
   @Test
+  fun `slider seek is dropped when the live controller has changed chapter`() = scope.runTest {
+    every { player.setPosition(any(), any(), any()) } just Runs
+    coEvery { player.livePlaybackState() } returns LivePlaybackState(
+      bookId = book.id,
+      chapterId = book.chapters.first().id,
+      positionMs = 500,
+      isPlaying = true,
+      playbackSpeed = 1F,
+    )
+
+    viewModel.seekTo(12.seconds, PlaybackSeekTarget(book.id, book.currentChapter.id, 2.minutes.inWholeMilliseconds))
+    yield()
+
+    verify(exactly = 0) { player.setPosition(any(), any(), any()) }
+  }
+
+  @Test
+  fun `slider seek is dropped when the live controller has changed mark`() = scope.runTest {
+    every { player.setPosition(any(), any(), any()) } just Runs
+    coEvery { player.livePlaybackState() } returns LivePlaybackState(
+      bookId = book.id,
+      chapterId = book.currentChapter.id,
+      positionMs = 4.minutes.inWholeMilliseconds,
+      isPlaying = true,
+      playbackSpeed = 1F,
+    )
+
+    viewModel.seekTo(12.seconds, PlaybackSeekTarget(book.id, book.currentChapter.id, 2.minutes.inWholeMilliseconds))
+    yield()
+
+    verify(exactly = 0) { player.setPosition(any(), any(), any()) }
+  }
+
+  @Test
+  fun `slider seek retains its captured mark while the live controller matches`() = scope.runTest {
+    every { player.setPosition(any(), any(), any()) } just Runs
+    coEvery { player.livePlaybackState() } returns LivePlaybackState(
+      bookId = book.id,
+      chapterId = book.currentChapter.id,
+      positionMs = book.content.positionInChapter,
+      isPlaying = false,
+      playbackSpeed = 1F,
+    )
+
+    viewModel.seekTo(12.seconds, PlaybackSeekTarget(book.id, book.currentChapter.id, 2.minutes.inWholeMilliseconds))
+    yield()
+
+    verify(exactly = 1) {
+      player.setPosition(
+        book = book,
+        chapterId = book.currentChapter.id,
+        positionInChapterMs = (2.minutes + 12.seconds).inWholeMilliseconds,
+      )
+    }
+  }
+
+  @Test
+  fun `slider seek checks live identity after loading the book`() = scope.runTest {
+    val entered = CompletableDeferred<Unit>()
+    val loaded = CompletableDeferred<Unit>()
+    var live = LivePlaybackState(
+      bookId = book.id,
+      chapterId = book.currentChapter.id,
+      positionMs = book.content.positionInChapter,
+      isPlaying = true,
+      playbackSpeed = 1F,
+    )
+    every { player.setPosition(any(), any(), any()) } just Runs
+    coEvery { currentBookResolver.book(book.id) } coAnswers {
+      val _ = entered.complete(Unit)
+      loaded.await()
+      book
+    }
+    coEvery { player.livePlaybackState() } answers { live }
+
+    viewModel.seekTo(12.seconds, PlaybackSeekTarget(book.id, book.currentChapter.id, 2.minutes.inWholeMilliseconds))
+    entered.await()
+    live = live.copy(chapterId = book.chapters.first().id, positionMs = 500)
+    val _ = loaded.complete(Unit)
+    yield()
+
+    verify(exactly = 0) { player.setPosition(any(), any(), any()) }
+  }
+
+  @Test
+  fun `slider seek prepares the captured mark when playback is cold`() = scope.runTest {
+    every { player.setPosition(any(), any(), any()) } just Runs
+    coEvery { player.livePlaybackState() } returns null
+
+    viewModel.seekTo(12.seconds, PlaybackSeekTarget(book.id, book.currentChapter.id, 2.minutes.inWholeMilliseconds))
+    yield()
+
+    verify(exactly = 1) {
+      player.setPosition(
+        book = book,
+        chapterId = book.currentChapter.id,
+        positionInChapterMs = (2.minutes + 12.seconds).inWholeMilliseconds,
+      )
+    }
+  }
+
+  @Test
+  fun `cold slider seek is dropped when the selected book changes while metadata loads`() = scope.runTest {
+    val entered = CompletableDeferred<Unit>()
+    val loaded = CompletableDeferred<Book>()
+    every { player.setPosition(any(), any(), any()) } just Runs
+    coEvery { player.livePlaybackState() } returns null
+    coEvery { currentBookResolver.book(book.id) } coAnswers {
+      val _ = entered.complete(Unit)
+      loaded.await()
+    }
+
+    viewModel.seekTo(12.seconds, PlaybackSeekTarget(book.id, book.currentChapter.id, 2.minutes.inWholeMilliseconds))
+    entered.await()
+    currentBookStoreId.updateData { BookId("another-selected-book") }
+    val _ = loaded.complete(book)
+    yield()
+
+    verify(exactly = 0) { player.setPosition(any(), any(), any()) }
+  }
+
+  @Test
+  fun `cold slider seek is dropped when the loaded current chapter has changed`() = scope.runTest {
+    val changedBook = book.copy(content = book.content.copy(currentChapter = book.chapters.first().id))
+    every { player.setPosition(any(), any(), any()) } just Runs
+    coEvery { player.livePlaybackState() } returns null
+    coEvery { currentBookResolver.book(book.id) } returns changedBook
+
+    viewModel.seekTo(12.seconds, PlaybackSeekTarget(book.id, book.currentChapter.id, 2.minutes.inWholeMilliseconds))
+    yield()
+
+    verify(exactly = 0) { player.setPosition(any(), any(), any()) }
+  }
+
+  @Test
+  fun `cold slider seek is dropped when the loaded current mark has changed`() = scope.runTest {
+    val changedBook = book.copy(content = book.content.copy(positionInChapter = 4.minutes.inWholeMilliseconds))
+    every { player.setPosition(any(), any(), any()) } just Runs
+    coEvery { player.livePlaybackState() } returns null
+    coEvery { currentBookResolver.book(book.id) } returns changedBook
+
+    viewModel.seekTo(12.seconds, PlaybackSeekTarget(book.id, book.currentChapter.id, 2.minutes.inWholeMilliseconds))
+    yield()
+
+    verify(exactly = 0) { player.setPosition(any(), any(), any()) }
+  }
+
+  @Test
+  fun `slider seek rejects another live book instead of treating it as cold playback`() = scope.runTest {
+    every { player.setPosition(any(), any(), any()) } just Runs
+    coEvery { player.livePlaybackState() } returns LivePlaybackState(
+      bookId = BookId("another-live-book"),
+      chapterId = book.currentChapter.id,
+      positionMs = book.content.positionInChapter,
+      isPlaying = false,
+      playbackSpeed = 1F,
+    )
+
+    viewModel.seekTo(12.seconds, PlaybackSeekTarget(book.id, book.currentChapter.id, 2.minutes.inWholeMilliseconds))
+    yield()
+
+    verify(exactly = 0) { player.setPosition(any(), any(), any()) }
+  }
+
+  @Test
   fun `overlay prefers live controller position`() {
     val persistedBook = book()
     val overlaidBook = persistedBook.overlay(
@@ -332,6 +499,7 @@ class BookPlayViewModelTest {
       book = persistedBook,
       experimentalPlaybackPersistence = true,
       livePlaybackFlow = livePlaybackFlow,
+      playStateFlow = MutableStateFlow(PlayStateManager.PlayState.Playing),
     )
 
     backgroundScope.launchMolecule(RecompositionMode.Immediate) {

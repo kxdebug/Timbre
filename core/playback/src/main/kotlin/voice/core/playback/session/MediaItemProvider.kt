@@ -5,8 +5,10 @@ import android.net.Uri
 import androidx.datastore.core.DataStore
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import voice.core.data.Book
@@ -128,6 +130,37 @@ class MediaItemProvider(
   }
 
   /**
+   * Appends every chapter of [book] the player is still missing, in batches.
+   *
+   * Appending a whole long book in one call holds the main thread for a quarter
+   * of a second: Media3 rebuilds its timeline and notifies every listener, so
+   * the transition into the playback screen visibly freezes. A small batch per
+   * turn lets the next frame render in between.
+   *
+   * Each batch starts from the current item count, read and written without a
+   * suspension point, so a second caller appends the following range instead of
+   * appending over the same one.
+   */
+  internal suspend fun appendPlaylistTail(
+    player: Player,
+    book: Book,
+  ) {
+    val total = book.chapters.sumOf { it.chapterMarks.size }
+    while (player.mediaItemCount < total) {
+      val from = player.mediaItemCount
+      val until = (from + PLAYLIST_APPEND_CHUNK).coerceAtMost(total)
+      val batch = book.playbackItems(fromItemIndex = from, untilItemIndex = until)
+        .map { playbackItem -> mediaItem(playbackItem, book.content) }
+      if (batch.isEmpty()) return
+      player.addMediaItems(from, batch)
+      // Wait for the next vsync instead of yielding: a yield only moves the
+      // coroutine to the back of the message queue, so every batch would still
+      // run inside one frame and the transition would freeze anyway.
+      delay(PLAYLIST_APPEND_FRAME_MS)
+    }
+  }
+
+  /**
    * The playback items of [book] starting at the global item index
    * [fromItemIndex]. Appending a partially imported book only needs its new
    * tail; building every item again would multiply with the chapter count.
@@ -193,6 +226,15 @@ class MediaItemProvider(
   private companion object {
     /** Chapters kept after the resume point so next/skip work before the tail lands. */
     const val PLAYLIST_PREFIX_AHEAD = 16
+
+    /**
+     * Items appended per turn while filling in a long playlist. Small enough to
+     * stay well under one frame, large enough to finish in a few dozen turns.
+     */
+    internal const val PLAYLIST_APPEND_CHUNK = 100
+
+    /** One frame at 60 Hz: the gap a batch leaves for the screen to catch up. */
+    internal const val PLAYLIST_APPEND_FRAME_MS = 16L
   }
 
   /**

@@ -34,10 +34,11 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import voice.core.data.BookId
+import voice.core.ui.coverPlaceholder
 import voice.core.ui.sharedCoverElementModifier
+import voice.features.bookOverview.collections.ui.ShelfFolderDragState
 import voice.features.bookOverview.overview.BookOverviewCategory
 import voice.features.bookOverview.overview.BookOverviewItemViewState
-import voice.core.ui.R as UiR
 
 @Composable
 internal fun ListBooks(
@@ -47,10 +48,13 @@ internal fun ListBooks(
   onRetryImport: (BookId) -> Unit,
   showPermissionBugCard: Boolean,
   onPermissionBugCardClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  drag: ShelfFolderDragState? = null,
 ) {
   LazyColumn(
+    modifier = modifier,
     verticalArrangement = Arrangement.spacedBy(8.dp),
-    contentPadding = PaddingValues(top = 24.dp, start = 8.dp, end = 8.dp, bottom = 16.dp),
+    contentPadding = PaddingValues(top = 12.dp, start = 8.dp, end = 8.dp, bottom = 88.dp),
   ) {
     if (showPermissionBugCard) {
       item {
@@ -81,11 +85,12 @@ internal fun ListBooks(
           onBookClick = onBookClick,
           onBookLongClick = onBookLongClick,
           onRetryImport = onRetryImport,
+          drag = drag,
         )
       }
-      item {
-        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
-      }
+    }
+    item {
+      Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
     }
   }
 }
@@ -97,11 +102,13 @@ internal fun ListBookRow(
   onBookLongClick: (BookId) -> Unit,
   onRetryImport: (BookId) -> Unit,
   modifier: Modifier = Modifier,
+  drag: ShelfFolderDragState? = null,
 ) {
   BookCard(
     bookId = book.id,
     onBookClick = onBookClick,
     onBookLongClick = onBookLongClick,
+    drag = drag,
     modifier = modifier,
   ) {
     Column(Modifier.padding()) {
@@ -201,8 +208,8 @@ private fun CoverImage(
       .size(coverSizePx)
       .crossfade(false)
       .build(),
-    placeholder = painterResource(id = UiR.drawable.album_art),
-    error = painterResource(id = UiR.drawable.album_art),
+    placeholder = painterResource(id = coverPlaceholder(bookId)),
+    error = painterResource(id = coverPlaceholder(bookId)),
     contentScale = ContentScale.Crop,
     contentDescription = null,
   )

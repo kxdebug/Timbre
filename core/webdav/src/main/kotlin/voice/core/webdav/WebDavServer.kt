@@ -36,24 +36,18 @@ public data class WebDavBookSource(
   val url: String,
   val displayName: String,
   val mode: Mode,
-  /**
-   * The books this registration expanded into the last time the listing
-   * worked. Used as a fallback when the server cannot be reached: a scan must
-   * not deactivate already imported books just because one request failed.
-   */
+  /** Legacy expansion metadata retained for persistence and server-address migration. */
   val lastExpandedUrls: List<String> = emptyList(),
-  /**
-   * Book urls that were explicitly removed from the shelf by the user. An
-   * expansion of a library root skips these urls so a deleted book does not
-   * return on the next scan.
-   */
+  /** Legacy removals retained for compatibility; mappings never expand during scanning. */
   val excludedUrls: List<String> = emptyList(),
+  /** Null retains legacy source inference; new folder mappings explicitly store true. */
+  val isDirectory: Boolean? = null,
 ) {
   public enum class Mode {
-    /** The registered url itself is one book. */
+    /** A legacy book directory or audio file, also exposed in the mapping list. */
     SingleBook,
 
-    /** Every child folder (or child audio file) of the registered url is a book. */
+    /** A mapped directory; children are browsed on demand and never scanned. */
     LibraryRoot,
   }
 }

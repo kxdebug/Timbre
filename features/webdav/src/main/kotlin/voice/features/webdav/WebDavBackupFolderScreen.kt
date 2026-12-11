@@ -1,7 +1,9 @@
 package voice.features.webdav
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,6 +16,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
@@ -27,6 +30,7 @@ import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import voice.core.common.rootGraphAs
 import voice.core.ui.icons.VoiceIcons
+import voice.core.webdav.decodeWebDavPathSegment
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
 import voice.navigation.Origin
@@ -59,6 +63,7 @@ fun WebDavBackupFolderScreen(origin: Origin) {
       .create(origin)
   }
   val viewState = viewModel.viewState()
+  BackHandler(enabled = viewState.saving, onBack = viewModel::back)
   WebDavBackupFolderView(
     viewState = viewState,
     listener = viewModel,
@@ -75,13 +80,14 @@ private fun WebDavBackupFolderView(
       TopAppBar(
         title = {
           if (viewState.browsing) {
-            Text("${viewState.serverName}${viewState.relativePath}")
+            // Folder names are percent-encoded in the path; show them readably.
+            Text("${viewState.serverName.orEmpty()}${decodeWebDavPathSegment(viewState.relativePath)}")
           } else {
             Text(stringResource(StringsR.string.webdav_backup_folder_choose_server))
           }
         },
         navigationIcon = {
-          IconButton(onClick = listener::back) {
+          IconButton(onClick = listener::back, enabled = !viewState.saving) {
             Icon(
               imageVector = VoiceIcons.ArrowBack,
               contentDescription = stringResource(StringsR.string.common_action_close),
@@ -90,7 +96,7 @@ private fun WebDavBackupFolderView(
         },
         actions = {
           if (viewState.browsing) {
-            IconButton(onClick = listener::up) {
+            IconButton(onClick = listener::up, enabled = !viewState.saving) {
               Icon(
                 imageVector = VoiceIcons.ChevronLeft,
                 contentDescription = stringResource(StringsR.string.webdav_browse_up),
@@ -108,7 +114,7 @@ private fun WebDavBackupFolderView(
             .padding(16.dp),
           horizontalArrangement = Arrangement.Center,
         ) {
-          FilledTonalButton(onClick = listener::useCurrentFolder) {
+          FilledTonalButton(onClick = listener::useCurrentFolder, enabled = viewState.canUseCurrentFolder) {
             Text(stringResource(StringsR.string.webdav_backup_folder_use))
           }
         }
@@ -122,20 +128,29 @@ private fun WebDavBackupFolderView(
         )
       }
       viewState.error != null -> {
-        Text(
-          modifier = Modifier.padding(contentPadding).padding(24.dp),
-          text = if (viewState.error == WebDavBrowseError.Auth) {
+        Column(modifier = Modifier.padding(contentPadding).padding(24.dp)) {
+          val message = if (viewState.error == WebDavBrowseError.Auth) {
             stringResource(StringsR.string.webdav_error_auth)
           } else {
             stringResource(StringsR.string.webdav_error)
-          },
-        )
+          }
+          Text(text = message)
+          // Retrying at the root is the only way out: up() is a no-op there.
+          TextButton(
+            onClick = { listener.load(viewState.path.ifBlank { viewState.rootUrl }) },
+            enabled = !viewState.saving && viewState.serverId != null,
+          ) {
+            Text(stringResource(StringsR.string.cloud_drive_retry))
+          }
+        }
       }
       !viewState.browsing && viewState.servers.isEmpty() -> {
-        Text(
-          modifier = Modifier.padding(contentPadding).padding(24.dp),
-          text = stringResource(StringsR.string.settings_webdav_backup_no_server),
-        )
+        Column(modifier = Modifier.padding(contentPadding).padding(24.dp)) {
+          Text(text = stringResource(StringsR.string.settings_webdav_backup_no_server))
+          TextButton(onClick = { listener.openServers() }) {
+            Text(stringResource(StringsR.string.webdav_server_add))
+          }
+        }
       }
       !viewState.browsing -> {
         LazyColumn(contentPadding = contentPadding) {
@@ -161,7 +176,7 @@ private fun WebDavBackupFolderView(
         LazyColumn(contentPadding = contentPadding) {
           items(viewState.entries, key = { it.url }) { entry ->
             ListItem(
-              modifier = Modifier.clickable { listener.open(entry) },
+              modifier = Modifier.clickable(enabled = !viewState.saving) { listener.open(entry) },
               leadingContent = {
                 Icon(imageVector = VoiceIcons.Folder, contentDescription = null)
               },

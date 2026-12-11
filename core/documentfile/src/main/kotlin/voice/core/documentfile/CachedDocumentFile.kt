@@ -19,6 +19,9 @@ interface CachedDocumentFile {
   suspend fun lastModified(): Long
   val uri: Uri
 
+  /** Sources with expiring media links defer metadata probing until playback. */
+  val filenameOnly: Boolean get() = false
+
   /**
    * Non-null when the last attempt to read this file failed, for example
    * because the remote server it lives on is unreachable.

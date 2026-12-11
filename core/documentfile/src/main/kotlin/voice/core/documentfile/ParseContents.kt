@@ -11,9 +11,9 @@ internal fun parseContents(
   uri: Uri,
   context: Context,
 ): List<CachedDocumentFile> {
-  return context.query(uri)?.use { cursor ->
+  return context.query(uri).use { cursor ->
     cursor.parseRows(uri, context)
-  } ?: emptyList()
+  }
 }
 
 private fun Cursor.parseRows(
@@ -34,21 +34,16 @@ private fun Cursor.parseRows(
   return files
 }
 
-private fun Context.query(uri: Uri): Cursor? {
+private fun Context.query(uri: Uri): Cursor {
   val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
     uri,
     DocumentsContract.getDocumentId(uri),
   )
-  return try {
-    contentResolver.query(
-      childrenUri,
-      FileContents.columns,
-      null,
-      null,
-      null,
-    )
-  } catch (e: Exception) {
-    Logger.w(e, "Can't parse contents for $uri")
-    null
-  }
+  return contentResolver.query(
+    childrenUri,
+    FileContents.columns,
+    null,
+    null,
+    null,
+  ) ?: throw java.io.IOException("No child cursor returned for $uri")
 }

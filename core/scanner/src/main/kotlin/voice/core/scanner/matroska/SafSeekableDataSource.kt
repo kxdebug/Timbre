@@ -3,7 +3,6 @@ package voice.core.scanner.matroska
 import android.content.ContentResolver
 import android.net.Uri
 import android.os.ParcelFileDescriptor
-import org.ebml.io.DataSource
 import java.io.FileInputStream
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -13,8 +12,7 @@ import kotlin.math.max
 internal class SafSeekableDataSource(
   contentResolver: ContentResolver,
   uri: Uri,
-) : DataSource,
-  AutoCloseable {
+) : SeekableMatroskaDataSource {
 
   private var fileInputStream: FileInputStream
   private val fileChannel: FileChannel
@@ -77,8 +75,8 @@ internal class SafSeekableDataSource(
     if (closed) return -1
     return try {
       fileChannel.read(buff)
-    } catch (_: IOException) {
-      -1
+    } catch (e: IOException) {
+      throw MatroskaParseException("Could not read Matroska source", e)
     }
   }
 

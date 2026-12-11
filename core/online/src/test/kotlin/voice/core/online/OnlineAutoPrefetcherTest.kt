@@ -12,6 +12,7 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Before
 import voice.core.common.PlaybackIoGate
+import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,7 +37,8 @@ class OnlineAutoPrefetcherTest {
   fun setUp() {
     server = MockWebServer()
     server.start()
-    fileCache = OnlineChapterFileCache(createTempDirectory("auto-prefetch").toFile())
+    val cacheBase = createTempDirectory("auto-prefetch").toFile()
+    fileCache = OnlineChapterFileCache(File(cacheBase, OnlineChapterFileCache.CACHE_DIR))
     chapterStore = OnlineChapterStore(createTempDirectory("auto-chapters").toFile())
     settings = FakeStore(OnlinePreloadSettings.Default)
     metered = false

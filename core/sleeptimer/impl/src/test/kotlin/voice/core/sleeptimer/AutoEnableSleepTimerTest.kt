@@ -14,7 +14,7 @@ import voice.core.playback.playstate.PlayStateManager
 import voice.core.sleeptimer.SleepTimerMode.TimedWithDuration
 import voice.core.sleeptimer.impl.MemoryDataStore
 import java.time.Clock
-import java.time.Instant
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.test.Test
@@ -55,11 +55,12 @@ class AutoEnableSleepTimerMinimalTest {
     duration = duration,
   )
 
+  private val systemZone = ZoneId.systemDefault()
   private val sut = AutoEnableSleepTimer(
     sleepTimerPreferenceStore = sleepTimerPreferenceStore,
     playStateManager = playStateManager,
     sleepTimer = sleepTimer,
-    clock = Clock.fixed(Instant.parse("2020-01-01T23:00:00Z"), ZoneId.of("UTC")),
+    clock = Clock.fixed(LocalDateTime.of(2020, 1, 1, 23, 0).atZone(systemZone).toInstant(), systemZone),
     createBookmarkAtCurrentPosition = mockk(relaxed = true),
     scope = testScope.backgroundScope,
   )

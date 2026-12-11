@@ -2,6 +2,7 @@ package voice.core.extension
 
 import android.app.Application
 import androidx.datastore.core.CorruptionException
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
@@ -61,6 +62,8 @@ public class ExtensionStoreFactory internal constructor(private val context: App
       serializer = ListSerializer(InstalledExtensionPackage.serializer()),
       defaultValue = emptyList(),
       fileName = "extensionPackages",
+      migrations = listOf(ExtensionInstallRecovery(File(context.filesDir, "extensions"), json)),
+      failOnReadError = true,
     )
   }
 
@@ -68,9 +71,12 @@ public class ExtensionStoreFactory internal constructor(private val context: App
     serializer: KSerializer<T>,
     defaultValue: T,
     fileName: String,
+    migrations: List<DataMigration<T>> = emptyList(),
+    failOnReadError: Boolean = false,
   ): DataStore<T> {
     return DataStoreFactory.create(
-      serializer = ExtensionDataStoreSerializer(defaultValue, json, serializer),
+      serializer = ExtensionDataStoreSerializer(defaultValue, json, serializer, failOnReadError),
+      migrations = migrations,
     ) {
       File(context.applicationContext.filesDir, "datastore/$fileName")
     }
@@ -81,6 +87,7 @@ internal class ExtensionDataStoreSerializer<T>(
   override val defaultValue: T,
   private val json: Json,
   private val serializer: KSerializer<T>,
+  private val failOnReadError: Boolean = false,
 ) : Serializer<T> {
 
   @OptIn(ExperimentalSerializationApi::class)
@@ -90,6 +97,8 @@ internal class ExtensionDataStoreSerializer<T>(
     } catch (e: CorruptionException) {
       throw e
     } catch (e: Exception) {
+      // An unreadable package registry is not proof that its live files are unregistered.
+      if (failOnReadError) throw CorruptionException("无法读取扩展包注册表，已保留文件", e)
       defaultValue
     }
   }
