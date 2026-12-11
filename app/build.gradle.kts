@@ -125,11 +125,6 @@ android {
     // see (quickjs alone is 1.6mb raw across two abis), and install-time
     // extraction is a one-off cost nobody notices
     jniLibs.useLegacyPackaging = true
-    // The dex is the bulk of the download (7.6 MB) and AGP stores it
-    // uncompressed for API 28+: deflating it costs one extraction at install
-    // time and saves ~2.5 MB in every download. No feature changes: the same
-    // code, only delivered compressed like every apk before 2019.
-    dex.useLegacyPackaging = true
     with(resources.pickFirsts) {
       add("META-INF/atomicfu.kotlin_module")
       add("META-INF/core.kotlin_module")
