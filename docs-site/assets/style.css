@@ -236,3 +236,78 @@ p{text-wrap:pretty}
 .foot nav{display:grid;grid-template-columns:repeat(3,auto);gap:10px 32px;align-content:start}
 .foot nav a{color:var(--ink-2)}
 .foot nav a:hover{color:var(--ink)}
+
+/* 5.0 导航与使用说明 */
+.brand{white-space:nowrap}
+.brand-version{font:11px/1 var(--mono);letter-spacing:0;color:var(--accent);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+.nav .nav-changes{color:var(--accent)}
+.nav .nav-feedback{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.skip-link{position:fixed;left:20px;top:12px;z-index:60;padding:8px 16px;border-radius:8px;background:var(--ink);color:var(--accent-ink);transform:translateY(-200%)}
+.skip-link:focus{transform:translateY(0)}
+.version-note{margin:18px auto 0;max-width:48em;color:var(--ink-2);font-size:13px;line-height:1.8}
+.hero .version-note{max-width:44em}
+.src{display:flex;flex-direction:column}
+.src .tag{margin-top:0;line-height:1.5}
+.src p{flex:1}
+.src-new{border-color:rgba(157,146,255,.24)}
+.src-new .tag{color:var(--accent)}
+.src-link{display:inline-block;margin-top:24px;align-self:flex-start;font-size:14px}
+.guide-index{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.guide-index a{display:inline-flex;align-items:center;min-height:44px;padding:7px 16px;border:1px solid var(--line-2);border-radius:999px;color:var(--ink-2);font-size:14px}
+.guide-index a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.guide-list{margin-top:40px;border-top:1px solid var(--line-2)}
+.guide-item{border-bottom:1px solid var(--line-2)}
+.guide-item summary{position:relative;display:flex;align-items:baseline;gap:22px;list-style:none;cursor:pointer;padding:26px 48px 26px 0;font-size:18px;font-weight:600}
+.guide-item summary::-webkit-details-marker{display:none}
+.guide-item summary::after{content:"+";position:absolute;right:10px;top:24px;color:var(--accent);font:24px/1.5 var(--mono)}
+.guide-item[open] summary::after{content:"−"}
+.guide-number{flex:none;color:var(--accent);font:13px/1 var(--mono);min-width:24px}
+.guide-body{padding:0 28px 32px 46px;color:var(--ink-2);font-size:15.5px}
+.guide-path{margin-bottom:22px;color:var(--accent);font-size:14px;overflow-wrap:anywhere}
+.guide-body ol{list-style:decimal;padding-left:22px}
+.guide-body li+li{margin-top:12px}
+.guide-tip{margin-top:24px;padding:14px 18px;border-left:2px solid var(--accent);background:var(--panel);font-size:14px}
+.jdr-steps{padding:12px 28px;background:var(--panel);border:1px solid var(--line-2);border-radius:24px}
+.jdr-steps li{display:flex;align-items:baseline;gap:20px;padding:26px 0}
+.jdr-steps li+li{border-top:1px solid var(--line)}
+.jdr-steps li>span{font:13px var(--mono);color:var(--accent)}
+.jdr-steps h3{font-size:18px}
+.jdr-steps p{margin-top:10px;font-size:15px;color:var(--ink-2)}
+.changes-date{margin-top:12px;font-size:13px;color:var(--ink-3)}
+.changes-context{margin-top:20px;font-size:14px;color:var(--ink-2)}
+.release-history{margin-top:48px;border:1px solid var(--line-2);border-radius:20px;padding:0 28px}
+.release-history summary{cursor:pointer;padding:22px 0;font-weight:600}
+.history-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;padding:4px 0 28px;color:var(--ink-2);font-size:14px}
+.history-grid h3{color:var(--ink);font-size:17px}
+.history-grid time{display:block;margin-top:4px;font:12px/1.5 var(--mono);color:var(--ink-3)}
+.history-grid ul{margin:16px 0;list-style:disc;padding-left:18px}
+.history-grid li+li{margin-top:8px}
+@media (max-width:760px){
+  .bar-in{gap:18px}
+  .nav{gap:16px;font-size:14px}
+}
+@media (max-width:620px){
+  .bar-in{height:auto;min-height:64px;flex-wrap:wrap;gap:4px;padding-top:10px;padding-bottom:8px}
+  .brand{font-size:15px;gap:9px}
+  .brand svg{width:25px;height:25px}
+  .nav{width:100%;justify-content:space-between;gap:10px}
+  .nav .nav-dl{min-height:36px;padding:4px 18px}
+  [id]{scroll-margin-top:126px}
+  .guide-item summary{font-size:16px;gap:14px;padding-top:22px;padding-bottom:22px}
+  .guide-item summary::after{top:20px}
+  .guide-number{min-width:22px}
+  .guide-body{padding:0 0 26px;font-size:15px}
+  .guide-path{font-size:13px}
+  .guide-tip{padding:12px 14px}
+  .jdr-steps{padding:8px 20px}
+  .history-grid{grid-template-columns:1fr;gap:28px}
+  .release-history{padding:0 20px}
+  .version-note{font-size:12px}
+}
+@media (max-width:360px){
+  .p-ctrl{gap:14px}
+  .src{padding:28px 24px}
+  .foot nav{grid-template-columns:repeat(2,auto);gap:10px 24px}
+}
