@@ -42,4 +42,27 @@ class ReleaseNotesFormatterTest {
 
     assertEquals(listOf(ReleaseNotesLine("小标题", isHeading = true)), lines)
   }
+
+  @Test
+  fun `blank lines collapse into a single spacer between paragraphs`() {
+    val lines = formatReleaseNotes("## 新增\n\n- 甲\n\n\n- 乙")
+
+    assertEquals(
+      listOf(
+        ReleaseNotesLine("新增", isHeading = true),
+        ReleaseNotesLine("", isSpacer = true),
+        ReleaseNotesLine("•  甲"),
+        ReleaseNotesLine("", isSpacer = true),
+        ReleaseNotesLine("•  乙"),
+      ),
+      lines,
+    )
+  }
+
+  @Test
+  fun `leading and trailing blank lines do not produce spacers`() {
+    val lines = formatReleaseNotes("\n\n## 新增\n\n")
+
+    assertEquals(listOf(ReleaseNotesLine("新增", isHeading = true)), lines)
+  }
 }
