@@ -1,53 +1,55 @@
 # 隐私政策 / Privacy Policy
 
-**最后更新：2026-10-22**
+**最后更新：2026-12-12**
 
-Timbre（以下简称"本应用"）是一款**自由开源**的本地有声书播放器（GPLv3），基于开源项目 [Voice](https://github.com/PaulWoitaschek/Voice) 二次开发。完整源代码公开于：
+Timbre（以下简称"本应用"）是一款**自由开源**的有声书播放器（GPLv3），基于开源项目 [Voice](https://github.com/PaulWoitaschek/Voice) 二次开发。完整源代码公开于：
 https://github.com/kxdebug/Timbre
 
 ## 我们的承诺
 
-**本应用不收集、不存储、不传输任何个人信息。**
+**本应用不运营 Timbre 账号、广告或行为追踪服务，也不向维护者的统计服务发送个人信息。** 使用网盘、WebDAV、接口源或播客时，应用会按你发起的操作连接相应服务；相关网络行为见下文。
 
-- ❌ 没有账号系统，无需注册
+- ❌ 无需注册 Timbre 账号
 - ❌ 没有广告
-- ❌ 没有内置任何统计、分析或行为追踪 SDK（如 Firebase / 友盟 / 广点通等）
+- ❌ 没有内置统计、分析或行为追踪 SDK（如 Firebase / 友盟 / 广点通等）
 - ❌ 不获取精确位置，不读取通讯录、短信、通话记录
-- ✅ 你的所有书籍、播放进度、书签和设置都只保存在你自己的设备上
+- ✅ 书库、播放进度、书签和缓存默认保存在本机；启用 WebDAV 备份后，所选书籍数据会写入你指定的服务器
 
 ## 本应用使用的权限及用途
 
 | 权限 | 用途 |
 |---|---|
+| 网络访问（Internet） | 检查更新和公告，以及你主动使用的远程书库、网盘、接口源和播客功能 |
 | 读取音频文件 / 存储 | 扫描并播放你设备上的有声书文件，这是本应用的核心功能 |
 | 通知 | 播放时显示媒体控制通知（暂停 / 快进等） |
 | 前台服务（媒体播放） | 保证音频在后台持续播放 |
 | 唤醒锁（Wake Lock） | 播放时防止设备休眠导致播放中断 |
 | 蓝牙 | 支持蓝牙耳机 / Android Auto 的媒体控制 |
 
-以上权限仅用于实现对应功能，相关数据不会离开你的设备。
+这些权限用于实现对应功能。使用网络来源或备份时的连接行为见下文。
 
 ## 联网行为
 
-本应用只有两项联网功能：**检查更新**和**读取公告**。
+应用会联网检查更新并读取维护者公告；检查更新每天最多一次，公告在启动时读取。相关请求不包含 Timbre 账号（应用没有此类账号）或广告追踪标识，不会自动下载或安装应用。
 
-- 应用启动后约 10 秒，会在后台尝试获取仓库中的 `update.json` 版本文件（优先走 jsDelivr CDN：`cdn.jsdelivr.net` / `fastly.jsdelivr.net`，失败则尝试 GitHub API：`api.github.com`），用于对比最新版本号（**每天最多一次**）。
-- 同一次启动中还会读取仓库中的 `announcement.txt` 公告文件，走相同的地址与顺序，用于显示维护者发布的公告。公告文本有变化时才会再次弹窗。
-- 请求超时即静默放弃，不影响任何功能。
-- 请求中**不包含任何账号、设备标识或个人信息**，也不会自动下载或安装任何文件。
-- 检测到新版本时仅弹窗提示，是否前往下载页面由你自己点击决定（前往下载同样是打开浏览器访问 GitHub Release 页面）。
+你使用远程功能时，应用会向你选择或配置的服务发出相应请求：
 
-除此之外没有任何网络请求。
+- **WebDAV / NAS**：浏览远程目录、读取或播放音频，以及按你选择的范围上传或恢复备份时，连接到你配置的服务器。新备份包含所选书籍的收听进度、书签、每本书的播放参数和相关书架文件夹；不包含音频文件、网盘登录信息或应用级设置。旧备份若包含应用设置，可按需恢复。备份写入你指定的 WebDAV 目录。
+- **网盘**：登录和浏览夸克、百度或天翼云盘时，连接对应网盘服务；访问受保护内容需要向服务提供必要的登录授权信息。网盘登录凭据保存在本设备。
+- **接口源（.jdr）**：接口脚本按其实现访问对应站点，以搜索内容、读取章节或取得播放地址；请求由设备直接发往相关服务。
+- **播客 / RSS**：使用播客目录搜索、订阅刷新或导入远程 RSS / Atom 地址时，会访问对应目录或订阅服务器。本地 XML / RSS 文件导入不需要为导入动作访问订阅服务器。
+
+这些请求是实现相应远程功能所必需的，第三方服务会按其自身隐私政策处理收到的请求。Timbre 不提供账号托管或音频中转服务；网盘、WebDAV、接口源和播客服务的可用性及其数据处理规则由相应服务决定。网络失败时，应用按具体功能提示错误或停止请求，不会自动下载或安装应用。
 
 ## 数据存储与备份
 
-所有数据（书库信息、播放位置、书签、设置）均存储于本应用的私有目录中。如果你开启了 Android 系统自带的自动备份功能，系统可能会按你自己的 Google/厂商账号设置备份应用数据，该过程由操作系统控制，与本应用无关。
+书库信息、播放位置、书签和缓存默认保存在本应用的私有目录中。网盘登录凭据保存在本设备。使用 WebDAV 备份时，应用会将你选择的书籍数据写入你指定的远程目录；新备份不包含音频文件、网盘登录信息或应用级设置。若恢复的旧备份含有应用设置，可以按需选择恢复。
 
-卸载本应用即可删除全部应用数据。
+卸载应用会删除本机私有目录中的应用数据；不会自动删除你主动保存到 WebDAV 的备份。Android 系统自带的自动备份可能还会按你自己的 Google / 厂商账号设置备份应用数据，该过程由操作系统控制。
 
 ## 儿童隐私
 
-本应用不面向 13 岁以下儿童收集任何信息（我们实际上不收集任何人的信息）。
+本应用不以 13 岁以下儿童为目标用户，也不主动建立儿童个人信息档案。使用网盘、播客等第三方服务时，相关请求会由服务提供方按其隐私政策处理；儿童应在监护人指导下使用这些服务。
 
 ## 隐私政策变更
 
@@ -63,14 +65,15 @@ https://github.com/kxdebug/Timbre/issues
 
 ## English Summary
 
-Timbre is a free and open-source (GPLv3) local audiobook player, forked from the
+Timbre is a free and open-source (GPLv3) audiobook player, based on the
 [Voice](https://github.com/PaulWoitaschek/Voice) project.
 
-- **No data collection.** The app contains no accounts, no ads, and no analytics or tracking SDKs.
-- **Everything stays on your device:** your library, playback positions, bookmarks, and settings.
-- **Network calls:** an update check that runs at most once per day in the background, and a read of the announcement file on the same start. Both download a small text file from the jsDelivr CDN (fallback: the GitHub API) and send nothing - no account, no device identifier, no personal data. The announcement dialog returns only when its text changes. Nothing is ever downloaded or installed automatically; visiting the download page is your choice.
-- Permissions (media files, notifications, foreground service, wake lock, Bluetooth) are used solely to provide audiobook playback.
-- Uninstalling the app removes all of its data.
+- **No Timbre account, ads, or analytics / tracking SDKs.**
+- Library information, playback positions, bookmarks, and cached audio are stored locally by default. If you enable WebDAV backup, selected book data is written to the server you choose.
+- When you use remote features, the app connects to the relevant service: WebDAV / NAS for browsing, playback, or backup; cloud-drive providers for sign-in and files; `.jdr` sources for their implemented requests; and podcast directories or RSS / Atom servers for search and subscriptions.
+- New WebDAV backups include selected books' progress, bookmarks, per-book playback settings, and related shelf folders. They do not include audio files, cloud-drive credentials, or app-level settings; older backups that already contain app settings can be restored selectively.
+- The app checks for updates (at most once per day) and reads maintainer announcements. It never automatically downloads or installs an app update.
+- Third-party services handle requests according to their own privacy policies. Uninstalling removes local app data but does not delete backups you saved on your WebDAV server.
 
 Source code: https://github.com/kxdebug/Timbre
 Questions: open an issue at https://github.com/kxdebug/Timbre/issues

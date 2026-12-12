@@ -8,9 +8,9 @@
 
 它不催你开会员，只记得你听到第几秒。
 
-[![version](https://img.shields.io/github/v/release/kxdebug/Timbre?style=flat-square&label=version&color=1d3a7a)](https://github.com/kxdebug/Timbre/releases/latest) [![license](https://img.shields.io/badge/license-GPL--3.0-1d3a7a?style=flat-square)](LICENSE.md) [![android](https://img.shields.io/badge/Android-9%2B-1d3a7a?style=flat-square)](docs/download.md) [![downloads](https://img.shields.io/github/downloads/kxdebug/Timbre/total?style=flat-square&label=downloads&color=1d3a7a)](https://github.com/kxdebug/Timbre/releases) [![stars](https://img.shields.io/github/stars/kxdebug/Timbre?style=flat-square&label=stars&color=1d3a7a)](https://github.com/kxdebug/Timbre/stargazers)
+[![version](https://img.shields.io/github/v/release/kxdebug/Timbre?style=flat-square&label=version&color=1d3a7a)](https://github.com/kxdebug/Timbre/releases/latest) [![license](https://img.shields.io/badge/license-GPL--3.0-1d3a7a?style=flat-square)](LICENSE.md) [![android](https://img.shields.io/badge/Android-9%2B-1d3a7a?style=flat-square)](https://kxdebug.github.io/Timbre/#download) [![downloads](https://img.shields.io/github/downloads/kxdebug/Timbre/total?style=flat-square&label=downloads&color=1d3a7a)](https://github.com/kxdebug/Timbre/releases) [![stars](https://img.shields.io/github/stars/kxdebug/Timbre?style=flat-square&label=stars&color=1d3a7a)](https://github.com/kxdebug/Timbre/stargazers)
 
-<sub>本地书 · WebDAV / NAS · 在线书源 · .jdr 接口源 · 发现页　|　Android 9+ / iOS · GPL-3.0 · 简体中文 · 免费无内购</sub>
+<sub>本地书 · WebDAV / NAS · 夸克 / 百度 / 天翼网盘 · 播客 / RSS · .jdr 接口源 · 发现页　|　Android 9+ / iOS · GPL-3.0 · 简体中文 · 免费无内购</sub>
 
 </div>
 
@@ -18,17 +18,19 @@
 
 ## 提莫听书是什么
 
-提莫听书（Timbre）是一款为中文听书场景做的听书 App / 有声书播放器，覆盖 Android 与 iOS 双端，自由开源、免费、无内购。它按「一口气听几小时」设计：上千集、单本上千小时的长音频，扫描、切章、进度都不掉链子；息屏、锁屏、切后台照样连续播放，不会被系统掐断。手机上下载好的 MP3、M4B、FLAC 直接导入，NAS 上的有声书通过 WebDAV 挂进书架，也可以导入 `.jdr` 接口源在线搜书——三条路的书共用一个书架、一套进度。不知道听什么的时候，往左滑一下书架就是发现页。
+提莫听书（Timbre）是一款为中文听书场景做的听书 App / 有声书播放器，覆盖 Android 与 iOS 双端，自由开源、免费、无内购。它按「一口气听几小时」设计：上千集、单本上千小时的长音频，扫描、切章、进度都不掉链子；息屏、锁屏、切后台照样连续播放，不会被系统掐断。手机上下载好的 MP3、M4B、FLAC 直接导入，NAS 和网盘上的有声书通过目录入口挂进书架，也可以导入 `.jdr` 接口源或订阅播客 / RSS。Timbre 5.0 还支持书架文件夹、拖拽与批量整理；不同来源的内容共用一个书架和各自的收听进度。不知道听什么的时候，往左滑一下书架就是发现页。
 
-书库、播放进度、书签和缓存全部留在本机。没有账号，没有广告，没有统计与追踪 SDK。
+书库、播放进度、书签和缓存默认留在本机；开启 WebDAV 备份后，所选数据会写入你自己的服务器。无需 Timbre 账号；网盘、WebDAV、接口源和播客服务是否需要登录，取决于你使用的服务。
 
 | 书从哪来 | 怎么用 | 什么时候用得上 |
 | --- | --- | --- |
-| 本地音频文件 | 把音频文件夹交给它，扫描完就能开播 | 已经下载好的有声书、自己整理的长音频 |
-| WebDAV / NAS | 填一次服务器地址，浏览目录直接导入 | 群晖、飞牛 fnOS、Alist 上的家庭书库 |
-| 在线书源 / `.jdr` | 导入接口源包，搜索即听 | 想听的书不在自己设备上 |
+| 本地音频文件 | 导入音频文件夹，扫描后即可开播 | 已下载的有声书、自己整理的长音频 |
+| WebDAV / NAS | 保存远程目录入口，浏览并按需播放 | 群晖、飞牛 fnOS、Alist 等家庭书库 |
+| 夸克 / 百度 / 天翼网盘 | 登录对应网盘并添加音频目录 | 已存放在个人网盘的有声书 |
+| 播客 / RSS | 搜索或订阅 RSS / Atom，可导入 OPML | 播客节目与持续更新的订阅 |
+| 在线书源 / `.jdr` | 导入接口源包，搜索、追更和播放 | 想听的书不在自己的设备上 |
 
-[接口源直链](https://cdn.jsdelivr.net/gh/kxdebug/Timbre@main/samples/Timbre.jdr) · [功能说明](docs/features.md) · [常见问题](docs/faq.md) · [下载安装](docs/download.md) · [接口制作](samples/README.md)
+[5.0 功能介绍](https://kxdebug.github.io/Timbre/#sources) · [5.0 详细使用指南](https://kxdebug.github.io/Timbre/#guide) · [5.0 更新记录](https://kxdebug.github.io/Timbre/#changes) · [常见问题](https://kxdebug.github.io/Timbre/#faq) · [下载安装](https://kxdebug.github.io/Timbre/#download) · [接口源直链](https://cdn.jsdelivr.net/gh/kxdebug/Timbre@main/samples/Timbre.jdr) · [接口制作](samples/README.md)
 
 ## 长音频稳定性与息屏播放
 
@@ -37,7 +39,7 @@
 - **息屏不断播**：以媒体播放前台服务运行，持有唤醒锁，并可申请忽略电池优化；锁屏、切后台、连蓝牙耳机或 Android Auto 都继续播，通知栏与耳机按键直接控制，不必点亮屏幕。通知栏两侧的按钮默认是快退 / 快进，也可以在设置里换成上一集 / 下一集。
 - **播放永远优先**：导入扫描、封面校验、在线缓存、后续章节预取共用一条 IO 通道，播放器一开始缓冲，这些后台任务立刻让路，声音起来后自动接着做。所以边导入边听，开播速度和没在导入时一样。
 - **长书不卡、进度不跳**：章节自然排序、导入并发可控、播放列表只组装一次；上千集的书切集不卡顿、不丢位置，进度按秒落盘，进程被回收后仍回到原处。
-- **网络不稳也不打断**：WebDAV 书边缓存边播；在线书快听完一章时，会把下一章整章下载到本机，切过去直接播本地文件，不再向源站要播放地址。失败会写明原因；源站限流时先暂停一段时间再试，不会把错误页当成一集存下来。
+- **网络不稳也不打断**：在线播放会按网络和服务器能力缓冲；在线书快听完一章时，可把后续普通音频章节预缓存到本机。章节缓存失败会写明原因；源站限流时会暂停一段时间再试，不会把错误页当成一集存下来。网盘与 WebDAV 目录需要网络访问，不提供在线书的整章离线缓存。
 
 ## 为长音频做的播放细节
 
@@ -45,9 +47,9 @@
 
 **跳过片头片尾**：每本书单独设置。片头每集只跳一次，不会和暂停回退打架；暂停在片尾不会被强行切走；最后一集照常播完。这些细节是听了几百集之后才补上的。
 
-**睡眠定时器**：支持固定时长、播完本集停止、渐弱淡出、摇一摇续命，也能设在某个时间段开始播放时自动开启。自定义时长可以直接输入分钟数，下次打开还记得上次填的值。
+**睡眠定时器**：支持固定时长、自定义分钟数或章节结束时停止，也能设在某个时间段开始播放时自动开启。定时长模式支持结束前淡出和摇动续时；自定义时长可以直接输入分钟数，下次打开还记得上次填写的值。
 
-**书架顺手**：自然排序让「第 2 集」排在「第 10 集」前面；解析完第一集就能开播，网格 / 列表切换、全局搜索和「未开始 / 在听 / 听完」标记都在书架页。
+**书架顺手**：自然排序让「第 2 集」排在「第 10 集」前面；支持文件夹归类、批量移动与合并。长按书籍后继续拖动，可将书移入普通文件夹；书架右下角播放按钮短按播放 / 暂停，长按打开当前书的播放器页面。网盘 / WebDAV 目录是远程入口，不接收书籍拖入。
 
 **封面自动就位**：音频文件夹里的图片优先于内嵌封面，WebDAV 上的 `cover.jpg`、`folder.png` 这类名字会被优先认出来；一张图都没有时按书名生成一张。手动指定的封面不会被自动覆盖。
 
@@ -55,7 +57,7 @@
 
 书架向左滑就是发现页。它按你导入的接口源聚合推荐位——榜单、分类、完结、真人等，不同源有不同栏目，直接点进去就能开听，不用先想好书名再搜。长榜单滑到底会自动加载下一页，不止前 30 条。
 
-发现页是可选功能：设置里关掉之后，书架只保留书库一页，左滑不会再切过去，底部提示也会一并隐藏。
+发现页是可选功能：设置里关掉之后，书架只保留书库一页，左滑不会再切过去，底部提示也会一并隐藏。5.0 还可在发现页设置中调整 JDR / 播客来源顺序；展开播客来源后可调整分组顺序，已订阅节目详情页可切换单集正序 / 倒序。播客可搜索目录或通过 RSS / Atom、OPML 导入；导入订阅不会自动加入书架，需在节目详情中选择「加入书架」。
 
 ## 无障碍：为看不见屏幕的人做的
 
@@ -74,25 +76,27 @@
 
 删除书籍默认只从书架移除，不会动你的音频文件——只有明确勾选「同时删除我的文件」才会真的删掉。
 
-## WebDAV / NAS：把家里的书库带出门
+## 5.0 远程书库：网盘、WebDAV / NAS
 
-支持 HTTP / HTTPS 与 Basic、Digest 认证，可以先「测试连接」再导入；浏览目录后，既能「此文件夹作为一本书」，也能「子文件夹各作为一本书」整库导入。播放边缓存边播，后续章节自动预取，连上 WLAN 自动刷新；密码失效会在服务器列表里直接标出来，不用猜原因。
+**网盘目录**：支持夸克网盘、百度网盘和天翼云盘。在对应服务的官方网页完成登录，再把音频目录添加到书架；打开目录后点音频进入播放器，按需在线收听。每种网盘当前使用一个活跃账号，网盘目录需要联网，不提供在线书的整章离线缓存。
 
-**上千集的书也能很快导完**：v3.7.9 起，WebDAV 导入默认开启「导入时仅读文件名」。导入只列一遍目录，不再逐个打开音频文件读时长和标签，章节名直接取文件名。每集的时长在第一次播放时自动补上，补齐之前书架上的剩余时间显示为 `--`，进度按章节位置估算。想保留作者、演播者等标签信息，可以在导入前到「偏好设置 → WebDAV → 导入书籍配置」里关掉这个开关；已经导入的章节不会因此重新分析。
+**WebDAV / NAS**：支持 HTTP / HTTPS 与 Basic、Digest 认证，可以先「测试连接」再保存服务器。5.0 采用目录入口流程：浏览到有声书目录后添加入口，回到书架逐层打开，点音频后生成当前文件夹的书目，再到播放器按播放；不会预先递归扫描整个远程库，播放体验取决于网络和服务器是否支持 Range 请求。
 
-v3.6.3 起，书架、每本书听到第几章、章节内的位置，以及倍速、跳过静音、跳过片头片尾这些设置，都能备份到你自己的 WebDAV 目录，换机或重装后一键拉回。v3.7.9 起书签也一起备份；恢复时和本机已有的书签合并，不会删掉你在本机新加的书签，旧版本的备份文件照样能恢复。备份文件只落在你自己的服务器上。自签证书可勾选信任。
+**书架备份与恢复**：在 WebDAV 的「备份与恢复」中，可按标签和书籍范围保存进度、书签、每本书的播放参数及相关书架文件夹，恢复前能预览时间、设备和来源状态，也能处理文件夹冲突。新备份不包含应用级设置、音频文件或网盘登录信息；旧备份中已有的应用设置可按需恢复。自动备份只是后台保存，换设备仍需手动选择恢复。备份文件只写入你自己的服务器，自签证书可按需信任。
 
-## 在线书源与 .jdr 接口源
+## 播客 / RSS 与在线书源
+
+播客可通过目录搜索，或从 RSS / Atom 链接、本地 XML / RSS、OPML 导入；订阅源可以分文件夹、批量管理和手动刷新。导入订阅不会自动把节目加入书架，需要从发现页或搜索结果进入节目详情后选择「加入书架」；已订阅节目详情页可切换单集正序 / 倒序。至少启用一个订阅后，播客来源才会出现在发现页和搜索中。
 
 书不在设备上时，导入 `.jdr` 接口源包即可扩展：搜索、取章节、拿播放直链全部由播放器内置的 QuickJS 沙箱在手机上完成，请求从你自己的 IP 直连源站，不经任何中间服务器。沙箱备了 MD5 / SHA / AES / ChaCha20 / SM4 加密桥与 HTTP 桥，签名类、加密类接口也写得出来；一个包能装多个源，按源启停、随时更新卸载。
 
-**导入现成的接口源合集**：在 App 内选「从链接导入」，粘贴这条直链：
+**导入现成的接口源合集**：在 App 内选「偏好设置 → 接口源 → JDR 接口源 → 从链接导入」，粘贴这条直链：
 
 ```
 https://cdn.jsdelivr.net/gh/kxdebug/Timbre@main/samples/Timbre.jdr
 ```
 
-部分源有请求频率限制，别反复切换。在线章节的时长若源站没给，播放后会自动探测修正；长按书架上的书还能追更章节、缓存全书离线听。
+部分源有请求频率限制，别反复切换。在线章节的时长若源站没给，播放后会自动探测修正；普通音频章节可以手动缓存或自动预缓存，HLS / m3u8、网盘和 WebDAV 目录不提供整章离线缓存。
 
 **自动预缓存下一章**：v3.7.9 起，在线书的预加载从「提前拿播放地址」改成「把下一章整章下载到本机」，和手动缓存用同一套下载与校验。本章播到 70% 且剩不到 10 分钟时开始，默认往后缓存 1 章、最多 2 章；默认只在 Wi-Fi 下进行，自动预缓存最多占用 500 MB，放不下时先删最早预缓存的章节，你手动缓存的章节不会被自动删除。触发进度、章节数、间隔、空间上限和是否仅 Wi-Fi 都在「偏好设置 → 播放器设置」里调整，缓存面板也能单独「清理自动预缓存」。
 
@@ -102,31 +106,29 @@ https://cdn.jsdelivr.net/gh/kxdebug/Timbre@main/samples/Timbre.jdr
 
 ## 隐私：不联网也能听完一本书
 
-无账号、无广告、无统计、无行为追踪 SDK。应用自己只发起两类请求：每天最多一次检查版本、读取维护者公告；其余联网都来自你主动配置的 WebDAV 或在线书源。检查失败会静默放弃，不影响使用，也从不自动下载或安装任何东西。详见[隐私政策](PRIVACY.md)。
+无 Timbre 账号、无广告、无统计、无行为追踪 SDK。应用会每天最多一次检查版本并读取维护者公告；其余联网来自你主动使用的网盘、WebDAV、接口源或播客搜索与订阅。备份只在你选择 WebDAV 目录后写入你自己的服务器。请求失败会按功能提示或静默放弃，不会自动下载或安装应用。详见[隐私政策](PRIVACY.md)。
 
 提供简体中文与英文界面，支持浅色 / 深色 / 跟随系统三种主题。
 
 ## 下载与安装
 
-Android 端到 [GitHub Releases](https://github.com/kxdebug/Timbre/releases/latest) 下载最新签名 APK，Android 9（API 28）及以上直接安装，不需要应用商店。新旧版本同一签名，覆盖安装会保留书库、进度与设置；应用启动后会静默检查更新，只提示、不自动下载。
+Android 端到 [GitHub Releases](https://github.com/kxdebug/Timbre/releases/latest) 下载最新签名 APK，Android 9（API 28）及以上直接安装，不需要应用商店。当前正式 Android 版本由 Release 实际资产为准；新旧版本同一签名，覆盖安装会保留书库、进度与设置。应用启动后会静默检查更新，只提示、不自动下载。
 
-iOS 端在同一个 Release 里提供未签名的 IPA（文件名带 `unsigned`），需要自行签名后安装。iOS 版单独发版，版本号和功能可能落后于 Android，本页的功能说明以 Android 版为准。
+iOS 端请查看具体 Release 是否提供文件名含 `unsigned` 的 IPA；若有，需要自行签名后安装。iOS 版独立发版，版本号和功能可能落后于 Android，本页 5.0 功能说明以 Android 版为准。
 
-[下载 Android 最新版 APK](https://github.com/kxdebug/Timbre/releases/latest) · [全部版本](https://github.com/kxdebug/Timbre/releases) · [安装说明](docs/download.md)
+[下载 Android 最新版 APK](https://github.com/kxdebug/Timbre/releases/latest) · [全部版本](https://github.com/kxdebug/Timbre/releases) · [安装说明](https://kxdebug.github.io/Timbre/#download)
 
 ## 常见问题
 
-**提莫听书支持哪些音频格式？** MP3、M4B / M4A、FLAC、OGG、OPUS、WAV 等常见格式基本都行，[完整列表](docs/faq.md#支持哪些音频格式)在这里（Android 端）。
+**提莫听书支持哪些音频格式？** MP3、M4B / M4A、FLAC、OGG、OPUS、WAV 等常见格式基本都行；完整列表见 [SupportedAudioFormats.kt](core/data/api/src/main/kotlin/voice/core/data/SupportedAudioFormats.kt)（Android 端）。
 
 **息屏之后会断播吗？** 不会。播放跑在媒体播放前台服务上并持有唤醒锁，锁屏、切到后台、连蓝牙耳机都继续播；如果系统仍在杀后台，可在设置里允许忽略电池优化。
 
 **上千集的书会卡吗？** 章节按自然排序，导入、封面校验和缓存会在播放器缓冲时让路，播放列表只组装一次。边导入边听也能顺滑切集，进度不会跳。
 
-**能听 NAS 上的有声书吗？** 能。填好 WebDAV 地址、账号密码即可，群晖、飞牛 fnOS、Alist 都可用；播放边缓存边播，不要求一直连着家里的网络。
+**能听 NAS 或网盘上的有声书吗？** 能。WebDAV / NAS 先添加目录入口，打开到具体文件夹后点音频即可按需播放；夸克、百度、天翼网盘需要在对应官方页面登录，再添加音频目录。远程目录播放需要网络，不支持在线书整章离线缓存。
 
-**WebDAV 书导入后剩余时间显示 `--`？** 这是「导入时仅读文件名」的正常状态：导入时没读时长，每集第一次播放时补上，全部补齐后就会显示剩余时间。
-
-**在线书会偷偷用流量预下载吗？** 不会。自动预缓存默认只在 Wi-Fi 下进行；用移动数据手动缓存时，也会先弹窗问你是否继续。
+**在线书会偷偷用流量预下载吗？** 不会。自动预缓存默认只在 Wi-Fi 下进行；用移动数据手动缓存时，也会先弹窗问你是否继续。HLS / m3u8、网盘和 WebDAV 目录不提供整章缓存。
 
 **通知栏能直接切上一集 / 下一集吗？** 能。在「偏好设置 → 播放器设置」最底部打开「通知栏上一集/下一集切换章节」；默认关闭，通知栏保持快退 / 快进。
 
@@ -134,11 +136,11 @@ iOS 端在同一个 Release 里提供未签名的 IPA（文件名带 `unsigned`�
 
 **看不见屏幕能用吗？** 开着 TalkBack 就能完整操作播放：播放暂停、切章、拖动进度、快进快退 30 秒都有语音反馈，具体见上面的[无障碍](#无障碍为看不见屏幕的人做的)一节。
 
-**要登录或者开会员吗？** 不用。完全免费开源，没有账号、没有会员、没有内购。
+**要登录或者开会员吗？** 不需要 Timbre 账号，也没有会员和内购。连接网盘时，需要在对应服务的官方页面登录你自己的账号；WebDAV、接口源或播客服务是否需要凭据，取决于服务本身。
 
 **和 Voice 是什么关系？** 提莫听书基于 [Voice](https://github.com/PaulWoitaschek/Voice)（GPLv3）二次开发，在中文化之外加了 WebDAV 远程书库、`.jdr` 接口源、在线章节预缓存、HLS 直播流、发现页、无障碍支持、跳过片头片尾、自动封面、应用内更新等。详见[关于页](docs/about.md)。
 
-更多问题看 [docs/faq.md](docs/faq.md)，或直接提 [Issue](https://github.com/kxdebug/Timbre/issues)（附上设备、系统版本、App 版本和复现步骤，会快很多）。
+更多问题看[官网常见问题](https://kxdebug.github.io/Timbre/#faq)，或直接提 [Issue](https://github.com/kxdebug/Timbre/issues)（附上设备、系统版本、App 版本和复现步骤，会快很多）。
 
 ## 从源码构建
 
@@ -158,11 +160,11 @@ Debug 包可直接安装（Android 端）。Release 签名、包名覆盖与提�
 
 **提莫听书是纯粹的播放器客户端**，自身不提供、不存储、不分发、不托管任何音频、文字、影视内容，也不运营任何内容服务、不设立内容索引、不提供下载站点。
 
-软件能播放的内容全部来自以下三种途径，均由使用者自行提供或选择：
+软件能播放的内容全部来自以下途径，均由使用者自行提供或选择：
 
 1. **本地文件**——你自己设备上已有的音频文件；
-2. **WebDAV / NAS**——你自己搭建或有权访问的服务器；
-3. **`.jdr` 接口源**——由第三方或你本人编写、导入的接口配置。
+2. **WebDAV / NAS 与网盘**——你自己搭建、有权访问或登录的远程服务；
+3. **`.jdr` 接口源与播客 / RSS**——由第三方或你本人编写、导入、订阅的配置和内容。
 
 项目维护者不参与上述内容的制作、审核、上传与分发，对接口源指向的内容不知情、不控制、不背书，也未从中获取任何收益。
 
@@ -181,7 +183,7 @@ Debug 包可直接安装（Android 端）。Release 签名、包名覆盖与提�
 
 ---
 
-Timbre (提莫听书) is a free, open-source audiobook player for Android and iOS: local MP3 / M4B / FLAC files, WebDAV / NAS libraries and custom `.jdr` interface sources (including HLS live streams) in one shelf, with a swipe-left Discover page and full TalkBack support. Built for long listens — thousands of chapters, uninterrupted playback with the screen off, second-accurate resume. No accounts, no ads, no tracking. [Releases](https://github.com/kxdebug/Timbre/releases/latest).
+Timbre (提莫听书) is a free, open-source audiobook player for Android and iOS: local MP3 / M4B / FLAC files, WebDAV / NAS and personal cloud-drive libraries, custom `.jdr` interface sources, and podcast / RSS subscriptions in one shelf. Timbre 5.0 for Android adds shelf folders, drag-and-drop organization and Discover-source sorting. Built for long listens — thousands of chapters, uninterrupted playback with the screen off, second-accurate resume. No Timbre account, no ads, no tracking. [Releases](https://github.com/kxdebug/Timbre/releases/latest).
 
 <!-- filler-pr-95 -->
 
