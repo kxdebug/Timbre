@@ -120,6 +120,15 @@ android {
     warningsAsErrors = providers.gradleProperty("voice.warningsAsErrors").get().toBooleanStrict()
   }
 
+  androidResources {
+    // aapt2 drops ignored assets from the apk; packaging.resources.excludes only
+    // filters java resources in AGP 9, so assets need this instead.
+    // The public suffix list is only read by a cookie jar, which this app never installs.
+    // Keep aapt2's default ignore list, then add the table.
+    ignoreAssetsPattern =
+      "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~:!PublicSuffixDatabase.list"
+  }
+
   packaging {
     // deflate the .so files inside the apk: the download size is what users
     // see (quickjs alone is 1.6mb raw across two abis), and install-time
@@ -147,14 +156,10 @@ android {
       "META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt",
       "META-INF/androidx/paging/paging-common-ktx/LICENSE.txt",
       "META-INF/androidx/room/room-common/LICENSE.txt",
-      // OkHttp only reads the public suffix list when a cookie jar parses a
-      // cookie; the app installs no cookie jar, so the 130 KB table is dead
-      // weight in every download
-      "assets/PublicSuffixDatabase.list",
-      // startup profiles tune warm-up on Play installs; a sideloaded apk pays
-      // their size without collecting the usage they are built from
-      "assets/dexopt/baseline.prof",
-      "assets/dexopt/baseline.profm",
+      // NOTE: packaging.resources.excludes only filters java resources in AGP 9;
+      // assets are handled by androidResources.ignoreAssetsPattern above.
+      // baseline.prof/profm are injected after packaging and are kept on purpose
+      // for cold-start performance.
     )
   }
 
